@@ -1256,7 +1256,7 @@
       window.DarkPerfumesData.setLanguage(lang);
       document.documentElement.lang = lang === 'ar' ? 'ar' : 'en';
       document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-      langBtn.textContent = lang === 'ar' ? 'English' : 'عربي';
+      langBtn.textContent = lang === 'ar' ? 'EN' : 'عربي';
 
       // Update all elements with data-i18n
       $$('[data-i18n]').forEach(el => {

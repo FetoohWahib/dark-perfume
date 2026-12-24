@@ -486,7 +486,7 @@ ul {
 
 .search-icon {
   position: absolute;
-  left: var(--space-md);
+  inset-inline-start: var(--space-md);
   color: var(--color-text-muted);
   pointer-events: none;
   z-index: 1;
@@ -496,7 +496,9 @@ ul {
 
 .search-input {
   width: 100%;
-  padding: var(--space-md) var(--space-lg) var(--space-md) 48px;
+  padding-block: var(--space-md);
+  padding-inline-start: 48px;
+  padding-inline-end: var(--space-lg);
   border: none;
   border-radius: var(--radius-full);
   background-color: rgba(255, 255, 255, 0.1);
@@ -1660,12 +1662,14 @@ option {
   }
 
   .search-input {
-    padding: var(--space-sm) var(--space-md) var(--space-sm) 44px;
+    padding-block: var(--space-sm);
+    padding-inline-start: 44px;
+    padding-inline-end: var(--space-md);
     font-size: 0.95rem;
   }
 
   .search-icon {
-    left: var(--space-sm);
+    inset-inline-start: var(--space-sm);
     width: 18px;
     height: 18px;
   }
@@ -2359,7 +2363,9 @@ option {
 
 .products-search-input {
   width: 100%;
-  padding: var(--space-md) var(--space-lg) var(--space-md) 48px;
+  padding-block: var(--space-md);
+  padding-inline-start: 48px;
+  padding-inline-end: var(--space-lg);
   border: none;
   border-radius: var(--radius-full);
   background-color: rgba(255, 255, 255, 0.1);
