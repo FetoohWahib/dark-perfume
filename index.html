@@ -836,7 +836,7 @@
             const scrollTilt = Math.min(scrollY, 900) * 0.025;
 
             if (perfumeStage) perfumeStage.style.transform = `translateY(${-scrollShift}px) rotateX(${-scrollTilt}deg)`;
-            if (card3D) card3D.style.transform = `rotateX(${currentY}deg) rotateY(${currentX}deg) scale(${isHovering ? 1.08 : 1})`;
+            if (card3D) card3D.style.transform = `rotateX(${currentY}deg) rotateY(${currentX}deg) scale(${isHovering ? 1.03 : 1})`;
 
             requestAnimationFrame(updatePerfume);
         }
