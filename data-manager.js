@@ -458,8 +458,9 @@
   // ========================================
   // Language Management
   // ========================================
-  const getLanguage = () => localStorage.getItem('darkperfumes_lang') || 'ar';
-  const setLanguage = (lang) => localStorage.setItem('darkperfumes_lang', lang);
+  const LANG_KEY = 'darkperfumes_lang_v2';
+  const getLanguage = () => localStorage.getItem(LANG_KEY) || 'ar';
+  const setLanguage = (lang) => localStorage.setItem(LANG_KEY, lang);
   const generateWhatsAppMessage = (order) => {
     const itemsText = order.items.map((item, i) =>
       `${i + 1}. ${item.name} (${item.size}) x${item.quantity} - ${formatPrice(item.price * item.quantity)}`
