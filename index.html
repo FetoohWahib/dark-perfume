@@ -1138,15 +1138,17 @@
             if(mobileLangBtn) mobileLangBtn.innerText = currentLang === 'ar' ? 'Switch to English' : 'التحويل إلى العربية';
 
             document.querySelectorAll('[data-i18n]').forEach(el => {
+                // the header button shows the signed-in customer, not the label
+                if (el.id === 'loginBtn' && user) return;
                 const key = el.getAttribute('data-i18n');
                 if (langData[currentLang][key]) {
                     el.innerHTML = langData[currentLang][key];
                 }
             });
 
-            if(!user) {
-                document.getElementById('loginBtn').innerText = langData[currentLang].login;
-            }
+            document.getElementById('loginBtn').innerText = user && user.name
+                ? user.name
+                : langData[currentLang].login;
         }
 
         init();

@@ -1271,6 +1271,8 @@
 
       // Update all elements with data-i18n
       $$('[data-i18n]').forEach(el => {
+        // keep the signed-in customer's name on the header button
+        if (el.id === 'signInBtn' && window.AuthState && window.AuthState.getUser()) return;
         const key = el.getAttribute('data-i18n');
         if (window.i18n[lang][key]) {
           el.textContent = window.i18n[lang][key];
@@ -1284,6 +1286,8 @@
           el.placeholder = window.i18n[lang][key];
         }
       });
+
+      updateAuthUI();
     };
 
     applyLanguage(currentLang);
