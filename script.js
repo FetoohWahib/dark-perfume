@@ -127,8 +127,9 @@
   // Sign In Button (Home Page)
   // ========================================
   const signInBtn = $('#signInBtn');
+  const openSignInModal = () => openModal(modals.signIn);
   if (signInBtn) {
-    signInBtn.addEventListener('click', () => openModal(modals.signIn));
+    signInBtn.onclick = openSignInModal;
   }
 
   // ========================================
@@ -338,6 +339,7 @@
 
     if (result.success) {
       window.DarkPerfumesData.setCurrentClient(result.client);
+      if (window.AuthState) window.AuthState.setUser(result.client);
       showToast(`Welcome back, ${result.client.firstName}!`, 'success');
       closeModal(modals.signIn);
       form.reset();
@@ -372,8 +374,8 @@
     const clientData = {
       firstName: formData.get('firstName'),
       lastName: formData.get('lastName'),
-      email: formData.get('email'),
-      phone: formData.get('phone'),
+      email: (formData.get('email') || '').trim(),
+      phone: (formData.get('phone') || '').trim(),
       password: formData.get('password'),
       newsletter: formData.get('newsletter') === 'on'
     };
@@ -382,6 +384,7 @@
 
     if (result.success) {
       window.DarkPerfumesData.setCurrentClient(result.client);
+      if (window.AuthState) window.AuthState.setUser(result.client);
       showToast(`Account created successfully! Welcome, ${result.client.firstName}!`, 'success');
       closeModal(modals.register);
       form.reset();
@@ -725,30 +728,37 @@
   // Auth UI Update
   // ========================================
   const updateAuthUI = () => {
-    const client = window.DarkPerfumesData.getCurrentClient();
+    const shared = window.AuthState ? window.AuthState.getUser() : null;
+    const client = shared || window.DarkPerfumesData.getCurrentClient();
     const signInBtn = $('#signInBtn');
+    if (!signInBtn) return;
 
-    if (client && signInBtn) {
-      signInBtn.textContent = client.firstName;
+    if (client && (client.name || client.firstName)) {
+      const label = client.name || client.firstName;
+      signInBtn.textContent = label;
       signInBtn.classList.add('btn-outline');
       signInBtn.classList.remove('btn-primary');
-      signInBtn.setAttribute('aria-label', `Logged in as ${client.firstName}`);
-      // Remove click handler and add logout
-      signInBtn.onclick = null;
-      signInBtn.addEventListener('click', handleLogout);
+      signInBtn.setAttribute('aria-label', `Logged in as ${label}`);
+      signInBtn.onclick = handleLogout;
+    } else {
+      signInBtn.textContent = (window.i18n && window.i18n[window.DarkPerfumesData.getLanguage()].signIn) || 'Sign In';
+      signInBtn.classList.add('btn-primary');
+      signInBtn.classList.remove('btn-outline');
+      signInBtn.setAttribute('aria-label', 'Sign in to your account');
+      signInBtn.onclick = openSignInModal;
     }
   };
 
   const handleLogout = () => {
     window.DarkPerfumesData.logoutClient();
+    if (window.AuthState) window.AuthState.logout();
     const signInBtn = $('#signInBtn');
     if (signInBtn) {
-      signInBtn.textContent = 'Sign In';
+      signInBtn.textContent = (window.i18n && window.i18n[window.DarkPerfumesData.getLanguage()].signIn) || 'Sign In';
       signInBtn.classList.add('btn-primary');
       signInBtn.classList.remove('btn-outline');
       signInBtn.setAttribute('aria-label', 'Sign in to your account');
-      signInBtn.onclick = null;
-      signInBtn.addEventListener('click', () => openModal(modals.signIn));
+      signInBtn.onclick = openSignInModal;
     }
     showToast('You have been logged out', 'info');
   };
@@ -775,6 +785,7 @@
       };
 
       window.DarkPerfumesData.setCurrentClient(mockClient);
+      if (window.AuthState) window.AuthState.setUser(mockClient);
       showToast(`Logged in successfully with ${provider}!`, 'success');
       closeAllModals();
       updateAuthUI();

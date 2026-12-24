@@ -644,7 +644,7 @@
                 <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
                 <span class="cart-count" id="cartCount">0</span>
             </div>
-            <button class="action-btn" id="loginBtn" onclick="toggleAuth()" data-i18n="login">دخول</button>
+            <button class="action-btn" id="loginBtn" onclick="handleUserButton()" data-i18n="login">دخول</button>
             <button class="action-btn lang-btn" id="langToggle" onclick="toggleLanguage()">EN</button>
         </div>
     </header>
@@ -811,6 +811,7 @@
         });
     </script>
 
+    <script src="auth-state.js"></script>
     <script>
         const perfumeStage = document.getElementById('perfumeStage');
         const card3D = document.getElementById('perfumeCard3D');
@@ -968,7 +969,7 @@
         ];
 
         let cart = JSON.parse(localStorage.getItem('dark_cart')) || [];
-        let user = JSON.parse(localStorage.getItem('dark_user')) || null;
+        let user = (window.AuthState && window.AuthState.getUser()) || null;
 
         function init() {
             renderProducts();
@@ -1070,14 +1071,28 @@
             modal.style.display = modal.style.display === 'flex' ? 'none' : 'flex';
         }
 
+        function handleUserButton() {
+            if (user) {
+                const ask = currentLang === 'ar' ? 'تسجيل الخروج من حسابك؟' : 'Sign out of your account?';
+                if (confirm(ask)) {
+                    if (window.AuthState) window.AuthState.logout();
+                    user = null;
+                    document.getElementById('loginBtn').innerText = langData[currentLang].login;
+                }
+                return;
+            }
+            toggleAuth();
+        }
+
         function login() {
             const name = document.getElementById('userName').value;
             const phone = document.getElementById('userPhone').value;
             const address = document.getElementById('userAddress').value;
             if(!name || !phone || !address) return alert(currentLang === 'ar' ? 'برجاء إدخال الاسم، رقم الهاتف، وعنوان التوصيل' : 'Please enter name, phone, and address');
-            user = { name, phone, address };
-            localStorage.setItem('dark_user', JSON.stringify(user));
-            document.getElementById('loginBtn').innerText = name;
+            user = window.AuthState
+                ? window.AuthState.setUser({ name: name, phone: phone, address: address })
+                : { name: name, phone: phone, address: address };
+            document.getElementById('loginBtn').innerText = user.name || name;
             toggleAuth();
         }
 

@@ -245,7 +245,11 @@
 
   const getClientById = (id) => getClients().find(c => c.id === id);
 
-  const getClientByEmail = (email) => getClients().find(c => c.email.toLowerCase() === email.toLowerCase());
+  const getClientByEmail = (email) => {
+    const needle = String(email || '').trim().toLowerCase();
+    if (!needle) return undefined;
+    return getClients().find(c => String(c.email || '').trim().toLowerCase() === needle);
+  };
 
   const saveClient = async (clientData) => {
     const clients = getClients();
@@ -282,7 +286,8 @@
   };
 
   const registerClient = async (clientData) => {
-    if (getClientByEmail(clientData.email)) {
+    const email = (clientData.email || '').trim().toLowerCase();
+    if (email && getClientByEmail(email)) {
       return { success: false, error: 'هذا البريد الإلكتروني مسجل بالفعل' };
     }
 
@@ -290,7 +295,7 @@
       id: generateId('CLI'),
       firstName: clientData.firstName.trim(),
       lastName: clientData.lastName.trim(),
-      email: clientData.email.toLowerCase().trim(),
+      email: email,
       phone: clientData.phone?.trim() || '',
       password: await hashPassword(clientData.password),
       newsletter: clientData.newsletter || false,
