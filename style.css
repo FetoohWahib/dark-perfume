@@ -1513,6 +1513,7 @@ option {
 
   .header-nav {
     order: 3;
+    flex: 1 0 100%;
     width: 100%;
     justify-content: center;
     margin-top: var(--space-sm);
@@ -1527,6 +1528,7 @@ option {
   .header-text a {
     padding: var(--space-xs) var(--space-sm);
     font-size: 0.85rem;
+    white-space: nowrap;
   }
 
   .header-actions {
