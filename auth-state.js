@@ -93,7 +93,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     var clicks = 0;
     var timer = null;
-    Array.prototype.forEach.call(document.querySelectorAll('.footer-brand'), function (el) {
+    Array.prototype.forEach.call(document.querySelectorAll('.footer-brand, [data-i18n="footerBrand"]'), function (el) {
       el.addEventListener('click', function () {
         clicks += 1;
         clearTimeout(timer);
