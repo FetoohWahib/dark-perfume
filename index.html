@@ -252,29 +252,18 @@
             position: relative;
             z-index: 2;
             display: flex;
-            flex-direction: column;
             align-items: center;
-            justify-content: center;
-            text-align: center;
+            justify-content: space-between;
             width: 100%;
-            max-width: 1000px;
+            max-width: 1350px;
             padding: 0 6%;
-            gap: 0;
+            gap: 50px;
         }
 
         .hero-text {
-            flex: none;
-            max-width: 820px;
-            margin: 0 auto;
+            flex: 1.2;
+            max-width: 650px;
             z-index: 3;
-        }
-
-        .hero-divider {
-            width: 150px;
-            height: 2px;
-            margin: 0 auto 34px;
-            background: linear-gradient(90deg, transparent, var(--gold-main), transparent);
-            box-shadow: 0 0 18px rgba(212, 175, 55, 0.55);
         }
 
         .hero-title {
@@ -292,10 +281,9 @@
         }
 
         .hero-desc {
-            font-size: 1.25rem;
+            font-size: 1.2rem;
             color: var(--text-muted);
-            margin: 0 auto 40px;
-            max-width: 720px;
+            margin-bottom: 40px;
             line-height: 1.85;
         }
 
@@ -602,15 +590,15 @@
             .mobile-menu { display: flex; }
             .lang-btn { display: none; }
             .hero-content-wrapper {
-                flex-direction: column;
+                flex-direction: column-reverse;
                 justify-content: center;
                 text-align: center;
                 padding-top: 50px;
-                gap: 0;
+                gap: 25px;
             }
-            .hero-title { font-size: 2.6rem; }
-            .hero-desc { font-size: 1.05rem; }
-            .hero-divider { margin-bottom: 26px; }
+            .hero-title { font-size: 2.3rem; }
+            .perfume-card-3d { width: 280px; height: 340px; }
+            .perfume-img { max-width: 260px; transform: translateZ(50px) scale(1.1); }
             .grid {
                 grid-template-columns: repeat(2, 1fr);
                 gap: 15px;
@@ -673,9 +661,19 @@
         <section class="hero" id="heroSection">
             <div id="webgl-container"></div>
             <div class="hero-content-wrapper">
+                <div class="hero-visual">
+                    <div class="perfume-stage" id="perfumeStage">
+                        <div class="perfume-float">
+                            <div class="perfume-card-3d" id="perfumeCard3D">
+                                <div class="perfume-img-wrap">
+                                    <img src="images/6.png" alt="Dark Perfume" class="perfume-img">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 <div class="hero-text">
                     <h1 class="hero-title" data-i18n="heroTitle">عطر <span>اللحظات</span> الفاخرة</h1>
-                    <div class="hero-divider" aria-hidden="true"></div>
                     <p class="hero-desc" data-i18n="heroDesc">تشكيلة مختارة بعناية لأصحاب الذوق الرفيع، تعكس هويتك وتترك أثراً لا يُنسى.</p>
                     <button class="btn-gold" onclick="scrollToProducts()" data-i18n="exploreBtn">تصفح المجموعة ←</button>
                 </div>
