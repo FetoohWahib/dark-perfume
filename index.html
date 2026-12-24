@@ -333,8 +333,8 @@
 
         .perfume-card-3d {
             position: relative;
-            width: 500px;
-            height: 600px;
+            width: 400px;
+            height: 480px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -354,19 +354,19 @@
         }
 
         .perfume-img {
-            max-width: 420px;
-            max-height: 520px;
+            max-width: 340px;
+            max-height: 420px;
             width: 100%;
             object-fit: contain;
             filter: drop-shadow(0 50px 70px rgba(0,0,0,1)) drop-shadow(0 0 45px rgba(212, 175, 55, 0.5));
             mix-blend-mode: screen;
-            transform: translateZ(80px) scale(1.02);
+            transform: translateZ(60px) scale(1);
             transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), filter 0.6s ease;
             pointer-events: none;
         }
 
         .perfume-card-3d:hover .perfume-img {
-            transform: translateZ(130px) scale(1.12) rotate(-3deg);
+            transform: translateZ(90px) scale(1.06) rotate(-2deg);
             filter: drop-shadow(0 70px 90px rgba(0,0,0,1)) drop-shadow(0 0 65px rgba(212, 175, 55, 0.9));
         }
 
@@ -597,8 +597,8 @@
                 gap: 25px;
             }
             .hero-title { font-size: 2.3rem; }
-            .perfume-card-3d { width: 280px; height: 340px; }
-            .perfume-img { max-width: 260px; transform: translateZ(50px) scale(1.1); }
+            .perfume-card-3d { width: 230px; height: 280px; }
+            .perfume-img { max-width: 210px; max-height: 250px; transform: translateZ(30px) scale(1); }
             .grid {
                 grid-template-columns: repeat(2, 1fr);
                 gap: 15px;
