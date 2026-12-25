@@ -1429,7 +1429,7 @@
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
     document.documentElement.classList.add('js');
-    window.DARK_BUILD = '20261225dj';
+    window.DARK_BUILD = '20261225dk';
     (function () {
         var KEY = 'dark_build_reload';
         try {
@@ -2181,9 +2181,15 @@
             return c ? (currentLang === 'ar' ? c.ar : c.en) : '';
         }
 
+        /* نص الكاتيجوري للبحث: العربي والإنجليزي والـkey — عشان «عود» و«oud» يشتغلوا */
+        function catSearchText(key) {
+            const c = (window.PERFUME_CATEGORIES || []).find(x => x.key === key);
+            return c ? ((c.ar || '') + ' ' + (c.en || '') + ' ' + (c.key || '')) : String(key || '');
+        }
+
         // بحث متسامح مع الأخطاء الإملائية البسيطة
         function normalizeSearch(t) {
-            return String(t || '')
+            var s = String(t || '')
                 .toLowerCase()
                 .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
                 .replace(/[أإآٱ]/g, 'ا')
@@ -2194,6 +2200,10 @@
                 .replace(/[^0-9a-z\u0600-\u06FF ]/g, ' ')
                 .replace(/\s+/g, ' ')
                 .trim();
+            /* نشيل «ال» من أول كل كلمة: «العود» يلاقي «عود» */
+            return s.split(' ').map(function (w) {
+                return (w.length > 3 && w.indexOf('ال') === 0) ? w.slice(2) : w;
+            }).join(' ');
         }
 
         function editDistance(a, b) {
@@ -2271,7 +2281,7 @@
             const list = products.filter(p => {
                 const inCat = shopCats.length === 0 || shopCats.indexOf(p.cat) !== -1;
                 const inGender = shopGenders.length === 0 || shopGenders.indexOf(p.gender) !== -1;
-                const hay = p.name + ' ' + (p.latin || '') + ' ' + (p.notes || '') + ' ' + (p.notesEn || '') + ' ' + (p.descEn || '');
+                const hay = p.name + ' ' + (p.latin || '') + ' ' + (p.notes || '') + ' ' + (p.notesEn || '') + ' ' + (p.descEn || '') + ' ' + catSearchText(p.cat);
                 return inCat && inGender && fuzzyMatch(hay, q);
             });
 
