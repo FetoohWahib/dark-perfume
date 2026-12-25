@@ -1087,6 +1087,23 @@
 
         html[dir="ltr"] .about-card ul { padding-left: 20px; padding-right: 0; }
         html[dir="ltr"] .footer-col a:hover { padding-right: 0; padding-left: 8px; }
+        /* صفحة «عن دارك» في الإنجليزي: نفس تركيبة العربي — عنوان وسطر وعنوان فرعي في النص، والكروت متوسطة */
+        html[dir="ltr"] #aboutPage .section-title,
+        html[dir="ltr"] #aboutPage .section-subtitle { text-align: center; }
+        html[dir="ltr"] #aboutPage .section-subtitle {
+            letter-spacing: 1.2px; max-width: 760px; margin-left: auto; margin-right: auto; line-height: 1.6;
+        }
+        html[dir="ltr"] #aboutPage .about-card,
+        html[dir="ltr"] #aboutPage .about-card h3,
+        html[dir="ltr"] #aboutPage .about-card p,
+        html[dir="ltr"] #aboutPage .about-card li { text-align: center; }
+        html[dir="ltr"] #aboutPage .about-card ul {
+            display: inline-block; text-align: left; padding-left: 22px; padding-right: 0;
+            list-style-position: outside; max-width: 100%; margin: 0 auto;
+        }
+        html[dir="ltr"] #aboutPage .about-card li { text-align: left; }
+        html[dir="ltr"] #aboutPage .about-card { margin-left: auto; margin-right: auto; }
+
         /* الأرقام جوه نص عربي: تفضل ملزوقة باللابل وباتجاه LTR */
         .num { direction: ltr; unicode-bidi: isolate; display: inline-block; }
         .contact-line a.num { color: inherit; text-decoration: none; }
@@ -1317,7 +1334,7 @@
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
     document.documentElement.classList.add('js');
-    window.DARK_BUILD = '20261225cl';
+    window.DARK_BUILD = '20261225cm';
     (function () {
         var KEY = 'dark_build_reload';
         try {
@@ -1614,7 +1631,7 @@
             ctx.clearRect(0, 0, W, H);
             for (var i = 0; i < stars.length; i++) {
                 var s = stars[i];
-                var y = (s.y - t * s.sp * 7) % H; if (y < 0) y += H;
+                var y = (s.y - t * s.sp * 17) % H; if (y < 0) y += H;
                 var x = s.x + Math.sin(t * 0.25 + s.ph) * 3 + mx * 10;
                 var yy = y + my * 8;
                 var tw = 0.65 + 0.35 * Math.sin(t * 0.9 + s.ph);
