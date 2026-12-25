@@ -3,7 +3,7 @@
    حط هنا لينك الـ Web App بتاع Google Apps Script (بينتهي بـ /exec).
    لو سايبه فاضي، الموقع شغال عادي وبيحفظ في متصفح العميل بس.
    ========================================================== */
-var DARK_LEADS_ENDPOINT = '';
+var DARK_LEADS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwxrV5pUAQIHLqNhJquIaNpWG_pgYIJ7c4sa7eCnyV8oCnDa45sBhsQy4-SafB4xNvXRQ/exec';
 
 /**
  * Dark Perfumes - shared login state + customer leads
