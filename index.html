@@ -145,6 +145,9 @@
             width: 100%;
         }
 
+        /* زرار الحساب: أيقونة مستخدم مع الاسم لما يكون داخل */
+        #loginBtn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+        #loginBtn .acc-ico { width: 16px; height: 16px; flex: 0 0 auto; display: block; }
         .header-actions {
             display: flex;
             gap: 20px;
@@ -720,6 +723,12 @@
             100% { transform: translate3d(0, 0, 0); }
         }
         @media (prefers-reduced-motion: reduce) { .fx-grain { animation: none; } }
+        /* موبايل: نفس الشكل تقريبًا بأقل تكلفة على الأجهزة الضعيفة (السكرول يبقى ناعم) */
+        @media (max-width: 992px) {
+            .fx-grain { mix-blend-mode: normal; animation: none; opacity: .05; }
+            header { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+            .perfume-img-wrap::before { filter: blur(10px); }
+        }
         html { scroll-behavior: smooth; }
         #heroSection .hero-title, #heroSection .hero-desc { will-change: opacity, transform; }
 
@@ -1379,7 +1388,7 @@
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
     document.documentElement.classList.add('js');
-    window.DARK_BUILD = '20261225cz';
+    window.DARK_BUILD = '20261225da';
     (function () {
         var KEY = 'dark_build_reload';
         try {
@@ -1634,7 +1643,7 @@
         host.appendChild(cv);
         var ctx = cv.getContext('2d', { alpha: true });
         if (!ctx) return;
-        var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        var dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth <= 992 ? 1 : 1.5);
         var stars = [], W = 0, H = 0, raf = 0, running = false, t0 = 0, mx = 0, my = 0;
 
         function size() {
@@ -1644,6 +1653,7 @@
             cv.height = Math.round(H * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             var n = Math.round(Math.min(430, Math.max(170, (W * H) / 4200)));
+            if (window.innerWidth <= 992) n = Math.round(n * 0.55);
             stars = [];
             for (var i = 0; i < n; i++) {
                 stars.push({
@@ -1672,7 +1682,11 @@
             sc2.fillRect(0, 0, SP, SP);
         })();
 
+        var lastDraw = 0;
         function draw(now) {
+            /* موبايل: 30 فريم في التانية بدل 60 — كفاية للنجوم وبيوفر كتير */
+            if (window.innerWidth <= 992 && now - lastDraw < 32) { raf = requestAnimationFrame(draw); return; }
+            lastDraw = now;
             var t = (now - t0) / 1000;
             ctx.clearRect(0, 0, W, H);
             for (var i = 0; i < stars.length; i++) {
@@ -1703,6 +1717,7 @@
 
         size();
         start();
+        document.addEventListener('visibilitychange', function(){ if (document.hidden) { stop(); } else { start(); } });
         window.addEventListener('resize', function () { size(); }, { passive: true });
         document.addEventListener('visibilitychange', function () { document.hidden ? stop() : start(); });
         window.addEventListener('mousemove', function (e) {
@@ -2067,7 +2082,7 @@
             renderProducts();
             updateCartUI();
             if(user) {
-                document.getElementById('loginBtn').innerText = user.name;
+                setLoginBtnLabel(user.name);
                 loadServerCart();
             }
             applyLanguage();
@@ -2630,13 +2645,26 @@
             modal.style.display = modal.style.display === 'flex' ? 'none' : 'flex';
         }
 
+        /* زرار الحساب: لو داخل بيبقى أيقونة + الاسم، ولو خارج بيبقى الكلمة لوحدها */
+        var ACC_ICON = '<svg class="acc-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"></circle><path d="M4.5 20.2c0-4.1 3.4-6.5 7.5-6.5s7.5 2.4 7.5 6.5"></path></svg>';
+        function setLoginBtnLabel(txt) {
+            var b = document.getElementById('loginBtn');
+            if (!b) return;
+            var label = (txt == null) ? '' : String(txt);
+            var loginWord = (langData[currentLang] && langData[currentLang].login) || '';
+            if (!label || label === loginWord) { b.innerHTML = label; return; }
+            b.innerHTML = ACC_ICON + '<span class="acc-name"></span>';
+            var nm = b.querySelector('.acc-name');
+            if (nm) nm.textContent = label;
+        }
+
         function handleUserButton() {
             if (user) {
                 const ask = currentLang === 'ar' ? 'تسجيل الخروج من حسابك؟' : 'Sign out of your account?';
                 if (confirm(ask)) {
                     if (window.AuthState) window.AuthState.logout();
                     user = null;
-                    document.getElementById('loginBtn').innerText = langData[currentLang].login;
+                    setLoginBtnLabel(langData[currentLang].login);
                 }
                 return;
             }
@@ -2675,7 +2703,7 @@
                     : { name: name, phone: phone, address: address, email: email };
             }
 
-            document.getElementById('loginBtn').innerText = user.name || name;
+            setLoginBtnLabel(user.name || name);
             await loadServerCart();
             toggleAuth();
         }
@@ -2760,9 +2788,7 @@
                 }
             });
 
-            document.getElementById('loginBtn').innerText = user && user.name
-                ? user.name
-                : langData[currentLang].login;
+            setLoginBtnLabel(user && user.name ? user.name : langData[currentLang].login);
 
             const searchEl = document.getElementById('shopSearch');
             if (searchEl) searchEl.placeholder = langData[currentLang].searchPlaceholder;
@@ -2974,6 +3000,17 @@
   window.addEventListener('scroll', onScroll, {passive:true});
   window.addEventListener('resize', function(){ metrics(); onScroll(); });
   metrics(); apply(0);
+
+  /* أي تحميل جديد (ريفريش أو سحب-للتحديث) يبدأ من أول الصفحة والكلام مخفي */
+  function hardReset(){
+    if(location.hash) return;
+    revealed = false;
+    s1.classList.remove('reveal-on');
+    window.scrollTo({top:0, left:0, behavior:'instant'});
+    apply(0);
+  }
+  window.addEventListener('load', function(){ setTimeout(hardReset, 0); });
+  window.addEventListener('pageshow', function(){ setTimeout(hardReset, 0); });
 
   window.scrollToProducts = function(){
     var target = prods ? (prodsTop - 40) : (pinTop + pinSpan + 2);
