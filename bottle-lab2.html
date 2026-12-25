@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dark Perfume — تجربة الزجاجة 3D (v3)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --gold-main: #d4af37; --gold-dark: #a8842a; --gold: #e8c86a;
+        --text-main: #f4f4f4; --text-muted: #a9a9a9; --card-bg: #0d0d0d;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+        background: radial-gradient(circle at 50% 0%, #151515 0%, #020202 70%) fixed, #020202;
+        color: var(--text-main); font-family: 'Cairo', sans-serif; overflow-x: hidden;
+    }
+    header {
+        position: fixed; inset: 0 0 auto 0; z-index: 50; padding: 18px 6%;
+        display: flex; align-items: center; justify-content: space-between;
+        background: rgba(2,2,2,.72); backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(212,175,55,.18);
+    }
+    header .brand { font-family: 'Playfair Display', serif; color: var(--gold-main); font-size: 1.5rem; letter-spacing: 3px; }
+    header .lab { font-size: .8rem; color: var(--text-muted); border: 1px solid rgba(212,175,55,.3); padding: 4px 12px; border-radius: 20px; }
+
+    section { min-height: 100vh; padding: 130px 8% 90px; display: flex; flex-direction: column; justify-content: center; position: relative; }
+    h1 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 6vw, 4rem); line-height: 1.15; margin-bottom: 20px; }
+    h1 span { color: var(--gold-main); font-style: italic; }
+    h2 { font-family: 'Playfair Display', serif; font-size: clamp(1.5rem, 4vw, 2.6rem); margin-bottom: 16px; }
+    p { color: var(--text-muted); font-size: clamp(.95rem, 2.4vw, 1.15rem); line-height: 1.9; max-width: 620px; }
+    .sub { color: var(--gold-main); letter-spacing: 3px; margin-bottom: 28px; font-size: .95rem; }
+    .orn { width: 90px; height: 1px; margin: 0 0 26px; background: linear-gradient(90deg, transparent, var(--gold-main), transparent); position: relative; }
+    .orn::after { content:''; position:absolute; left:50%; top:-3px; width:7px; height:7px; transform: rotate(45deg) translateX(-50%); background: var(--gold-main); box-shadow: 0 0 14px rgba(212,175,55,.85); }
+    .card { background: var(--card-bg); border: 1px solid rgba(212,175,55,.18); border-radius: 22px; padding: 28px; margin-top: 28px; max-width: 620px; }
+    .card h3 { color: var(--gold-main); font-size: 1.1rem; margin-bottom: 10px; }
+    .row { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 24px; }
+    .chip { border: 1px solid rgba(212,175,55,.35); color: var(--gold); padding: 8px 18px; border-radius: 30px; font-size: .9rem; }
+
+    /* ===== الزجاجة: طبقة ثابتة بتمشي مع السكرول ===== */
+    #bottle {
+        position: fixed; left: 0; top: 0; width: 260px; height: 260px;
+        z-index: 40; pointer-events: none; will-change: transform;
+        display: flex; align-items: center; justify-content: center;
+        transform-origin: 50% 50%;
+    }
+    #bottle img {
+        width: 100%; height: 100%; object-fit: contain;
+        filter: drop-shadow(0 30px 45px rgba(0,0,0,.95)) drop-shadow(0 0 40px rgba(212,175,55,.45));
+        mix-blend-mode: screen;
+    }
+    #bottle.docked {
+        pointer-events: auto; cursor: pointer;
+        background: radial-gradient(circle at 50% 45%, rgba(212,175,55,.22), rgba(8,8,8,.92) 72%);
+        border: 1px solid rgba(212,175,55,.5); border-radius: 50%;
+        box-shadow: 0 12px 30px rgba(0,0,0,.65), 0 0 20px rgba(212,175,55,.25);
+    }
+    /* الموبايل: الزجاجة تفضل ورا النص عشان متحجبش أي كلام */
+    @media (max-width: 699px) {
+        #bottle { z-index: 1; }
+        section, footer { z-index: 2; }
+        #bottle.docked { z-index: 60; }
+    }
+    #bottle .up {
+        position: absolute; top: -7px; right: -7px; width: 26px; height: 26px; border-radius: 50%;
+        background: linear-gradient(135deg, var(--gold-main), var(--gold-dark)); color: #000;
+        font-weight: 700; display: none; align-items: center; justify-content: center; font-size: 15px;
+        box-shadow: 0 4px 12px rgba(0,0,0,.55);
+    }
+    #bottle.docked .up { display: flex; }
+
+    footer { padding: 60px 8%; text-align: center; color: var(--text-muted); border-top: 1px solid rgba(212,175,55,.15); }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header>
+    <div class="brand">DARK</div>
+    <div class="lab">تجربة الزجاجة 3D</div>
+</header>
+
+<div id="bottle" role="button" tabindex="0" aria-label="العودة لأعلى">
+    <img src="images/6-hero-v2.webp" alt="">
+    <span class="up" aria-hidden="true">↑</span>
+</div>
+
+<section>
+    <div class="orn"></div>
+    <h1 data-avoid>عطر <span>اللحظات</span> الفاخرة</h1>
+    <p data-avoid>صفحة تجربة منفصلة عن الموقع الأساسي: الزجاجة هنا بتتحرك في الشاشة كلها مع السكرول، من فوق لتحت، وبتتفادى الكلام والعناصر المهمة وهي نازلة.</p>
+    <div class="row" data-avoid>
+        <span class="chip">سكرول داون</span>
+        <span class="chip">مسار متحكم فيه</span>
+        <span class="chip">تفادي النص</span>
+    </div>
+</section>
+
+<section>
+    <div class="orn"></div>
+    <h2 data-avoid>المسار مع السكرول</h2>
+    <p data-avoid>الزجاجة بتتحرك بنسبة التمرير نفسه: كل ما تنزل بتلف على محورها وبتصغر شوية، وبتزيح يمين وشمال في مسار محسوب، لحد ما تستقر في الركن.</p>
+    <div class="card" data-avoid>
+        <h3>ليه بتتفادى النص؟</h3>
+        <p>قبل ما الزجاجة تتحرك، بتقيس مكان كل بلوك نص، ولو هتغطي أي واحد فيه بتزيح نفسها للجنب التاني أو لأقرب جنب فاضي.</p>
+    </div>
+</section>
+
+<section>
+    <div class="orn"></div>
+    <h2 data-avoid>إحساس 3D</h2>
+    <p data-avoid>الدوران على محور Y وX مع تغيّر الحجم بيدّي إحساس إن الزجاجة في عمق الشاشة، مش صورة ماشية على سطح مستوي.</p>
+    <div class="row" data-avoid>
+        <span class="chip">دوران مستمر</span>
+        <span class="chip">عمق حقيقي</span>
+        <span class="chip">لمعة دهبية</span>
+    </div>
+</section>
+
+<section>
+    <div class="orn"></div>
+    <h2 data-avoid>في الآخر</h2>
+    <p data-avoid>لما توصل لآخر الصفحة، الزجاجة بتستقر زرار صغير في الركن الشمال (الجنب التاني لزرار واتساب) وبيرجّعك لفوق بضغطة.</p>
+</section>
+
+<footer data-avoid>تجربة داخلية — دارك بيرفيوم</footer>
+
+<script>
+(function () {
+    var bottle = document.getElementById('bottle');
+    var img = bottle.querySelector('img');
+    var sections = [].slice.call(document.querySelectorAll('section'));
+    var footer = document.querySelector('footer');
+    var DOCK = 74;
+
+    // نقاط المسار: لكل قسم مكان + حجم، بتتغير على مراحل مش كل بكسل
+    var WAY = [
+        { x: 50, y: 0.40, s: 1.00 },   // الهيرو: النص على الشمال والزجاجة في النص/اليمين
+        { x: 78, y: 0.34, s: 0.86 },
+        { x: 80, y: 0.52, s: 0.70 },
+        { x: 79, y: 0.66, s: 0.56 },
+        { x: 80, y: 0.78, s: 0.44 }
+    ];
+
+    function smooth(t) { return t * t * (3 - 2 * t); }          // smoothstep
+    function lerp(a, b, t) { return a + (b - a) * t; }
+
+    var cur = null;
+    var target = { cx: 0, cy: 0, size: 200, rot: 0, docked: false };
+    var stops = [];
+
+    function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+
+    function measure() {
+        stops = sections.map(function (s) { return s.offsetTop; });
+        if (footer) stops.push(footer.offsetTop);
+    }
+
+    function computeTarget() {
+        var vh = window.innerHeight || 1;
+        var vw = window.innerWidth || 1;
+        var mobile = vw < 700;
+        var y = window.pageYOffset;
+        if (!stops.length) measure();
+
+        // القسم الحالي: الحركة مقسومة على أقسام الصفحة، مش على كل بكسل
+        var i = 0;
+        while (i < stops.length - 1 && y >= stops[i + 1]) i++;
+        var segStart = stops[i];
+        var segEnd = (i + 1 < stops.length) ? stops[i + 1]
+                   : Math.max(segStart + vh, document.documentElement.scrollHeight - vh);
+        var t = clamp((y - segStart) / Math.max(1, segEnd - segStart), 0, 1);
+        t = smooth(t);
+
+        var a = WAY[Math.min(i, WAY.length - 1)];
+        var b = WAY[Math.min(i + 1, WAY.length - 1)];
+
+        // مسار ثابت على جنب: الديسكتوب شمال (النص RTL على اليمين)، الموبايل يمين
+        var railX = mobile ? 84 : 24;
+        var xPct = railX + (lerp(a.x, b.x, t) - 50) * 0.10;
+        var yPct = lerp(a.y, b.y, t);
+        var sc = lerp(a.s, b.s, t);
+        var size = (mobile ? 160 : 300) * sc;
+
+        var cx = (xPct / 100) * vw;
+        var cy = yPct * vh;
+
+        // آخر الصفحة: تستقر زرار صغير في الركن (الجنب التاني لواتساب) بنفس النعومة
+        var dockStart = stops[stops.length - 1] - vh * 0.6;
+        var d = smooth(clamp((y - dockStart) / Math.max(1, vh * 0.6), 0, 1));
+
+        var dockX = vw - DOCK - (mobile ? 14 : 22);
+        var dockY = vh - DOCK - 16;
+
+        target.cx = lerp(cx, dockX, d);
+        target.cy = lerp(cy, dockY, d);
+        target.size = lerp(size, DOCK, d);
+        target.rot = y * 0.05;
+        target.docked = d > 0.55;
+    }
+
+    function render() {
+        var k = 1;
+        if (!cur) { cur = { cx: target.cx, cy: target.cy, size: target.size, rot: target.rot }; }
+        cur.cx = lerp(cur.cx, target.cx, 0.18);
+        cur.cy = lerp(cur.cy, target.cy, 0.18);
+        cur.size = lerp(cur.size, target.size, 0.18);
+        cur.rot = lerp(cur.rot, target.rot, 0.12);
+        k = cur.size / 260;
+
+        bottle.style.transform = 'translate3d(' + (cur.cx - 130).toFixed(2) + 'px,' + (cur.cy - 130).toFixed(2) + 'px,0) scale(' + k.toFixed(4) + ')';
+        img.style.transform = 'rotateY(' + (7 * Math.sin(cur.rot * 0.05)).toFixed(2) + 'deg) rotateX(' + (3.5 * Math.cos(cur.rot * 0.05)).toFixed(2) + 'deg)';
+        bottle.classList.toggle('docked', !!target.docked);
+        requestAnimationFrame(render);                            // حلقة مستمرة = مفيش قطع
+    }
+
+    function kick() { computeTarget(); }
+
+    measure();
+    computeTarget();
+    cur = { cx: target.cx, cy: target.cy, size: target.size, rot: target.rot };
+    requestAnimationFrame(render);
+    window.addEventListener('scroll', kick, { passive: true });
+    window.addEventListener('resize', function () { measure(); computeTarget(); });
+    window.addEventListener('load', function () { measure(); computeTarget(); });
+    bottle.addEventListener('click', function () {
+        if (bottle.classList.contains('docked')) window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    window.addEventListener('load', function () { cur = null; kick(); });
+    kick();
+})();
+</script>
+</body>
+</html>
