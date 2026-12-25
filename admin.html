@@ -35,7 +35,7 @@
 </head>
 <body>
   <h1>قائمة العملاء</h1>
-  <p class="hint">الإيميلات وأرقام الموبايل اللي اتسجلت على الموقع (من المتصفح ده). الصفحة دي مش متوصلة بأي لينك في الموقع.</p>
+  <p class="hint">الإيميلات وأرقام الموبايل اللي اتسجلت على الموقع (من المتصفح ده). الصفحة دي مش متوصلة بأي لينك في الموقع.<br>لما لينك Google Sheet يتربط، كل تسجيل جديد بيتسجل هناك كمان أوتوماتيك.</p>
 
   <div class="bar">
     <button class="primary" type="button" id="downloadBtn">تنزيل CSV</button>
@@ -52,7 +52,7 @@
 
   <textarea id="copyBox" readonly placeholder="القايمة هتظهر هنا بعد ما تدوس نسخ"></textarea>
 
-  <script src="auth-state.js"></script>
+  <script src="auth-state.js?v=20261225a"></script>
   <script>
     (function () {
       var leads = (window.AuthState && window.AuthState.getLeads()) || [];
