@@ -817,8 +817,8 @@
         </div>
 
         <ul class="nav-menu" id="navMenu">
-            <li><a href="#" onclick="showPage('home')" class="active" data-i18n="home">الرئيسية</a></li>
-            <li><a href="#" onclick="showPage('products')" data-i18n="products">جميع العطور</a></li>
+            <li><a href="#home" onclick="showPage('home')" class="active" data-i18n="home">الرئيسية</a></li>
+            <li><a href="#products" onclick="showPage('products')" data-i18n="products">جميع العطور</a></li>
             <li><a href="https://www.facebook.com/profile.php?id=61572853483202&locale=ar_AR" target="_blank" data-i18n="facebookPage">صفحة الفيسبوك</a></li>
             <li><a href="#aboutFooter" data-i18n="about">من نحن</a></li>
         </ul>
@@ -834,8 +834,8 @@
     </header>
 
     <div class="mobile-menu" id="mobileMenu">
-        <a href="#" onclick="showPage('home'); toggleMobileMenu()" class="active" data-i18n="home">الرئيسية</a>
-        <a href="#" onclick="showPage('products'); toggleMobileMenu()" data-i18n="products">جميع العطور</a>
+        <a href="#home" onclick="showPage('home'); toggleMobileMenu()" class="active" data-i18n="home">الرئيسية</a>
+        <a href="#products" onclick="showPage('products'); toggleMobileMenu()" data-i18n="products">جميع العطور</a>
         <a href="https://www.facebook.com/profile.php?id=61572853483202&locale=ar_AR" target="_blank" data-i18n="facebookPage">صفحة الفيسبوك</a>
         <a href="#aboutFooter" onclick="toggleMobileMenu()" data-i18n="about">من نحن</a>
         <button class="action-btn" style="margin-top: 20px; width: 100%;" onclick="toggleLanguage(); toggleMobileMenu();" id="mobileLangToggle">English</button>
@@ -899,8 +899,8 @@
             </div>
             <div class="footer-col">
                 <h3 data-i18n="quickLinks">روابط سريعة</h3>
-                <a href="#" onclick="showPage('home')" data-i18n="home">الرئيسية</a>
-                <a href="#" onclick="showPage('products')" data-i18n="products">جميع العطور</a>
+                <a href="#home" onclick="showPage('home')" data-i18n="home">الرئيسية</a>
+                <a href="#products" onclick="showPage('products')" data-i18n="products">جميع العطور</a>
                 <a href="https://www.facebook.com/profile.php?id=61572853483202&locale=ar_AR" target="_blank" data-i18n="facebookPage">صفحة الفيسبوك</a>
             </div>
             <div class="footer-col">
@@ -1220,6 +1220,9 @@
         }));
         let user = (window.AuthState && window.AuthState.getUser()) || null;
 
+        window.addEventListener('popstate', function () { showPage(pageFromHash(), true); });
+        window.addEventListener('hashchange', function () { showPage(pageFromHash(), true); });
+
         function init() {
             renderProducts();
             updateCartUI();
@@ -1227,6 +1230,7 @@
                 document.getElementById('loginBtn').innerText = user.name;
             }
             applyLanguage();
+            showPage(pageFromHash(), true);
         }
 
         function renderProducts() {
@@ -1516,7 +1520,12 @@
             } catch (e) { window.open(url, '_blank'); }
         }
 
-        function showPage(pageId) {
+        function pageFromHash() {
+            const h = (location.hash || '').replace(/^#\/?/, '').trim().toLowerCase();
+            return h === 'products' ? 'products' : 'home';
+        }
+
+        function showPage(pageId, fromHash) {
             document.querySelectorAll('.page-view').forEach(page => {
                 page.style.display = page.id === pageId + 'Page' ? 'block' : 'none';
             });
@@ -1528,6 +1537,15 @@
                     link.classList.add('active');
                 }
             });
+
+            // تثبيت الصفحة في اللينك عشان الريفريش يفضل مكانه واللينك يبقى شيرابل
+            if (!fromHash) {
+                const target = '#' + pageId;
+                if (location.hash !== target) {
+                    try { history.pushState(null, '', target); }
+                    catch (e) { location.hash = pageId; }
+                }
+            }
         }
 
         function addToCart(p, size, qty) {
