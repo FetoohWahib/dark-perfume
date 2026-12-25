@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png?v=20261225s">
-  <link rel="icon" type="image/png" sizes="512x512" href="images/favicon-512.png?v=20261225s">
-  <link rel="apple-touch-icon" sizes="180x180" href="images/favicon-180.png?v=20261225s">
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png?v=20261225t">
+  <link rel="icon" type="image/png" sizes="512x512" href="images/favicon-512.png?v=20261225t">
+  <link rel="apple-touch-icon" sizes="180x180" href="images/favicon-180.png?v=20261225t">
     <title>دارك | عطور فاخرة أصلية في مصر — أسعار مناسبة ودفع عند الاستلام</title>
     <meta name="description" content="دارك Dark Perfume — عطور أصلية من أشهر الماركات العالمية بأحجام 30 و50 و100 مل، بأسعار مناسبة. توصيل سريع والدفع عند الاستلام، واطلب على واتساب.">
     <meta name="theme-color" content="#020202">
@@ -915,6 +915,11 @@
 
         html[dir="ltr"] .about-card ul { padding-left: 20px; padding-right: 0; }
         html[dir="ltr"] .footer-col a:hover { padding-right: 0; padding-left: 8px; }
+        /* الأرقام جوه نص عربي: تفضل ملزوقة باللابل وباتجاه LTR */
+        .num { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+        .contact-line a.num { color: inherit; text-decoration: none; }
+        .footer-col .contact-line a.num { display: inline-block; margin-bottom: 0; }
+        .footer-col .contact-line a.num:hover { color: var(--gold-main); }
         html[dir="ltr"] .modal-header { direction: ltr; }
         html[dir="ltr"] .cart-item { direction: ltr; }
         html[dir="ltr"] .about-card { direction: ltr; }
@@ -927,7 +932,7 @@
     </style>
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
-    window.DARK_BUILD = '20261225s';
+    window.DARK_BUILD = '20261225t';
     (function () {
         var KEY = 'dark_build_reload';
         try {
@@ -992,7 +997,7 @@
                         <div class="perfume-float">
                             <div class="perfume-card-3d" id="perfumeCard3D">
                                 <div class="perfume-img-wrap">
-                                    <img src="images/6-hero.webp?v=20261225s" alt="Dark Perfume" class="perfume-img" fetchpriority="high" decoding="async">
+                                    <img src="images/6-hero.webp?v=20261225t" alt="Dark Perfume" class="perfume-img" fetchpriority="high" decoding="async">
                                 </div>
                             </div>
                         </div>
@@ -1068,7 +1073,7 @@
 
             <div class="about-card">
                 <h3 data-i18n="aboutContactTitle">تواصل معنا</h3>
-                <p><span data-i18n="aboutContactPhone">واتساب / هاتف:</span> <a href="https://wa.me/201029521561" target="_blank" style="color:var(--gold-main);">01029521561</a></p>
+                <p><span data-i18n="aboutContactPhone">واتساب / هاتف:</span> <a class="num" dir="ltr" href="https://wa.me/201029521561" target="_blank" style="color:var(--gold-main);">01029521561</a></p>
                 <p><span data-i18n="aboutContactFacebook">فيسبوك:</span> <a href="https://www.facebook.com/profile.php?id=61572853483202&locale=ar_AR" target="_blank" style="color:var(--gold-main);" data-i18n="aboutFacebookLink">صفحة دارك</a></p>
                 <p><span data-i18n="aboutAddressLabel">العنوان:</span> <span data-i18n="aboutAddress">مصر - كفر الشيخ - بلطيم</span></p>
             </div>
@@ -1090,7 +1095,7 @@
             </div>
             <div class="footer-col">
                 <h3 data-i18n="contactUs">اتصل بنا</h3>
-                <p data-i18n="phoneLabel">الهاتف / واتساب: 01029521561</p>
+                <p class="contact-line"><span data-i18n="phoneText">الهاتف / واتساب:</span> <a class="num" dir="ltr" href="https://wa.me/201029521561">01029521561</a></p>
                 <p data-i18n="locationLabel">مصر - كفر الشيخ - بلطيم</p>
             </div>
         </div>
@@ -1227,8 +1232,8 @@
         });
     </script>
 
-    <script src="auth-state.js?v=20261225s"></script>
-    <script src="perfumes-data.js?v=20261225s"></script>
+    <script src="auth-state.js?v=20261225t"></script>
+    <script src="perfumes-data.js?v=20261225t"></script>
     <script>
         const perfumeStage = document.getElementById('perfumeStage');
         const card3D = document.getElementById('perfumeCard3D');
@@ -1345,6 +1350,7 @@
                 quickLinks: "روابط سريعة",
                 contactUs: "اتصل بنا",
                 phoneLabel: "الهاتف / واتساب: 01029521561",
+                phoneText: "الهاتف / واتساب:",
                 locationLabel: "مصر - كفر الشيخ - بلطيم",
                 copyright: "© 2026 Dark Perfume. جميع الحقوق محفوظة.",
                 aboutLink: "عن الموقع وسياسة الاسترجاع",
@@ -1425,6 +1431,7 @@
                 quickLinks: "Quick Links",
                 contactUs: "Contact Us",
                 phoneLabel: "Phone / WhatsApp: 01029521561",
+                phoneText: "Phone / WhatsApp:",
                 locationLabel: "Egypt - Kafr El Sheikh - Baltim",
                 copyright: "© 2026 Dark Perfume. All rights reserved.",
                 aboutLink: "About & Returns Policy",
