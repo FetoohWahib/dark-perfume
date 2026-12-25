@@ -1042,26 +1042,38 @@
         html[dir="ltr"] .mobile-menu a:hover,
         html[dir="ltr"] .mobile-menu a.active { padding-right: 0; padding-left: 8px; }
     
-        /* ===== FLIP SCROLL (scene 1 = pinned hero, scene 2 = perfumes) ===== */
-        #heroPin { position: relative; height: 195svh; height: 195vh; }
-        .hero { position: absolute !important; top: 0; left: 0; right: 0; height: 100svh !important; min-height: 0 !important;
-                will-change: transform, opacity; }
-        #heroSection .hero-content-wrapper { will-change: transform, opacity; transform-origin: 50% 50%; }
-        #perfumeStage { will-change: transform; }
-        #productsSection { position: relative; z-index: 3; background: #0a0908; transform-origin: 50% 0%; }
+        /* ===== scene flip: two static scenes, motion only at the transition ===== */
+        #heroPin { position: relative; height: 200svh; height: 200vh; }
+        #heroStage { position: absolute; top: 0; left: 0; right: 0; height: 100svh; will-change: transform; }
+        .hero { position: absolute !important; top: 0; left: 0; right: 0; height: 100svh !important;
+                min-height: 0 !important; will-change: opacity; }
+        #heroScene2 { opacity: 0; visibility: hidden; }
+        .hero2 .hero-content-wrapper { flex-direction: column !important; justify-content: center;
+                text-align: center; gap: clamp(14px, 2.6vh, 30px); padding-top: 26px; }
+        .hero2 .hero-title { font-size: clamp(1.7rem, 3.2vw, 2.9rem); margin-bottom: 12px; }
+        .hero2 .hero-desc { font-size: 1rem; margin-bottom: 16px; }
+        .hero2 .perfume-card-3d { width: 200px; height: 262px; }
+        .hero2 .perfume-img { max-width: 172px; max-height: 232px; }
+        @media (max-width: 992px) {
+            .hero2 .hero-title { font-size: 2rem; }
+            .hero2 .hero-desc { font-size: .95rem; }
+            .hero2 .perfume-card-3d { width: 176px; height: 232px; }
+            .hero2 .perfume-img { max-width: 150px; max-height: 204px; }
+        }
         html { scrollbar-width: none; -ms-overflow-style: none; }
         html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0; display: none; }
-        .page-view.flip-in { animation: viewFlip .62s cubic-bezier(.19,1,.22,1) both; }
-        @keyframes viewFlip { from { opacity: 0; transform: scale(.975) translateY(26px); }
-                              to { opacity: 1; transform: none; } }
+        .page-view.flip-in { animation: viewFlip .5s cubic-bezier(.19,1,.22,1) both; }
+        @keyframes viewFlip { from { opacity: 0; } to { opacity: 1; } }
         @media (prefers-reduced-motion: reduce) {
-            #heroPin { height: auto; } .hero { position: relative !important; height: 100svh !important; }
+            #heroPin { height: auto; } #heroStage { position: static; height: auto; }
+            .hero { position: relative !important; height: 100svh !important; }
+            #heroScene2 { display: none; }
         }
     </style>
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
     document.documentElement.classList.add('js');
-    window.DARK_BUILD = '20261225bf';
+    window.DARK_BUILD = '20261225bg';
     (function () {
         var KEY = 'dark_build_reload';
         try {
@@ -1118,7 +1130,7 @@
     </div>
 
     <div id="homePage" class="page-view">
-        <div id="heroPin">
+        <div id="heroPin"><div id="heroStage">
         <section class="hero" id="heroSection">
             <div id="webgl-container"></div>
             <div class="hero-content-wrapper">
@@ -1141,6 +1153,27 @@
             </div>
         </section>
 
+        <section class="hero hero2" id="heroScene2" aria-hidden="true">
+            <div class="hero-content-wrapper">
+                <div class="hero-text">
+                    <h1 class="hero-title" data-i18n="heroTitle">عطر <span>اللحظات</span> الفاخرة</h1>
+                    <p class="hero-desc" data-i18n="heroDesc">تشكيلة مختارة بعناية لأصحاب الذوق الرفيع، تعكس هويتك وتترك أثراً لا يُنسى.</p>
+                    <button class="btn-gold" onclick="scrollToProducts()" data-i18n="exploreBtn">تصفح المجموعة ←</button>
+                </div>
+                <div class="hero-visual">
+                    <div class="perfume-stage">
+                        <div class="perfume-float">
+                            <div class="perfume-card-3d">
+                                <div class="perfume-img-wrap">
+                                    <img src="images/6-hero-v2.webp?v=20261225bc" alt="Dark Perfume" class="perfume-img" loading="lazy" decoding="async">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        </div>
         </div>
 
         <section class="section-container" id="productsSection">
@@ -2427,20 +2460,16 @@
     </a>
 
 <script>
-/* ===== flip scroll engine: pinned hero, image recedes, scenes flip in ===== */
+/* ===== scene flip engine: still scenes, movement only during the transition ===== */
 (function(){
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var pin   = document.getElementById('heroPin');
-  var hero  = document.getElementById('heroSection');
-  var stage = document.getElementById('perfumeStage');
-  var wrap  = hero ? hero.querySelector('.hero-content-wrapper') : null;
-  var prod  = document.getElementById('productsSection');
-  var foot  = document.querySelector('footer') || document.getElementById('aboutFooter');
-  if(!pin || !hero || reduce) return;
+  var pin  = document.getElementById('heroPin');
+  var stage= document.getElementById('heroStage');
+  var s1   = document.getElementById('heroSection');
+  var s2   = document.getElementById('heroScene2');
+  if(!pin || !stage || !s1 || !s2 || reduce) return;
 
-  var isMobile = matchMedia('(max-width: 992px)').matches;
-  var vh=0, pinTop=0, pinSpan=1, prodTop=0, footTop=0;
-  var target=0, cur=0, running=false, prodDone=false, footDone=false;
+  var vh=0, pinTop=0, pinSpan=1, target=0, cur=0, running=false, idle=false;
 
   function clamp(v,a,b){return v<a?a:v>b?b:v;}
   function smooth(t){t=clamp(t,0,1);return t*t*(3-2*t);}
@@ -2448,64 +2477,49 @@
 
   function metrics(){
     vh = window.innerHeight || document.documentElement.clientHeight;
-    isMobile = matchMedia('(max-width: 992px)').matches;
     pinTop = pin.offsetTop;
     pinSpan = Math.max(1, pin.offsetHeight - vh);
-    if(prod) prodTop = prod.offsetTop;
-    if(foot) footTop = foot.offsetTop;
-    prodDone = footDone = false;
   }
 
-  function measure(){
+  function frame(){
     var y = window.pageYOffset || document.documentElement.scrollTop || 0;
-    target = clamp((y - pinTop) / pinSpan, 0, 1);
-    if(!running){ running = true; requestAnimationFrame(tick); }
-  }
 
-  function tick(){
-    var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+    /* nothing to do while the scene stack is off screen */
+    if(y < pinTop - vh || y > pinTop + pinSpan + vh){
+      if(!idle){ stage.style.transform=''; idle=true; }
+      running=false; return;
+    }
+    idle=false;
+
+    var p = clamp((y - pinTop) / pinSpan, 0, 1);
+    target = p;
     var d = target - cur;
-    cur += d * 0.16;
-    if(Math.abs(d) < 0.0008) cur = target;
-    var p = cur;
+    cur += d * 0.20;
+    if(Math.abs(d) < 0.001) cur = target;
 
-    /* scene 1 - the bottle travels, the text steps forward */
-    var drop = smooth(rng(p, 0.34, 0.86));
-    if(stage){
-      var dy = drop * (isMobile ? vh * 0.58 : vh * 0.26);
-      var sc = 1 - drop * (isMobile ? 0.10 : 0.44);
-      stage.style.transform = 'translate3d(0,' + dy.toFixed(2) + 'px,0) scale(' + sc.toFixed(4) + ')';
-      stage.style.opacity = (1 - drop * (isMobile ? 0.92 : 0.15)).toFixed(3);
-    }
-    if(wrap){
-      var fwd = smooth(rng(p, 0.30, 0.80));
-      wrap.style.transform = 'translate3d(0,' + (-fwd * (isMobile ? vh*0.03 : vh*0.04)).toFixed(2) + 'px,0) scale(' + (1 + fwd*(isMobile?0.02:0.07)).toFixed(4) + ')';
-      wrap.style.opacity = (1 - smooth(rng(p, isMobile ? 0.80 : 0.90, 1.0)) * 0.95).toFixed(3);
-    }
-    var hold = clamp(y - pinTop, 0, pinSpan);
-    hero.style.transform = 'translate3d(0,' + hold.toFixed(1) + 'px,0)';
-    hero.style.opacity = (1 - smooth(rng(p, 0.90, 1.0)) * 0.95).toFixed(3);
+    /* the stack simply holds the screen: no drift */
+    stage.style.transform = 'translate3d(0,' + clamp(y - pinTop, 0, pinSpan).toFixed(1) + 'px,0)';
 
-    /* scenes 2 and 3 flip in */
-    if(prod && !prodDone){
-      var e = smooth(clamp((y - (prodTop - vh * 0.82)) / (vh * 0.62), 0, 1));
-      if(e >= 0.999){ prod.style.transform=''; prod.style.opacity=''; prodDone=true; }
-      else { prod.style.opacity = e.toFixed(3); prod.style.transform = 'translate3d(0,' + ((1-e)*38).toFixed(2) + 'px,0) scale(' + (0.982 + 0.018*e).toFixed(4) + ')'; }
-    }
-    if(foot && !footDone){
-      var f = smooth(clamp((y - (footTop - vh * 0.85)) / (vh * 0.55), 0, 1));
-      if(f >= 0.999){ foot.style.transform=''; foot.style.opacity=''; footDone=true; }
-      else { foot.style.opacity = f.toFixed(3); foot.style.transform = 'translate3d(0,' + ((1-f)*34).toFixed(2) + 'px,0)'; }
-    }
+    /* one transition between the two still scenes */
+    var t = smooth(rng(cur, 0.38, 0.62));
+    s1.style.opacity = (1 - t).toFixed(3);
+    s2.style.opacity = t.toFixed(3);
+    s1.style.visibility = t > 0.995 ? 'hidden' : 'visible';
+    s2.style.visibility = t < 0.005 ? 'hidden' : 'visible';
+    s1.style.transform = 'translate3d(0,' + (-t*36).toFixed(1) + 'px,0)';
+    s2.style.transform = 'translate3d(0,' + ((1-t)*36).toFixed(1) + 'px,0)';
 
-    if(Math.abs(target-cur) > 0.0008) requestAnimationFrame(tick);
+    if(Math.abs(target-cur) > 0.001) requestAnimationFrame(frame);
     else running = false;
   }
 
-  window.addEventListener('scroll', measure, {passive:true});
-  window.addEventListener('resize', function(){ metrics(); measure(); });
-  window.addEventListener('orientationchange', function(){ setTimeout(function(){ metrics(); measure(); }, 250); });
-  metrics(); measure();
+  function onScroll(){
+    if(!running){ running = true; requestAnimationFrame(frame); }
+  }
+
+  window.addEventListener('scroll', onScroll, {passive:true});
+  window.addEventListener('resize', function(){ metrics(); onScroll(); });
+  metrics(); onScroll();
 
   window.scrollToProducts = function(){
     window.scrollTo({ top: pinTop + pinSpan + 2, behavior: 'smooth' });
@@ -2513,11 +2527,11 @@
 
   var _showPage = window.showPage;
   if(typeof _showPage === 'function'){
-    window.showPage = function(id, fromHash){
+    window.showPage = function(id){
       var r = _showPage.apply(this, arguments);
       var el = document.getElementById(id + 'Page');
       if(el){ el.classList.remove('flip-in'); void el.offsetWidth; el.classList.add('flip-in'); }
-      setTimeout(function(){ metrics(); measure(); }, 60);
+      setTimeout(function(){ metrics(); onScroll(); }, 60);
       return r;
     };
   }
