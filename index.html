@@ -491,6 +491,57 @@
         .card-latin { display: block; font-family: 'Cairo', sans-serif; font-size: 0.85rem; color: var(--text-muted); letter-spacing: 1px; margin-top: -4px; margin-bottom: 18px; font-weight: 400; }
         .card-clickable { cursor: pointer; }
 
+        /* ===== اختيار الحجم ===== */
+        .size-row { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; padding: 0 12px; }
+        .size-hint { color: var(--text-muted); font-size: 0.8rem; margin-left: 2px; }
+        .size-pill {
+            background: transparent;
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            color: var(--gold);
+            min-width: 52px;
+            padding: 6px 12px;
+            border-radius: 30px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .size-pill:hover { border-color: var(--gold-main); color: #fff; }
+        .size-pill.disabled, .size-pill:disabled {
+            opacity: 0.35;
+            border-style: dashed;
+            text-decoration: line-through;
+            cursor: not-allowed;
+            color: var(--text-muted);
+        }
+        .card { position: relative; }
+        .badge-out {
+            position: absolute; top: 12px; right: 12px; z-index: 3;
+            background: rgba(18,18,18,0.92); border: 1px solid var(--gold-main);
+            color: var(--gold-main); font-size: 0.72rem; font-weight: 700;
+            padding: 5px 12px; border-radius: 30px; font-family: 'Cairo', sans-serif;
+            pointer-events: none;
+        }
+        .btn-gold:disabled, .action-btn:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; filter: grayscale(0.4); }
+        .card.is-out .card-img { filter: grayscale(0.55) brightness(0.75); }
+        .size-pill.active {
+            background: linear-gradient(135deg, var(--gold-main), var(--gold-dark));
+            border-color: transparent;
+            color: #000;
+            font-weight: 700;
+        }
+
+        /* ===== عداد الكمية ===== */
+        .qty-stepper { display: inline-flex; align-items: center; gap: 14px; border: 1px solid rgba(212, 175, 55, 0.3); border-radius: 30px; padding: 4px 10px; margin-top: 10px; }
+        .qty-btn {
+            background: transparent; border: none; color: var(--gold-main);
+            font-size: 1.15rem; cursor: pointer; width: 26px; height: 26px;
+            line-height: 1; display: flex; align-items: center; justify-content: center;
+        }
+        .qty-btn:hover { color: #fff; }
+        .qty-stepper span { color: #fff; min-width: 20px; text-align: center; font-size: 0.95rem; }
+        .cart-size { color: var(--text-muted); font-size: 0.8rem; margin-top: 2px; }
+
         /* ===== بطاقة تفاصيل العطر ===== */
         .detail-overlay {
             position: fixed; inset: 0;
@@ -836,12 +887,19 @@
             <div class="detail-body">
                 <p class="detail-cat" id="detailCat"></p>
                 <h3 class="detail-title" id="detailTitle"></h3>
+                <span class="badge-out detail-badge" id="detailOut" style="display:none; position:static; display:none;"></span>
                 <p class="detail-latin" id="detailLatin"></p>
                 <p class="detail-price" id="detailPrice"></p>
+                <div class="size-row detail-size-row" id="detailSizes" style="justify-content:flex-start; padding:0; margin-bottom:14px;"></div>
+                <div class="qty-stepper" style="margin-bottom:22px;">
+                    <button class="qty-btn" onclick="detailQty(-1)">−</button>
+                    <span id="detailQty">1</span>
+                    <button class="qty-btn" onclick="detailQty(1)">+</button>
+                </div>
                 <p class="detail-desc" id="detailDesc"></p>
                 <p class="detail-notes" id="detailNotes"></p>
                 <div class="detail-actions">
-                    <button class="btn-gold" id="detailAdd" onclick="addToCartById(currentProduct); closeProduct();"></button>
+                    <button class="btn-gold" id="detailAdd" onclick="addToCartById(currentProduct, chosenSize[currentProduct], detailQtyVal); if(chosenSize[currentProduct]) closeProduct();"></button>
                     <button class="action-btn" id="detailWa" onclick="orderSingle()"></button>
                 </div>
             </div>
@@ -1046,6 +1104,12 @@
                 notesLabel: "النوتات:",
                 countOne: "عطر",
                 detailsBtn: "تفاصيل العطر",
+                sizeHint: "الحجم (مل)",
+                chooseSize: "اختر الحجم الأول: 30 / 50 / 100 مل",
+                qtyWord: "الكمية",
+                notAvailable: "غير متوفر حالياً",
+                perfumeOut: "العطر ده غير متوفر حالياً",
+                sizeOut: "الحجم ده غير متوفر حالياً — اختر حجم تاني",
                 footerBrand: "Dark Perfume",
                 footerAboutDesc: "حيث يلتقي الغموض بالفخامة. نقدم لك أرقى العطور المستوحاة لتلائم كل لحظاتك المميزة.",
                 quickLinks: "روابط سريعة",
@@ -1085,6 +1149,12 @@
                 notesLabel: "Notes:",
                 countOne: "perfumes",
                 detailsBtn: "Perfume details",
+                sizeHint: "Size (ml)",
+                chooseSize: "Choose a size first: 30 / 50 / 100 ml",
+                qtyWord: "Quantity",
+                notAvailable: "Currently unavailable",
+                perfumeOut: "This perfume is currently unavailable",
+                sizeOut: "This size is currently unavailable - pick another one",
                 footerBrand: "Dark Perfume",
                 footerAboutDesc: "Where mystery meets luxury. We offer you the finest inspired fragrances to suit all your special moments.",
                 quickLinks: "Quick Links",
@@ -1102,8 +1172,17 @@
         const products = (window.PERFUMES || []).slice();
         let shopFilter = 'all';
         let currentProduct = null;
+        const chosenSize = {};
+        let detailQtyVal = 1;
 
-        let cart = JSON.parse(localStorage.getItem('dark_cart')) || [];
+        let cart = (JSON.parse(localStorage.getItem('dark_cart')) || []).map(item => ({
+            id: item.id || null,
+            name: item.name,
+            size: item.size || 100,
+            price: item.price,
+            img: item.img,
+            qty: item.qty || 1
+        }));
         let user = (window.AuthState && window.AuthState.getUser()) || null;
 
         function init() {
@@ -1124,15 +1203,28 @@
         function productCardHTML(p) {
             const title = currentLang === 'ar' ? p.name : (p.latin || p.name);
             const latin = currentLang === 'ar' ? (p.latin || '') : p.name;
+            const cur = currentLang === 'ar' ? 'ج.م' : 'EGP';
+            const out = isOut(p);
+            const sel = out ? null : chosenSize[p.id];
+            const shown = sel ? priceFor(p, sel) : defaultPrice(p);
+            const sizes = [30, 50, 100].map(sz => {
+                const ok = !out && sizeAvailable(p, sz);
+                return `<button class="size-pill${String(sel) === String(sz) && ok ? ' active' : ''}${ok ? '' : ' disabled'}"${ok ? '' : ' disabled'} onclick="event.stopPropagation(); pickSize(${p.id}, ${sz})">${sz}</button>`;
+            }).join('');
             return `
-                <div class="card">
+                <div class="card${out ? ' is-out' : ''}">
+                    ${out ? `<span class="badge-out">${langData[currentLang].notAvailable}</span>` : ''}
                     <div class="card-img-wrapper card-clickable" onclick="openProduct(${p.id})">
                         <img src="${p.img}" class="card-img" alt="${title}">
                     </div>
                     <h3 class="card-title card-clickable" onclick="openProduct(${p.id})">${title}</h3>
                     ${latin ? `<span class="card-latin">${latin}</span>` : ''}
-                    <p class="card-price">${p.price} ${currentLang === 'ar' ? 'ج.م' : 'EGP'}</p>
-                    <button class="btn-gold" style="padding: 12px 30px; font-size: 1rem;" onclick="event.stopPropagation(); addToCartById(${p.id})">
+                    <p class="card-price" id="cardPrice-${p.id}">${shown} ${cur}${sel ? ' · ' + sel + ' مل' : ''}</p>
+                    <div class="size-row" onclick="event.stopPropagation()">
+                        <span class="size-hint">${langData[currentLang].sizeHint}</span>
+                        ${sizes}
+                    </div>
+                    <button class="btn-gold" style="padding: 12px 30px; font-size: 1rem;"${out ? ' disabled' : ''} onclick="event.stopPropagation(); addFromCard(${p.id})">
                         ${langData[currentLang].addBtn}
                     </button>
                 </div>
@@ -1190,13 +1282,58 @@
             document.getElementById('detailCat').textContent = catLabel(p.cat);
             document.getElementById('detailTitle').textContent = currentLang === 'ar' ? p.name : (p.latin || p.name);
             document.getElementById('detailLatin').textContent = currentLang === 'ar' ? (p.latin || '') : p.name;
-            document.getElementById('detailPrice').textContent = p.price + ' ' + (currentLang === 'ar' ? 'ج.م' : 'EGP') + (p.size ? ' · ' + p.size : '');
+            detailQtyVal = 1;
+            document.getElementById('detailQty').textContent = '1';
+            renderDetailSizes();
+            updateDetailPrice();
             document.getElementById('detailDesc').textContent = p.desc || '';
             document.getElementById('detailNotes').innerHTML = '<span>' + langData[currentLang].notesLabel + '</span> ' + (p.notes || '');
+            const pOut = isOut(p);
+            const outBadge = document.getElementById('detailOut');
+            if (outBadge) {
+                outBadge.textContent = langData[currentLang].notAvailable;
+                outBadge.style.display = pOut ? 'inline-block' : 'none';
+                outBadge.style.position = 'static';
+                outBadge.style.margin = '0 0 12px';
+            }
+            const addBtn = document.getElementById('detailAdd');
+            addBtn.disabled = pOut;
+            const waBtn = document.getElementById('detailWa');
+            if (waBtn) waBtn.disabled = pOut;
             document.getElementById('detailAdd').textContent = langData[currentLang].addBtn;
             document.getElementById('detailWa').textContent = langData[currentLang].orderNow;
             document.getElementById('detailOverlay').classList.add('open');
             document.body.style.overflow = 'hidden';
+        }
+
+        function renderDetailSizes() {
+            const p = products.find(x => x.id === currentProduct);
+            const box = document.getElementById('detailSizes');
+            if (!p || !box) return;
+            const sel = chosenSize[p.id];
+            const out = isOut(p);
+            box.innerHTML = `<span class="size-hint">${langData[currentLang].sizeHint}</span>` + [30, 50, 100].map(sz => {
+                const ok = !out && sizeAvailable(p, sz);
+                return `<button class="size-pill${String(sel) === String(sz) && ok ? ' active' : ''}${ok ? '' : ' disabled'}"${ok ? '' : ' disabled'} onclick="pickSize(${p.id}, ${sz})">${sz}</button>`;
+            }).join('');
+        }
+
+        function updateDetailPrice() {
+            const p = products.find(x => x.id === currentProduct);
+            if (!p) return;
+            const el = document.getElementById('detailPrice');
+            const cur = currentLang === 'ar' ? 'ج.م' : 'EGP';
+            const sel = chosenSize[p.id];
+            if (sel) {
+                el.textContent = priceFor(p, sel) + ' ' + cur + ' · ' + sel + (currentLang === 'ar' ? ' مل' : ' ml');
+            } else {
+                el.textContent = defaultPrice(p) + ' ' + cur;
+            }
+        }
+
+        function detailQty(delta) {
+            detailQtyVal = Math.max(1, detailQtyVal + delta);
+            document.getElementById('detailQty').textContent = detailQtyVal;
         }
 
         function closeProduct() {
@@ -1204,16 +1341,73 @@
             document.body.style.overflow = '';
         }
 
-        function addToCartById(id) {
+        function priceFor(p, size) {
+            if (p.sizes && p.sizes[size] && p.sizes[size].price) return p.sizes[size].price;
+            if (p.prices && p.prices[size]) return p.prices[size];
+            return p.price;
+        }
+
+        // الحجم متوفر؟ العطر نفسه لازم يكون متوفر والحجم كمان
+        function sizeAvailable(p, size) {
+            if (!p || p.available === false) return false;
+            if (p.sizes) return !!(p.sizes[size] && p.sizes[size].available !== false && p.sizes[size].price);
+            return true;
+        }
+
+        function anySizeAvailable(p) {
+            return [30, 50, 100].some(sz => sizeAvailable(p, sz));
+        }
+
+        // العطر كله غير متوفر لو الحالة false أو كل الأحجام مش متوفرة
+        function isOut(p) {
+            return !p || p.available === false || !anySizeAvailable(p);
+        }
+
+        function defaultPrice(p) {
+            if (sizeAvailable(p, 100)) return priceFor(p, 100);
+            const sz = [30, 50, 100].find(x => sizeAvailable(p, x));
+            return sz ? priceFor(p, sz) : p.price;
+        }
+
+        function pickSize(id, size) {
+            const pp = products.find(x => x.id === id);
+            if (!pp || !sizeAvailable(pp, size)) return;
+            chosenSize[id] = size;
+            renderProducts();
+            if (currentProduct === id) renderDetailSizes();
+        }
+
+        function addFromCard(id) {
+            if (!chosenSize[id]) {
+                alert(langData[currentLang].chooseSize);
+                return;
+            }
+            addToCartById(id, chosenSize[id], 1);
+        }
+
+        function addToCartById(id, size, qty) {
             const p = products.find(x => x.id === id);
             if (!p) return;
-            addToCart(p.name, p.price, p.img);
+            if (isOut(p)) { alert(langData[currentLang].perfumeOut); return; }
+            size = size || chosenSize[id];
+            if (!size) {
+                alert(langData[currentLang].chooseSize);
+                return;
+            }
+            if (!sizeAvailable(p, size)) { alert(langData[currentLang].sizeOut); return; }
+            addToCart(p, size, qty || 1);
         }
 
         async function orderSingle() {
             const p = products.find(x => x.id === currentProduct);
             if (!p) return;
+            if (isOut(p)) { alert(langData[currentLang].perfumeOut); return; }
+            const size = chosenSize[p.id];
+            if (!size) { alert(langData[currentLang].chooseSize); return; }
+            if (!sizeAvailable(p, size)) { alert(langData[currentLang].sizeOut); return; }
             if (!user) { closeProduct(); return toggleAuth(); }
+            const qty = detailQtyVal || 1;
+            const unit = priceFor(p, size);
 
             const pending = window.open('', '_blank');
             let orderNumber = null;
@@ -1223,16 +1417,17 @@
                         name: user.name,
                         phone: user.phone,
                         address: user.address,
-                        items: p.name + ' ×1',
-                        total: p.price + SHIPPING_FEE
+                        items: p.name + ' — ' + size + ' مل × ' + qty,
+                        total: unit * qty + SHIPPING_FEE
                     });
                     if (reply && reply.ok && reply.orderNumber) orderNumber = reply.orderNumber;
                 }
             } catch (e) { orderNumber = null; }
 
-            const finalTotal = p.price + SHIPPING_FEE;
+            const lineTotal = unit * qty;
+            const finalTotal = lineTotal + SHIPPING_FEE;
             const msg = (orderNumber ? 'رقم الطلب: ' + orderNumber + '\n' : '')
-                + `طلب جديد من: ${user.name}\nالهاتف: ${user.phone}\nالعنوان: ${user.address}\n\nالمنتجات:\n1- ${p.name} (${p.price} ج.م)\n\nالمجموع الفرعي: ${p.price} ج.م\nرسوم التوصيل: ${SHIPPING_FEE} ج.م\nالإجمالي النهائي: ${finalTotal} ج.م`;
+                + `طلب جديد من: ${user.name}\nالهاتف: ${user.phone}\nالعنوان: ${user.address}\n\nالمنتجات:\n1- ${p.name} — ${size} مل × ${qty} = ${lineTotal} ج.م\n\nالمجموع الفرعي: ${lineTotal} ج.م\nرسوم التوصيل: ${SHIPPING_FEE} ج.م\nالإجمالي النهائي: ${finalTotal} ج.م`;
 
             const url = `https://wa.me/201029521561?text=${encodeURIComponent(msg)}`;
             try {
@@ -1255,11 +1450,30 @@
             });
         }
 
-        function addToCart(name, price, img) {
-            cart.push({ name, price, img });
-            localStorage.setItem('dark_cart', JSON.stringify(cart));
+        function addToCart(p, size, qty) {
+            const unit = priceFor(p, size);
+            const line = cart.find(item => String(item.id) === String(p.id) && String(item.size) === String(size));
+            if (line) {
+                line.qty += qty;
+                line.price = unit;
+            } else {
+                cart.push({ id: p.id, name: p.name, size: size, price: unit, img: p.img, qty: qty });
+            }
+            saveCart();
             updateCartUI();
             showToast();
+        }
+
+        function saveCart() {
+            localStorage.setItem('dark_cart', JSON.stringify(cart));
+        }
+
+        function changeQty(index, delta) {
+            const item = cart[index];
+            if (!item) return;
+            item.qty = Math.max(1, (item.qty || 1) + delta);
+            saveCart();
+            updateCartUI();
         }
 
         function removeFromCart(index) {
@@ -1269,7 +1483,9 @@
         }
 
         function updateCartUI() {
-            document.getElementById('cartCount').innerText = cart.length;
+            const cur = currentLang === 'ar' ? 'ج.م' : 'EGP';
+            const ml = currentLang === 'ar' ? 'مل' : 'ml';
+            document.getElementById('cartCount').innerText = cart.reduce((s, i) => s + (i.qty || 1), 0);
             const itemsCont = document.getElementById('cartItems');
 
             if (cart.length === 0) {
@@ -1280,14 +1496,20 @@
                         <img src="${item.img}">
                         <div class="item-info">
                             <h4 style="font-size:1rem;">${item.name}</h4>
-                            <p style="color:var(--gold-main); font-size:0.95rem; margin-top:3px;">${item.price} ج.م</p>
-                            <span class="item-remove" onclick="removeFromCart(${index})">حذف</span>
+                            <p class="cart-size">${item.size} ${ml}</p>
+                            <p style="color:var(--gold-main); font-size:0.95rem; margin-top:3px;">${item.price} ${cur} × ${item.qty} = ${item.price * item.qty} ${cur}</p>
+                            <div class="qty-stepper">
+                                <button class="qty-btn" onclick="changeQty(${index}, -1)">−</button>
+                                <span>${item.qty}</span>
+                                <button class="qty-btn" onclick="changeQty(${index}, 1)">+</button>
+                            </div>
+                            <span class="item-remove" onclick="removeFromCart(${index})">${currentLang === 'ar' ? 'حذف' : 'Remove'}</span>
                         </div>
                     </div>
                 `).join('');
             }
 
-            const subtotal = cart.reduce((sum, item) => sum + item.price, 0);
+            const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
             const shipping = cart.length > 0 ? SHIPPING_FEE : 0;
             const total = subtotal + shipping;
 
@@ -1370,20 +1592,20 @@
                         name: user.name,
                         phone: user.phone,
                         address: user.address,
-                        items: cart.map(function (item) { return item.name + ' ×1'; }).join(' | '),
-                        total: cart.reduce(function (sum, item) { return sum + item.price; }, 0) + SHIPPING_FEE
+                        items: cart.map(function (item) { return item.name + ' — ' + item.size + ' مل × ' + item.qty; }).join(' | '),
+                        total: cart.reduce(function (sum, item) { return sum + item.price * item.qty; }, 0) + SHIPPING_FEE
                     });
                     if (reply && reply.ok && reply.orderNumber) orderNumber = reply.orderNumber;
                 }
             } catch (e) { orderNumber = null; }
 
-            const subtotal = cart.reduce((sum, item) => sum + item.price, 0);
+            const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
             const total = subtotal + SHIPPING_FEE;
 
             let finalMsg = (orderNumber ? 'رقم الطلب: ' + orderNumber + '\n' : '')
                 + `طلب جديد من: ${user.name}\nالهاتف: ${user.phone}\nالعنوان: ${user.address}\n\nالمنتجات:\n`;
             cart.forEach((item, i) => {
-                finalMsg += `${i+1}- ${item.name} (${item.price} ج.م)\n`;
+                finalMsg += `${i+1}- ${item.name} — ${item.size} مل × ${item.qty} = ${item.price * item.qty} ج.م\n`;
             });
             finalMsg += `\nالمجموع الفرعي: ${subtotal} ج.م\nرسوم التوصيل: ${SHIPPING_FEE} ج.م\nالإجمالي النهائي: ${total} ج.م`;
 
