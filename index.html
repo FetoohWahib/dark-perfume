@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png?v=20261225i">
-  <link rel="icon" type="image/png" sizes="512x512" href="images/favicon-512.png?v=20261225i">
-  <link rel="apple-touch-icon" sizes="180x180" href="images/favicon-180.png?v=20261225i">
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png?v=20261225j">
+  <link rel="icon" type="image/png" sizes="512x512" href="images/favicon-512.png?v=20261225j">
+  <link rel="apple-touch-icon" sizes="180x180" href="images/favicon-180.png?v=20261225j">
     <title>دارك | عطور فاخرة أصلية في مصر - توصيل لكل المحافظات</title>
     <meta name="description" content="دارك Dark Perfume — عطور فاخرة أصلية بأحجام 30 و50 و100 مل، أسعار مناسبة، توصيل لكل محافظات مصر والدفع عند الاستلام.">
     <meta name="theme-color" content="#020202">
@@ -883,7 +883,7 @@
     </style>
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
-    window.DARK_BUILD = '20261225i';
+    window.DARK_BUILD = '20261225j';
     (function () {
         var KEY = 'dark_build_reload';
         try {
@@ -1178,8 +1178,8 @@
         });
     </script>
 
-    <script src="auth-state.js?v=20261225i"></script>
-    <script src="perfumes-data.js?v=20261225i"></script>
+    <script src="auth-state.js?v=20261225j"></script>
+    <script src="perfumes-data.js?v=20261225j"></script>
     <script>
         const perfumeStage = document.getElementById('perfumeStage');
         const card3D = document.getElementById('perfumeCard3D');
@@ -1394,6 +1394,7 @@
             updateCartUI();
             if(user) {
                 document.getElementById('loginBtn').innerText = user.name;
+                loadServerCart();
             }
             applyLanguage();
             applyShopGrid();
@@ -1784,6 +1785,66 @@
 
         function saveCart() {
             localStorage.setItem('dark_cart', JSON.stringify(cart));
+            syncCartToServer();
+        }
+
+        /* ===== السلة مربوطة بالرقم/الحساب =====
+           بتتحفظ على السيرفر بعد كل تغيير وبتتحمل أول ما يسجل دخول.
+           لو الإندبوينت لسه مش بيدعم عمليات السلة، كل حاجة بترجع null
+           والموقع بيكمل بالسلة المحلية زي ما هي (مفيش أي كسر). */
+        let cartSyncTimer = null;
+        let cartSyncedToServer = false;
+
+        function cartPhone() {
+            const u = user || (window.AuthState && window.AuthState.getUser()) || null;
+            return (u && u.phone) ? String(u.phone) : '';
+        }
+
+        function syncCartToServer() {
+            const phone = cartPhone();
+            if (!phone || !window.AuthState || !window.AuthState.cartSave) return;
+            clearTimeout(cartSyncTimer);
+            cartSyncTimer = setTimeout(function () {
+                window.AuthState.cartSave(phone, cart).then(function (reply) {
+                    if (reply && reply.ok === true) cartSyncedToServer = true;
+                });
+            }, 400);
+        }
+
+        function fillMissingImages() {
+            cart = cart.map(function (item) {
+                if (!item.img) {
+                    const p = products.find(function (x) { return String(x.id) === String(item.id); });
+                    if (p) item.img = p.img;
+                }
+                return item;
+            });
+        }
+
+        // بتحمّل سلة الحساب أول ما يسجل دخول. لو رجعت null يبقى السيرفر لسه مش بيدعم السلة.
+        function loadServerCart() {
+            const phone = cartPhone();
+            if (!phone || !window.AuthState || !window.AuthState.cartLoad) return Promise.resolve(false);
+            return window.AuthState.cartLoad(phone).then(function (serverCart) {
+                if (!serverCart) return false;
+                const local = cart.slice();
+                serverCart.forEach(function (item) {
+                    const found = local.find(function (l) { return String(l.id) === String(item.id) && String(l.size) === String(item.size); });
+                    if (found) {
+                        found.qty = Math.max(Number(found.qty) || 1, item.qty);
+                        if (item.price) found.price = item.price;
+                    } else {
+                        local.push(item);
+                    }
+                });
+                cart = local;
+                fillMissingImages();
+                localStorage.setItem('dark_cart', JSON.stringify(cart));
+                updateCartUI();
+                // سلة الحساب فاضية والمحلي فيه حاجة (أول تسجيل على الجهاز) → نرفع المحلي على الرقم
+                if (!serverCart.length && cart.length) syncCartToServer();
+                return true;
+            });
         }
 
         function changeQty(index, delta) {
@@ -1796,7 +1857,7 @@
 
         function removeFromCart(index) {
             cart.splice(index, 1);
-            localStorage.setItem('dark_cart', JSON.stringify(cart));
+            saveCart();
             updateCartUI();
         }
 
@@ -1895,6 +1956,7 @@
             }
 
             document.getElementById('loginBtn').innerText = user.name || name;
+            await loadServerCart();
             toggleAuth();
         }
 
@@ -1950,10 +2012,13 @@
                 if (pending && !pending.closed) { pending.location.href = url; }
                 else { window.open(url, '_blank'); }
             } catch (e) { window.open(url, '_blank'); }
+            clearTimeout(cartSyncTimer);
             cart = [];
             localStorage.setItem('dark_cart', JSON.stringify(cart));
             updateCartUI();
             toggleCart();
+            // السلة بتتفضى من الحساب كمان بعد إتمام الطلب
+            if (window.AuthState && window.AuthState.cartClear) window.AuthState.cartClear(user.phone);
         }
 
         function showToast() {

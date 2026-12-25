@@ -170,6 +170,84 @@ var DARK_LEADS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwxrV5pUAQIHL
     });
   }
 
+  /* ==================== سلة العميل على السيرفر ====================
+     السلة بقت مربوطة برقم الموبايل عن طريق نفس الـ endpoint:
+       {type:'cart_save',  phone, items, updatedAt} -> {ok:true}
+       {type:'cart_get',   phone}                     -> {ok:true, items:[...]}
+       {type:'cart_clear', phone}                     -> {ok:true}
+     لو الـ endpoint لسه مش بيدعم العمليات دي (بيرجع خطأ أو رد مش مفهوم)،
+     كل دالة بترجع null والموقع بيكمل بالسلة المحلية زي ما هي — مفيش أي كسر.
+  */
+  function cartRequest(payload) {
+    var url = String((global.DARK_LEADS_ENDPOINT || '')).trim();
+    if (!url) return Promise.resolve(null);
+    return fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    }).then(function (res) {
+      return res.json().catch(function () { return null; });
+    }).catch(function () {
+      return null;
+    });
+  }
+
+  function cleanCartItems(items) {
+    if (!Array.isArray(items)) return [];
+    return items.map(function (it) {
+      var sizeMl = Number(it.sizeMl) || parseInt(String(it.size || '').replace(/\D/g, ''), 10) || 100;
+      return {
+        id: it.id != null ? it.id : null,
+        name: it.name || '',
+        size: sizeMl + ' ml',
+        sizeMl: sizeMl,
+        qty: Number(it.qty || it.quantity) || 1,
+        price: Number(it.price || it.unitPrice) || 0,
+        img: it.img || ''
+      };
+    });
+  }
+
+  function cartSave(phone, items) {
+    var p = normalizePhone(phone);
+    if (!p) return Promise.resolve(null);
+    return cartRequest({
+      type: 'cart_save',
+      phone: p,
+      items: cleanCartItems(items),
+      updatedAt: new Date().toISOString()
+    });
+  }
+
+  function cartLoad(phone) {
+    var p = normalizePhone(phone);
+    if (!p) return Promise.resolve(null);
+    return cartRequest({ type: 'cart_get', phone: p }).then(function (reply) {
+      if (!reply || reply.ok !== true || !Array.isArray(reply.items)) return null;
+      return reply.items.map(function (it) {
+        var sizeMl = Number(it.sizeMl) || parseInt(String(it.size || '').replace(/\D/g, ''), 10) || 100;
+        return {
+          id: it.id != null ? it.id : null,
+          name: it.name || '',
+          size: sizeMl,
+          price: Number(it.price || it.unitPrice) || 0,
+          img: it.img || '',
+          qty: Number(it.qty || it.quantity) || 1
+        };
+      }).filter(function (it) { return it.name; });
+    });
+  }
+
+  function cartClear(phone) {
+    var p = normalizePhone(phone);
+    if (!p) return Promise.resolve(null);
+    return cartRequest({ type: 'cart_clear', phone: p }).then(function (reply) {
+      // لو cart_clear مش موجودة في الإندبوينت، بنفضّي بحفظ سلة فاضية
+      if (reply && reply.ok === true) return reply;
+      return cartSave(p, []);
+    });
+  }
+
   global.AuthState = {
     getUser: getUser,
     setUser: setUser,
@@ -179,6 +257,9 @@ var DARK_LEADS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwxrV5pUAQIHL
     normalizePhone: normalizePhone,
     sendLead: sendLead,
     sendOrder: sendOrder,
+    cartSave: cartSave,
+    cartLoad: cartLoad,
+    cartClear: cartClear,
     keys: { current: CURRENT, legacy: LEGACY, clients: CLIENTS }
   };
 
