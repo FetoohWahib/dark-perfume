@@ -803,6 +803,26 @@
             .perfume-float { animation: none; }
         }
     </style>
+    <script>
+    /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
+    window.DARK_BUILD = '20261225g';
+    (function () {
+        var KEY = 'dark_build_reload';
+        try {
+            fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+                .then(function (r) { return r.json(); })
+                .then(function (d) {
+                    if (!d || !d.build || d.build === window.DARK_BUILD) return;
+                    try {
+                        if (sessionStorage.getItem(KEY) === d.build) return;
+                        sessionStorage.setItem(KEY, d.build);
+                    } catch (e) {}
+                    location.replace(location.pathname + '?v=' + encodeURIComponent(d.build) + (location.hash || ''));
+                })
+                .catch(function () {});
+        } catch (e) {}
+    })();
+    </script>
 </head>
 <body>
 
@@ -1031,8 +1051,8 @@
         });
     </script>
 
-    <script src="auth-state.js?v=20261225n"></script>
-    <script src="perfumes-data.js?v=20261225o"></script>
+    <script src="auth-state.js?v=20261225g"></script>
+    <script src="perfumes-data.js?v=20261225g"></script>
     <script>
         const perfumeStage = document.getElementById('perfumeStage');
         const card3D = document.getElementById('perfumeCard3D');
