@@ -37,10 +37,50 @@
     window.open(`https://wa.me/201029521561?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
   };
 
+  const WA_NUMBER = '201029521561';
+  const waUrl = (message) => 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(message);
+
+  // بيسجل الطلب في الشيت ويرجّع رقم الطلب (أو null لو فشل)
+  const submitOrderToServer = async (itemsText, total) => {
+    try {
+      if (!window.AuthState || !window.AuthState.sendOrder) return null;
+      const user = (window.AuthState.getUser && window.AuthState.getUser()) || {};
+      const reply = await window.AuthState.sendOrder({
+        name: user.name || '',
+        phone: user.phone || '',
+        address: user.address || '',
+        items: itemsText,
+        total: total
+      });
+      if (reply && reply.ok && reply.orderNumber) return reply.orderNumber;
+      return null;
+    } catch (e) {
+      return null;
+    }
+  };
+
+  // بيفتح تاب واتساب فورًا (عشان المتصفح مايعتبرهوش popup)، وبعدين يحط الرابط بعد رقم الطلب
+  const openWhatsAppWithOrder = async (baseMessage, itemsText, total) => {
+    const pending = window.open('', '_blank');
+    if (pending) {
+      try { pending.document.write('<p style="font-family:sans-serif;padding:20px">بنجهز رقم الطلب…</p>'); } catch (e) {}
+    }
+    if (isArabicUI()) showToast('بنجهز رقم الطلب…', 'info', 2500);
+    const orderNumber = await submitOrderToServer(itemsText, total);
+    const message = (orderNumber ? 'رقم الطلب: ' + orderNumber + '\n' : '') + baseMessage;
+    const url = waUrl(message);
+    if (pending && !pending.closed) {
+      pending.location.href = url;
+    } else {
+      window.location.href = url;
+    }
+    return orderNumber;
+  };
+
   const orderOneOnWhatsApp = (product, quantity = 1) => {
     if (!product) return;
     const total = product.price * quantity;
-    const message = [
+    const baseMessage = [
       'مرحبًا دارك بيرفيوم 🌙',
       'عايز أطلب: ' + product.name,
       'السعر: ' + waPrice(product.price),
@@ -48,7 +88,7 @@
       'الإجمالي: ' + waPrice(total),
       'اللينك: ' + productPageUrl(product.id)
     ].join('\n');
-    openWhatsApp(message);
+    return openWhatsAppWithOrder(baseMessage, product.name + ' ×' + quantity, total);
   };
 
   const orderCartOnWhatsApp = () => {
@@ -60,14 +100,15 @@
     const lines = cart.items.map((item, i) =>
       `${i + 1}. ${item.name} (${item.size}) × ${item.quantity} — ${waPrice(item.price * item.quantity)}`
     );
-    const message = [
+    const baseMessage = [
       'مرحبًا دارك بيرفيوم 🌙',
       'عايز أطلب:',
       ...lines,
       'الإجمالي: ' + waPrice(window.DarkPerfumesData.getCartTotal()),
       'اللينك: ' + PRODUCT_PAGE_URL
     ].join('\n');
-    openWhatsApp(message);
+    const itemsText = cart.items.map(item => item.name + ' ×' + item.quantity).join(' | ');
+    return openWhatsAppWithOrder(baseMessage, itemsText, window.DarkPerfumesData.getCartTotal());
   };
 
   const showToast = (message, type = 'info', duration = 4000) => {
