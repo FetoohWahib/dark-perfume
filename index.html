@@ -480,13 +480,24 @@
 
         .card-img-wrapper {
             position: relative;
-            overflow: hidden;
+            overflow: visible;
             height: 380px;
             background: #0c0c0c;
-            border: 1px solid rgba(212,175,55,0.45);
+            border: 1px solid rgba(212,175,55,0.38);
             border-radius: 24px 24px 0 0;
-            box-shadow: inset 0 0 26px rgba(212,175,55,0.16), 0 0 18px rgba(212,175,55,0.10);
-            animation: goldFrame 5s ease-in-out infinite;
+            box-shadow: inset 0 0 22px rgba(212,175,55,0.12), 0 0 14px rgba(212,175,55,0.08);
+        }
+        /* القص على الصورة بس — الإطار برّه القص عشان الجلو الخارجي يفضل ظاهر زي dh */
+        .card-img-clip { position: absolute; inset: 0; overflow: hidden; border-radius: 24px 24px 0 0; }
+        /* الإطار الذهبي: ظل ثابت في طبقة لوحده، والحركة على الأوباسيتي بس (مفيش إعادة رسم) */
+        .card-frame {
+            position: absolute; inset: -1px; pointer-events: none;
+            border: 1px solid rgba(240,205,90,0.758);
+            border-radius: 24px 24px 0 0;
+            box-shadow: inset 0 0 34px rgba(212,175,55,0.159), 0 0 26px rgba(212,175,55,0.217);
+            opacity: 0;
+            animation: goldFrameFade 5s ease-in-out infinite;
+            will-change: opacity;
         }
 
         /* gold halo behind the bottle */
@@ -501,9 +512,9 @@
 
 
 
-        @keyframes goldFrame {
-            0%, 100% { border-color: rgba(212,175,55,0.38); box-shadow: inset 0 0 22px rgba(212,175,55,0.12), 0 0 14px rgba(212,175,55,0.08); }
-            50%      { border-color: rgba(240,205,90,0.85); box-shadow: inset 0 0 34px rgba(212,175,55,0.26), 0 0 26px rgba(212,175,55,0.28); }
+        @keyframes goldFrameFade {
+            0%, 100% { opacity: 0; }
+            50%      { opacity: 1; }
         }
 
         .card-img {
@@ -1418,7 +1429,7 @@
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
     document.documentElement.classList.add('js');
-    window.DARK_BUILD = '20261225dh';
+    window.DARK_BUILD = '20261225dj';
     (function () {
         var KEY = 'dark_build_reload';
         try {
@@ -2148,7 +2159,8 @@
                 <div class="card${out ? ' is-out' : ''}">
                     ${out ? `<span class="badge-out">${langData[currentLang].notAvailable}</span>` : ''}
                     <div class="card-img-wrapper card-clickable" onclick="openProduct(${p.id})">
-                        <img src="${p.img}" class="card-img" alt="${title}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='images/p1.jpg'">
+                        <span class="card-frame" aria-hidden="true"></span>
+                        <div class="card-img-clip"><img src="${p.img}" class="card-img" alt="${title}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='images/p1.jpg'"></div>
                     </div>
                     <h3 class="card-title card-clickable" onclick="openProduct(${p.id})">${title}</h3>
                     ${latin ? `<span class="card-latin">${latin}</span>` : ''}
