@@ -28,7 +28,8 @@ window.PERFUME_CATEGORIES = [
   { key: 'wood',     ar: 'خشبية',  en: 'Woody' },
   { key: 'oriental', ar: 'شرقية',  en: 'Oriental' },
   { key: 'fresh',    ar: 'منعشة',  en: 'Fresh' },
-  { key: 'sweet',    ar: 'حلوة',   en: 'Sweet' }
+  { key: 'sweet',    ar: 'حلوة',   en: 'Sweet' },
+  { key: 'boozy',    ar: 'خمرية',  en: 'Boozy' }
 ];
 
 window.PERFUME_GENDERS = [
@@ -900,5 +901,65 @@ window.PERFUMES = [
     desc: 'من العربية للعود: عبير ساحر من زهرة البرتقال المنعشة على قاعدة من الباتشولي الطبيعي وفخامة العنبر الدافئ، يتوجها مزيج نادر من الفواكه الاستوائية. عطر شرقي فواكهي خشبي للجنسين.',
     notesEn: 'Pineapple, orange blossom, patchouli, musk, amber',
     descEn: 'From Arabian Oud: a captivating orange blossom opening over natural patchouli and warm amber, crowned by a rare blend of tropical fruits. A fruity woody oriental for both women and men.'
+  },
+  {
+    id: 44,
+    gender: 'men',
+    available: true,
+    name: 'خمرة',
+    latin: 'Khamrah — Lattafa',
+    price: 2400,
+    sizes: {
+      30:  { price: 700, available: true },
+      50:  { price: 1350, available: true },
+      100: { price: 2400, available: true }
+    },
+    img: 'images/p4.jpg',
+    cat: 'boozy',
+    size: '100 مل',
+    notes: 'قرفة، تمر، تونكا، فانيليا، مسك',
+    desc: 'عطر خمري دافئ بلمسة قرفة وتمر وتونكا على قاعدة فانيليا ومسك، حلو وثابت وبيدفي الجو حواليك في الشتا والسهرات.',
+    notesEn: 'Cinnamon, dates, tonka, vanilla, musk',
+    descEn: 'A warm boozy blend of cinnamon, dates and tonka over vanilla and musk. Sweet, long lasting, and made for winter evenings.'
+  },
+  {
+    id: 45,
+    gender: 'men',
+    available: true,
+    name: 'عود خمري',
+    latin: 'Boozy Oud No 135',
+    price: 3200,
+    sizes: {
+      30:  { price: 950, available: true },
+      50:  { price: 1800, available: true },
+      100: { price: 3200, available: true }
+    },
+    img: 'images/p2.jpg',
+    cat: 'boozy',
+    size: '100 مل',
+    notes: 'كونياك، ورد، عود، عنبر، خشب الصندل',
+    desc: 'خمرية العود: كونياك وورد طايب فوق عود ثقيل وعنبر، عطر سهرات فخم وثقيل وبيثبت على الهدوم.',
+    notesEn: 'Cognac, rose, oud, amber, sandalwood',
+    descEn: 'Oud in a boozy coat: cognac and rose over heavy oud and amber. A rich evening scent that clings to fabric.'
+  },
+  {
+    id: 46,
+    gender: 'women',
+    available: true,
+    name: 'خمرة الفانيليا',
+    latin: 'Vanilla Boozy',
+    price: 1900,
+    sizes: {
+      30:  { price: 600, available: true },
+      50:  { price: 1100, available: true },
+      100: { price: 1900, available: true }
+    },
+    img: 'images/p6.jpg',
+    cat: 'boozy',
+    size: '100 مل',
+    notes: 'فانيليا، بلوط، كراميل، مسك أبيض',
+    desc: 'فانيليا كريمية بلمسة بلوط وكراميل، خمرية ناعمة حلوة ومناسبة للخروجات المسائية.',
+    notesEn: 'Vanilla, oak, caramel, white musk',
+    descEn: 'Creamy vanilla with oak and caramel: a soft, sweet boozy scent for evenings out.'
   }
 ];
