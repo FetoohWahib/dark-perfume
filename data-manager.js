@@ -29,7 +29,7 @@
       shortDesc: 'Wood aromatic with citrus notes',
       notes: ['Grapefruit', 'Mint', 'Sandalwood', 'Cedar', 'Amber'],
       sizes: ['50ml', '100ml'],
-      image: 'images/4.jpg',
+      image: 'images/p1.jpg',
       badge: 'BEST SELLER',
       rating: 4.8,
       reviews: 324,
@@ -45,7 +45,7 @@
       shortDesc: 'Floral woody luxury fragrance',
       notes: ['Saffron', 'Jasmine', 'Cedarwood', 'Ambergris', 'Fir Resin'],
       sizes: ['70ml'],
-      image: 'images/2.jpg',
+      image: 'images/p2.jpg',
       badge: 'LUXURY',
       rating: 4.9,
       reviews: 189,
@@ -61,7 +61,7 @@
       shortDesc: 'Oriental spicy with vanilla & chestnut',
       notes: ['Chestnut', 'Vanilla', 'Cinnamon', 'Lavender', 'Sage'],
       sizes: ['50ml', '100ml'],
-      image: 'images/3.jpg',
+      image: 'images/p3.jpg',
       badge: 'POPULAR',
       rating: 4.7,
       reviews: 256,
@@ -77,7 +77,7 @@
       shortDesc: 'Rich oriental tobacco vanilla',
       notes: ['Tobacco Leaf', 'Vanilla', 'Cacao', 'Tonka Bean', 'Dried Fruits', 'Spices'],
       sizes: ['50ml', '100ml'],
-      image: 'images/1.png',
+      image: 'images/p4.jpg',
       badge: 'PREMIUM',
       rating: 4.9,
       reviews: 142,
@@ -93,7 +93,7 @@
       shortDesc: 'Iconic pineapple smoky fragrance',
       notes: ['Pineapple', 'Bergamot', 'Black Currant', 'Apple', 'Patchouli', 'Birch', 'Musk', 'Oakmoss'],
       sizes: ['50ml', '100ml'],
-      image: 'images/1.png',
+      image: 'images/p5.jpg',
       badge: 'LEGENDARY',
       rating: 4.9,
       reviews: 412,
@@ -109,7 +109,7 @@
       shortDesc: 'Fresh spicy with ambroxan',
       notes: ['Bergamot', 'Pepper', 'Geranium', 'Lavender', 'Ambroxan', 'Cedar', 'Patchouly'],
       sizes: ['60ml', '100ml', '200ml'],
-      image: 'images/1.png',
+      image: 'images/p6.jpg',
       badge: 'TRENDING',
       rating: 4.8,
       reviews: 567,
@@ -125,7 +125,7 @@
       shortDesc: 'Woody aromatic modern scent',
       notes: ['Apple', 'Ginger', 'Bergamot', 'Sage', 'Geranium', 'Cedarwood', 'Tonka Bean', 'Olibanum'],
       sizes: ['60ml', '100ml'],
-      image: 'images/1.png',
+      image: 'images/p7.jpg',
       badge: 'NEW',
       rating: 4.6,
       reviews: 98,
@@ -141,7 +141,7 @@
       shortDesc: 'Aromatic fougere fresh mint',
       notes: ['Mint', 'Green Apple', 'Lemon', 'Tonka Bean', 'Vanilla', 'Vetiver', 'Oakmoss', 'Cedar'],
       sizes: ['50ml', '100ml', '200ml'],
-      image: 'images/1.png',
+      image: 'images/p8.jpg',
       badge: 'BEST VALUE',
       rating: 4.7,
       reviews: 389,
@@ -245,7 +245,20 @@
 
   const getClientById = (id) => getClients().find(c => c.id === id);
 
-  const getClientByEmail = (email) => getClients().find(c => c.email.toLowerCase() === email.toLowerCase());
+  const getClientByPhone = (phone) => {
+    const needle = String(phone || '').replace(/\D/g, '');
+    if (!needle) return undefined;
+    return getClients().find(c => {
+      const digits = String(c.phone || '').replace(/\D/g, '');
+      return digits && (digits === needle || digits.slice(-9) === needle.slice(-9));
+    });
+  };
+
+  const getClientByEmail = (email) => {
+    const needle = String(email || '').trim().toLowerCase();
+    if (!needle) return undefined;
+    return getClients().find(c => String(c.email || '').trim().toLowerCase() === needle);
+  };
 
   const saveClient = async (clientData) => {
     const clients = getClients();
@@ -282,16 +295,22 @@
   };
 
   const registerClient = async (clientData) => {
-    if (getClientByEmail(clientData.email)) {
-      return { success: false, error: 'هذا البريد الإلكتروني مسجل بالفعل' };
+    const email = (clientData.email || '').trim().toLowerCase();
+    if (email && getClientByEmail(email)) {
+      return { success: false, duplicate: true, client: getClientByEmail(email), error: 'هذا البريد الإلكتروني مسجل بالفعل' };
+    }
+    const samePhone = getClientByPhone(clientData.phone);
+    if (samePhone) {
+      return { success: false, duplicate: true, client: samePhone, error: 'هذا الرقم مسجل بالفعل' };
     }
 
     const client = {
       id: generateId('CLI'),
       firstName: clientData.firstName.trim(),
       lastName: clientData.lastName.trim(),
-      email: clientData.email.toLowerCase().trim(),
+      email: email,
       phone: clientData.phone?.trim() || '',
+      address: (clientData.address || '').trim(),
       password: await hashPassword(clientData.password),
       newsletter: clientData.newsletter || false,
       createdAt: new Date().toISOString(),
@@ -458,8 +477,9 @@
   // ========================================
   // Language Management
   // ========================================
-  const getLanguage = () => localStorage.getItem('darkperfumes_lang') || 'en';
-  const setLanguage = (lang) => localStorage.setItem('darkperfumes_lang', lang);
+  const LANG_KEY = 'darkperfumes_lang_v2';
+  const getLanguage = () => localStorage.getItem(LANG_KEY) || 'ar';
+  const setLanguage = (lang) => localStorage.setItem(LANG_KEY, lang);
   const generateWhatsAppMessage = (order) => {
     const itemsText = order.items.map((item, i) =>
       `${i + 1}. ${item.name} (${item.size}) x${item.quantity} - ${formatPrice(item.price * item.quantity)}`
