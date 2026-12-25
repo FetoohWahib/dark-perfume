@@ -945,6 +945,12 @@
             .modal { width: 100%; height: 100%; border-radius: 0; }
         }
 
+        /* الموبايل: عطور الصفحة الرئيسية كارت واحد في السطر، فوق بعض */
+        @media (max-width: 992px) {
+            #featuredGrid { grid-template-columns: 1fr; }
+            #featuredGrid .card-img-wrapper { height: 300px; }
+        }
+
         @media (max-width: 420px) {
             .grid { grid-template-columns: 1fr; }
             .card-img-wrapper { height: 260px; }
@@ -1371,7 +1377,7 @@
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
     document.documentElement.classList.add('js');
-    window.DARK_BUILD = '20261225ct';
+    window.DARK_BUILD = '20261225cu';
     (function () {
         var KEY = 'dark_build_reload';
         try {
