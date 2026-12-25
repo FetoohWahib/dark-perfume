@@ -735,6 +735,7 @@
             <h2 style="margin-bottom:20px; color:var(--gold-main);" data-i18n="authTitle">تسجيل بيانات العميل</h2>
             <input type="text" id="userName" placeholder="الاسم بالكامل">
             <input type="tel" id="userPhone" placeholder="رقم الهاتف">
+            <input type="email" id="registerEmail" name="email" placeholder="البريد الإلكتروني (اختياري)" autocomplete="email">
             <input type="text" id="userAddress" placeholder="عنوان التوصيل بالتفصيل">
             <button class="btn-gold" style="width: 100%;" onclick="login()" data-i18n="saveAuth">حفظ ومتابعة</button>
             <p style="text-align:center; margin-top:15px; cursor:pointer; font-size:0.9rem; color:var(--text-muted);" onclick="toggleAuth()" data-i18n="close">إغلاق</p>
@@ -1085,13 +1086,19 @@
         }
 
         function login() {
-            const name = document.getElementById('userName').value;
-            const phone = document.getElementById('userPhone').value;
-            const address = document.getElementById('userAddress').value;
+            const name = document.getElementById('userName').value.trim();
+            const phone = document.getElementById('userPhone').value.trim();
+            const emailEl = document.getElementById('registerEmail');
+            const email = emailEl ? emailEl.value.trim() : '';
+            const address = document.getElementById('userAddress').value.trim();
             if(!name || !phone || !address) return alert(currentLang === 'ar' ? 'برجاء إدخال الاسم، رقم الهاتف، وعنوان التوصيل' : 'Please enter name, phone, and address');
+            if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return alert(currentLang === 'ar' ? 'البريد الإلكتروني غير صحيح' : 'Please enter a valid email address');
             user = window.AuthState
-                ? window.AuthState.setUser({ name: name, phone: phone, address: address })
-                : { name: name, phone: phone, address: address };
+                ? window.AuthState.setUser({ name: name, phone: phone, address: address, email: email })
+                : { name: name, phone: phone, address: address, email: email };
+            if (window.AuthState) {
+                window.AuthState.sendLead({ name: name, phone: phone, email: email, source: 'index-checkout' });
+            }
             document.getElementById('loginBtn').innerText = user.name || name;
             toggleAuth();
         }
