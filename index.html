@@ -1049,7 +1049,13 @@
                 min-height: 0 !important; will-change: opacity; }
         #heroScene2 { opacity: 0; visibility: hidden; }
         .hero2 .hero-content-wrapper { flex-direction: column !important; justify-content: center;
-                text-align: center; gap: clamp(14px, 2.6vh, 30px); padding-top: 26px; }
+                align-items: center; text-align: center; gap: 0; height: 100%; padding: 0; position: relative; }
+        .hero2 .hero-visual { position: absolute; inset: 0; z-index: 0; margin: 0; padding: 0;
+                display: flex; align-items: center; justify-content: center; opacity: .62; }
+        .hero2 .hero-text { position: relative; z-index: 2; flex: 0 0 auto; max-width: 640px;
+                text-shadow: 0 10px 40px rgba(0,0,0,.9); }
+        #heroScene2::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+                background: radial-gradient(70% 55% at 50% 45%, rgba(2,2,2,.55), rgba(2,2,2,.86) 70%, #020202 100%); }
         .hero2 .hero-title { font-size: clamp(1.7rem, 3.2vw, 2.9rem); margin-bottom: 12px; }
         .hero2 .hero-desc { font-size: 1rem; margin-bottom: 16px; }
         .hero2 .perfume-card-3d { width: 200px; height: 262px; }
@@ -1073,7 +1079,7 @@
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
     document.documentElement.classList.add('js');
-    window.DARK_BUILD = '20261225bg';
+    window.DARK_BUILD = '20261225bi';
     (function () {
         var KEY = 'dark_build_reload';
         try {
@@ -1338,7 +1344,7 @@
 
         const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
         renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, window.innerWidth <= 760 ? 1.5 : 2));
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, window.innerWidth <= 760 ? 1 : 1.25));
         container.appendChild(renderer.domElement);
 
         const particlesGeometry = new THREE.BufferGeometry();
@@ -1375,9 +1381,14 @@
             running = !document.hidden;
         });
 
-        function animate() {
+        let lastPaint = 0;
+        function animate(t) {
             requestAnimationFrame(animate);
             if (!running) return;
+            /* 30fps + بس لما الهيرو يكون ظاهر: مفيش أي شغل أثناء سكرول باقي الصفحة */
+            if (t - lastPaint < 32) return;
+            lastPaint = t;
+            if ((window.pageYOffset || 0) > window.innerHeight * 1.15) return;
             const elapsedTime = clock.getElapsedTime();
 
             particlesMesh.rotation.y = elapsedTime * 0.04 + mouseX * 0.8;
@@ -1421,13 +1432,8 @@
             currentX += (targetX - currentX) * 0.12;
             currentY += (targetY - currentY) * 0.12;
 
-            const scrollShift = Math.min(scrollY, 900) * 0.25;
-            const scrollTilt = Math.min(scrollY, 900) * 0.025;
-
-            if (perfumeStage) perfumeStage.style.transform = `translateY(${-scrollShift}px) rotateX(${-scrollTilt}deg)`;
-            if (card3D) card3D.style.transform = `rotateX(${currentY}deg) rotateY(${currentX}deg) scale(${isHovering ? 1.03 : 1})`;
-
-            requestAnimationFrame(updatePerfume);
+            /* المشهد ساكن: مفيش أي حركة مربوطة بالسكرول */
+            if (card3D) card3D.style.transform = `rotateX(${currentY}deg) rotateY(${currentX}deg)`;
         }
 
         function scrollToProducts() {
@@ -1462,7 +1468,7 @@
             });
         }
 
-        if (perfumeStage || card3D) updatePerfume();
+        if (card3D) { updatePerfume(); }
 
         const header = document.getElementById('mainHeader');
         window.addEventListener('scroll', () => {
