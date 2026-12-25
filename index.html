@@ -1036,9 +1036,6 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
-            .perfume-float { animation: none; }
-            .perfume-img-wrap::before,
-            .perfume-img-wrap::after { animation: none; opacity: 0; }
             .card-img-wrapper { animation: none; }
             html.js .reveal:not(.in) { opacity: 1; }
             html.js .reveal.in { animation: none; }
@@ -1291,16 +1288,12 @@
         html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0; display: none; }
         .page-view.flip-in { animation: viewFlip .5s cubic-bezier(.19,1,.22,1) both; }
         @keyframes viewFlip { from { opacity: 0; } to { opacity: 1; } }
-        @media (prefers-reduced-motion: reduce) {
-            #heroPin { height: auto; } #heroStage { position: static; height: auto; }
-            .hero { position: relative !important; height: 100svh !important; }
-            #heroScene2 { display: none; }
-        }
+        /* المشهد بيفضل شغال حتى لو الويندوز مقفّل الأنيميشن — الحركة جزء من التصميم */
     </style>
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
     document.documentElement.classList.add('js');
-    window.DARK_BUILD = '20261225ca';
+    window.DARK_BUILD = '20261225cb';
     (function () {
         var KEY = 'dark_build_reload';
         try {
