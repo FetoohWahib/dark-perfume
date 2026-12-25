@@ -1047,7 +1047,7 @@
     
         /* ===== scene flip: two static scenes, motion only at the transition ===== */
         #heroPin { position: relative; height: 155vh; height: 155svh; }
-        #heroStage { position: sticky; top: 0; height: 100vh; height: 100svh; }
+        #heroStage { position: sticky; top: 0; height: 100vh; height: 100svh; will-change: transform; }
         .hero { position: absolute !important; top: 0; left: 0; right: 0; height: 100vh !important; height: 100svh !important;
                 min-height: 0 !important; will-change: opacity; }
         #heroScene2 { opacity: 0; visibility: hidden; }
@@ -1107,23 +1107,35 @@
             text-align: center; z-index: 3; opacity: .82;
             transform-origin: 50% 100%;
         }
+        #heroSection .perfume-card-3d, #heroScene2 .perfume-card-3d {
+            transition: transform .45s cubic-bezier(.16,1,.3,1);
+        }
+        #heroSection .perfume-card-3d:hover .perfume-img,
+        #heroScene2 .perfume-card-3d:hover .perfume-img {
+            transform: scale(1.07) translateY(-10px) !important;
+            filter: drop-shadow(0 34px 64px rgba(0,0,0,.95)) drop-shadow(0 0 55px rgba(212,175,55,.7)) !important;
+        }
+        #heroSection .perfume-card-3d:hover,
+        #heroScene2 .perfume-card-3d:hover { transform: scale(1.02) !important; }
         #heroSection .hero-title { font-size: clamp(.98rem, 1.5vw, 1.25rem) !important; margin-bottom: 4px; line-height: 1.4; }
         #heroSection .hero-desc { font-size: clamp(.68rem, .85vw, .78rem) !important; margin-bottom: 8px; line-height: 1.6; }
         #heroSection .btn-gold { font-size: .72rem; padding: 7px 20px; opacity: .85; }
         /* المشهد التاني: كلام كبير فوق الزجاجة */
         #heroScene2 .hero-text {
-            position: absolute; left: 0; right: 0; top: clamp(80px, 9vh, 110px);
+            position: absolute; left: 0; right: 0; top: 52vh;
             width: 100%; max-width: 1040px; margin: 0 auto; padding: 0 clamp(12px, 4vw, 40px);
             text-align: center; z-index: 4; background: none; border-radius: 0;
             transform-origin: 50% 0;
         }
         #heroScene2 .hero-title {
-            font-size: clamp(2.6rem, 6vw, 4.8rem) !important; margin-bottom: 6px; line-height: 1.12;
-            text-shadow: 0 0 18px rgba(212,175,55,.55), 0 0 46px rgba(212,175,55,.35), 0 8px 28px rgba(0,0,0,.95);
+            font-size: clamp(1.9rem, 3.8vw, 3.1rem) !important; margin-bottom: 8px; line-height: 1.2;
+            color: #fdf8ec;
+            text-shadow: 0 2px 4px rgba(0,0,0,1), 0 0 10px rgba(0,0,0,1), 0 0 26px rgba(0,0,0,.98), 0 0 48px rgba(0,0,0,.92), 0 0 30px rgba(212,175,55,.45);
         }
+        #heroScene2 .hero-title span { font-style: normal; color: #f3d67e; }
         #heroScene2 .hero-desc {
-            font-size: clamp(.9rem, 1.25vw, 1.15rem) !important; margin-bottom: 0;
-            text-shadow: 0 0 14px rgba(0,0,0,.95), 0 0 26px rgba(212,175,55,.35);
+            font-size: clamp(.85rem, 1.15vw, 1.05rem) !important; margin-bottom: 0; color: #ece5d6;
+            text-shadow: 0 1px 4px rgba(0,0,0,1), 0 0 16px rgba(0,0,0,.95), 0 0 26px rgba(0,0,0,.9);
         }
         #heroScene2::after { background: none; }
         @media (min-width: 993px) {
@@ -1136,9 +1148,17 @@
             #heroSection .hero-visual, #heroScene2 .hero-visual { top: 18vh; height: 56vh; max-height: 56vh; }
             #heroSection .hero-title { font-size: 1.1rem !important; }
             #heroSection .hero-desc { font-size: .74rem !important; }
-            #heroScene2 .hero-text { top: 84px; }
-            #heroScene2 .hero-title { font-size: clamp(1.75rem, 7.6vw, 2.25rem) !important; }
-            #heroScene2 .hero-desc { font-size: .9rem !important; }
+            /* موبايل: كلام المشهد الأول اتشال — الكلام يظهر في المشهد التاني بس */
+            #heroSection .hero-title, #heroSection .hero-desc { display: none !important; }
+            #heroSection .hero-text { opacity: 1; bottom: clamp(18px, 4vh, 42px); }
+            #heroSection .btn-gold { font-size: .8rem; padding: 10px 26px; opacity: .95; }
+            #heroScene2 .hero-text { top: 46vh; }
+            #heroScene2 .hero-title { font-size: clamp(1.62rem, 7vw, 2.05rem) !important; letter-spacing: .2px; }
+            #heroScene2 .hero-title span { color: #ffe7a6 !important; }
+            #heroScene2 .hero-desc {
+                font-size: .95rem !important; line-height: 1.75 !important; color: #f4eddd !important;
+                text-shadow: 0 2px 5px rgba(0,0,0,1), 0 0 14px rgba(0,0,0,1), 0 0 26px rgba(0,0,0,.95) !important;
+            }
             #heroSection .perfume-img, #heroScene2 .perfume-img {
                 max-width: 92vw !important;
                 filter: drop-shadow(0 18px 30px rgba(0,0,0,.9)) !important;
@@ -1157,7 +1177,7 @@
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
     document.documentElement.classList.add('js');
-    window.DARK_BUILD = '20261225bo';
+    window.DARK_BUILD = '20261225bp';
     (function () {
         var KEY = 'dark_build_reload';
         try {
@@ -1464,7 +1484,7 @@
             requestAnimationFrame(animate);
             if (!running) return;
             /* 30fps + بس لما الهيرو يكون ظاهر: مفيش أي شغل أثناء سكرول باقي الصفحة */
-            if (t - lastPaint < 32) return;
+            if (t - lastPaint < (window.innerWidth <= 992 ? 45 : 32)) return;
             lastPaint = t;
             if ((window.pageYOffset || 0) > window.innerHeight * 1.15) return;
             const elapsedTime = clock.getElapsedTime();
@@ -1476,11 +1496,7 @@
         }
 
         if (reduceMotion) { renderer.render(scene, camera); }
-        else if (window.innerWidth <= 992) {
-            /* موبايل: نجمة ثابتة — فريم واحد وبس، عشان السكرول يبقى ناعم */
-            particlesMesh.rotation.y = 0.4; particlesMesh.rotation.x = 0.15;
-            renderer.render(scene, camera);
-        } else animate();
+        else animate();
         } catch (e) {
             // WebGL مش متاح على الجهاز — الخلفية بتفضل سودة عادي
         }
@@ -2588,7 +2604,9 @@
     target = p;
     cur = p; /* 1:1 with the finger: no smoothing, no drag */
 
-    /* المشهد مثبّت بـ position:sticky — مفيش أي كتابة transform كل فريم */
+    /* حركة لفوق مع النزول ولتحت مع الطلوع (parallax خفيف على طبقة واحدة) */
+    var shift = -(clamp(y - pinTop, 0, pinSpan)) * 0.30;
+    stage.style.transform = 'translate3d(0,' + shift.toFixed(1) + 'px,0)';
 
     /* one transition between the two still scenes */
     var t = smooth(rng(cur, 0.0, (window.innerWidth <= 992 ? 0.34 : 0.30)));
@@ -2620,7 +2638,8 @@
   metrics(); onScroll();
 
   window.scrollToProducts = function(){
-    window.scrollTo({ top: pinTop + pinSpan + 2, behavior: 'smooth' });
+    var target = prods ? (prodsTop - 40) : (pinTop + pinSpan + 2);
+    window.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
   };
 
   var _showPage = window.showPage;
