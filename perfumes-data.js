@@ -8,6 +8,7 @@
      latin     : الاسم الأصلي (اختياري، يظهر تحته بخط صغير)
      price     : سعر الحجم الكبير 100 مل (رقم بدون فواصل)
      available : العطر متوفر ولا لأ — true متوفر / false غير متوفر
+     gender    : التصنيف — men رجالي / women حريمي
      sizes     : لكل حجم 30 / 50 / 100 مل:
                    price     : السعر (رقم بدون فواصل)
                    available : الحجم متوفر ولا لأ — true / false
@@ -30,9 +31,15 @@ window.PERFUME_CATEGORIES = [
   { key: 'sweet',    ar: 'حلوة',   en: 'Sweet' }
 ];
 
+window.PERFUME_GENDERS = [
+  { key: 'men',   ar: 'رجالي',  en: 'Men' },
+  { key: 'women', ar: 'حريمي',  en: 'Women' }
+];
+
 window.PERFUMES = [
   {
     id: 1,
+    gender: 'men',
     available: true,
     name: 'بلو دي شانيل',
     latin: 'Blue De Chanel',
@@ -50,6 +57,7 @@ window.PERFUMES = [
   },
   {
     id: 2,
+    gender: 'women',
     available: true,
     name: 'باكارات روج 540',
     latin: 'Baccarat Rouge 540',
@@ -67,6 +75,7 @@ window.PERFUMES = [
   },
   {
     id: 3,
+    gender: 'men',
     available: true,
     name: 'سترونجر ويذ يو',
     latin: 'Stronger With You',
@@ -84,6 +93,7 @@ window.PERFUMES = [
   },
   {
     id: 4,
+    gender: 'men',
     available: true,
     name: 'توم فورد توباكو فانيل',
     latin: 'Tom Ford Tobacco Vanille',
@@ -101,6 +111,7 @@ window.PERFUMES = [
   },
   {
     id: 5,
+    gender: 'men',
     available: true,
     name: 'كريد أفنتوس',
     latin: 'Creed Aventus',
@@ -118,6 +129,7 @@ window.PERFUMES = [
   },
   {
     id: 6,
+    gender: 'men',
     available: true,
     name: 'ديور سوفاج',
     latin: 'Dior Sauvage',
@@ -135,6 +147,7 @@ window.PERFUMES = [
   },
   {
     id: 7,
+    gender: 'men',
     available: true,
     name: 'إيف سان لوران واي',
     latin: 'YSL Y',
@@ -152,6 +165,7 @@ window.PERFUMES = [
   },
   {
     id: 8,
+    gender: 'men',
     available: true,
     name: 'فيرزاتشي إيروس',
     latin: 'Versace Eros',
@@ -169,6 +183,7 @@ window.PERFUMES = [
   },
   {
     id: 9,
+    gender: 'men',
     available: true,
     name: 'أكوا دي جيو أرماني',
     latin: 'Giorgio Armani Acqua di Gio',
@@ -186,6 +201,7 @@ window.PERFUMES = [
   },
   {
     id: 10,
+    gender: 'men',
     available: true,
     name: 'أرماني كود',
     latin: 'Giorgio Armani Code',
@@ -203,6 +219,7 @@ window.PERFUMES = [
   },
   {
     id: 11,
+    gender: 'men',
     available: true,
     name: 'ديور هوم إنتنس',
     latin: 'Dior Homme Intense',
@@ -220,6 +237,7 @@ window.PERFUMES = [
   },
   {
     id: 12,
+    gender: 'men',
     available: true,
     name: 'بولغاري مان إن بلاك',
     latin: 'Bvlgari Man In Black',
@@ -237,6 +255,7 @@ window.PERFUMES = [
   },
   {
     id: 13,
+    gender: 'men',
     available: true,
     name: 'جوتشي جيلتي هوم',
     latin: 'Gucci Guilty Homme',
@@ -254,6 +273,7 @@ window.PERFUMES = [
   },
   {
     id: 14,
+    gender: 'men',
     available: true,
     name: 'برادا لونا روسا أوشن',
     latin: 'Prada Luna Rossa Ocean',
@@ -271,6 +291,7 @@ window.PERFUMES = [
   },
   {
     id: 15,
+    gender: 'men',
     available: true,
     name: 'توم فورد عود وود',
     latin: 'Tom Ford Oud Wood',
@@ -288,6 +309,7 @@ window.PERFUMES = [
   },
   {
     id: 16,
+    gender: 'men',
     available: true,
     name: 'جيرلان لوم إيديال إكستريم',
     latin: 'Guerlain L\'Homme Ideal Extreme',
@@ -305,6 +327,7 @@ window.PERFUMES = [
   },
   {
     id: 17,
+    gender: 'men',
     available: true,
     name: 'مونت بلانك إكسبلورر',
     latin: 'Montblanc Explorer',
@@ -322,6 +345,7 @@ window.PERFUMES = [
   },
   {
     id: 18,
+    gender: 'men',
     available: true,
     name: 'بربري مستر',
     latin: 'Burberry Mr.',
@@ -339,6 +363,7 @@ window.PERFUMES = [
   },
   {
     id: 19,
+    gender: 'men',
     available: true,
     name: 'هوجو بوس بوتلد',
     latin: 'Hugo Boss Bottled',
@@ -356,6 +381,7 @@ window.PERFUMES = [
   },
   {
     id: 20,
+    gender: 'men',
     available: true,
     name: 'لاليك إنكر نوار',
     latin: 'Lalique Encre Noire',
@@ -373,6 +399,7 @@ window.PERFUMES = [
   },
   {
     id: 21,
+    gender: 'men',
     available: true,
     name: 'نينو سيروتي 1881',
     latin: 'Cerruti 1881',
@@ -390,6 +417,7 @@ window.PERFUMES = [
   },
   {
     id: 22,
+    gender: 'men',
     available: true,
     name: 'لاكوست إسينشال',
     latin: 'Lacoste Essential',
@@ -407,6 +435,7 @@ window.PERFUMES = [
   },
   {
     id: 23,
+    gender: 'men',
     available: true,
     name: 'ديور جادور هوم سبورت',
     latin: 'Dior Homme Sport',
@@ -424,6 +453,7 @@ window.PERFUMES = [
   },
   {
     id: 24,
+    gender: 'men',
     available: true,
     name: 'أراميس بيرفيوم',
     latin: 'Aramis Perfume',
@@ -441,6 +471,7 @@ window.PERFUMES = [
   },
   {
     id: 25,
+    gender: 'women',
     available: true,
     name: 'شانيل نمبر ٥',
     latin: 'Chanel No.5',
@@ -458,6 +489,7 @@ window.PERFUMES = [
   },
   {
     id: 26,
+    gender: 'women',
     available: true,
     name: 'ميس ديور',
     latin: 'Miss Dior',
@@ -475,6 +507,7 @@ window.PERFUMES = [
   },
   {
     id: 27,
+    gender: 'women',
     available: true,
     name: 'جادور ديور',
     latin: 'J\'adore Dior',
@@ -492,6 +525,7 @@ window.PERFUMES = [
   },
   {
     id: 28,
+    gender: 'women',
     available: true,
     name: 'كوكو شانيل مادمازيل',
     latin: 'Coco Mademoiselle',
@@ -509,6 +543,7 @@ window.PERFUMES = [
   },
   {
     id: 29,
+    gender: 'women',
     available: true,
     name: 'لانكوم لا في إست بيل',
     latin: 'Lancome La Vie Est Belle',
@@ -526,6 +561,7 @@ window.PERFUMES = [
   },
   {
     id: 30,
+    gender: 'women',
     available: true,
     name: 'مارك جاكوبس ديزي',
     latin: 'Marc Jacobs Daisy',
@@ -543,6 +579,7 @@ window.PERFUMES = [
   },
   {
     id: 31,
+    gender: 'women',
     available: true,
     name: 'فيكتوريا سيكريت بومبشل',
     latin: 'Victoria\'s Secret Bombshell',
@@ -560,6 +597,7 @@ window.PERFUMES = [
   },
   {
     id: 32,
+    gender: 'women',
     available: true,
     name: 'كارولينا هيريرا جود جيرل',
     latin: 'Carolina Herrera Good Girl',
@@ -577,6 +615,7 @@ window.PERFUMES = [
   },
   {
     id: 33,
+    gender: 'women',
     available: true,
     name: 'إيف سان لوران مون باريس',
     latin: 'YSL Mon Paris',
@@ -594,6 +633,7 @@ window.PERFUMES = [
   },
   {
     id: 34,
+    gender: 'women',
     available: true,
     name: 'جوتشي بلوم',
     latin: 'Gucci Bloom',
@@ -611,6 +651,7 @@ window.PERFUMES = [
   },
   {
     id: 35,
+    gender: 'women',
     available: true,
     name: 'دولتشي غابانا لايت بلو',
     latin: 'D&G Light Blue',
@@ -628,6 +669,7 @@ window.PERFUMES = [
   },
   {
     id: 36,
+    gender: 'women',
     available: true,
     name: 'برادا كاندي',
     latin: 'Prada Candy',
@@ -645,6 +687,7 @@ window.PERFUMES = [
   },
   {
     id: 37,
+    gender: 'women',
     available: true,
     name: 'أرماني سي',
     latin: 'Giorgio Armani Si',
@@ -662,6 +705,7 @@ window.PERFUMES = [
   },
   {
     id: 38,
+    gender: 'women',
     available: true,
     name: 'نارسيسو رودريغيز فور هير',
     latin: 'Narciso Rodriguez For Her',
@@ -679,6 +723,7 @@ window.PERFUMES = [
   },
   {
     id: 39,
+    gender: 'women',
     available: true,
     name: 'شانيل شانس أو تندر',
     latin: 'Chanel Chance Eau Tendre',
@@ -696,6 +741,7 @@ window.PERFUMES = [
   },
   {
     id: 40,
+    gender: 'women',
     available: true,
     name: 'توم فورد بلاك أورشيد',
     latin: 'Tom Ford Black Orchid',
@@ -713,6 +759,7 @@ window.PERFUMES = [
   },
   {
     id: 41,
+    gender: 'men',
     available: true,
     name: 'ديور سوفاج إليزيه',
     latin: 'Dior Sauvage Elixir',
@@ -730,6 +777,7 @@ window.PERFUMES = [
   },
   {
     id: 42,
+    gender: 'women',
     available: true,
     name: 'جوتشي فورايت',
     latin: 'Gucci Flora Gorgeous Gardenia',
