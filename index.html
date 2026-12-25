@@ -1116,11 +1116,11 @@
         #heroSection, #heroScene2 { overflow: hidden; }
         /* حركة هادية للزجاجة: لفّة خفيفة حوالين نفسها + طفو بسيط */
         /* لفّة يمين وشمال في مكانها بس — مفيش أي طلوع أو نزول */
-        @keyframes bottleTurn { 0%,100% { transform: perspective(1600px) rotateY(-4.5deg) rotate(-.25deg); }
-                                50%     { transform: perspective(1600px) rotateY(4.5deg) rotate(.25deg); } }
+        @keyframes bottleTurn { 0%,100% { transform: perspective(1500px) rotateY(-9deg) rotate(-.5deg); }
+                                50%     { transform: perspective(1500px) rotateY(9deg) rotate(.5deg); } }
         #heroSection .perfume-float, #heroScene2 .perfume-float { animation: none !important; }
         #heroSection .perfume-img-wrap, #heroScene2 .perfume-img-wrap {
-            animation: bottleTurn 16s ease-in-out infinite; transform-style: preserve-3d; will-change: transform;
+            animation: bottleTurn 18s ease-in-out infinite; transform-style: preserve-3d; will-change: transform;
         }
         /* لفة الزجاجة شغالة دايماً — مش مربوطة بإعداد تقليل الحركة في الويندوز */
         #heroSection .perfume-img-wrap::before, #heroSection .perfume-img-wrap::after,
@@ -1293,7 +1293,7 @@
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
     document.documentElement.classList.add('js');
-    window.DARK_BUILD = '20261225cd';
+    window.DARK_BUILD = '20261225ce';
     (function () {
         var KEY = 'dark_build_reload';
         try {
@@ -1556,33 +1556,47 @@
             cv.width = Math.round(W * dpr);
             cv.height = Math.round(H * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            var n = Math.round(Math.min(190, Math.max(80, (W * H) / 11000)));
+            var n = Math.round(Math.min(430, Math.max(170, (W * H) / 4200)));
             stars = [];
             for (var i = 0; i < n; i++) {
                 stars.push({
                     x: Math.random() * W, y: Math.random() * H,
-                    r: Math.random() * 1.4 + 0.35,
-                    a: Math.random() * 0.55 + 0.28,
+                    r: Math.random() * 2.1 + 0.7,
+                    a: Math.random() * 0.5 + 0.45,
                     sp: Math.random() * 0.5 + 0.12,
                     ph: Math.random() * 6.2832
                 });
             }
         }
 
+        /* صورة النجمة بلمعة ناعمة، مرسومة مرة واحدة وبتتكرر — أسرع بكتير من رسم التوهج كل فريم */
+        var sprite = document.createElement('canvas');
+        var SP = 64;
+        sprite.width = SP; sprite.height = SP;
+        (function () {
+            var sc2 = sprite.getContext('2d');
+            var grd = sc2.createRadialGradient(SP / 2, SP / 2, 0, SP / 2, SP / 2, SP / 2);
+            grd.addColorStop(0, 'rgba(255,250,235,1)');
+            grd.addColorStop(0.18, 'rgba(255,244,208,0.95)');
+            grd.addColorStop(0.42, 'rgba(243,229,171,0.42)');
+            grd.addColorStop(0.72, 'rgba(212,175,55,0.12)');
+            grd.addColorStop(1, 'rgba(212,175,55,0)');
+            sc2.fillStyle = grd;
+            sc2.fillRect(0, 0, SP, SP);
+        })();
+
         function draw(now) {
             var t = (now - t0) / 1000;
             ctx.clearRect(0, 0, W, H);
-            ctx.fillStyle = '#f3e5ab';
             for (var i = 0; i < stars.length; i++) {
                 var s = stars[i];
                 var y = (s.y - t * s.sp * 7) % H; if (y < 0) y += H;
-                var x = s.x + Math.sin(t * 0.25 + s.ph) * 3 + mx * 8;
-                var yy = y + my * 6;
-                var tw = 0.6 + 0.4 * Math.sin(t * 0.9 + s.ph);
+                var x = s.x + Math.sin(t * 0.25 + s.ph) * 3 + mx * 10;
+                var yy = y + my * 8;
+                var tw = 0.65 + 0.35 * Math.sin(t * 0.9 + s.ph);
                 ctx.globalAlpha = Math.max(0, Math.min(1, s.a * tw));
-                ctx.beginPath();
-                ctx.arc(x, yy, s.r, 0, 6.2832);
-                ctx.fill();
+                var d = s.r * 4.2;
+                ctx.drawImage(sprite, x - d / 2, yy - d / 2, d, d);
             }
             ctx.globalAlpha = 1;
             raf = requestAnimationFrame(draw);
