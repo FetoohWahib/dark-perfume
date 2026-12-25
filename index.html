@@ -1334,7 +1334,7 @@
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
     document.documentElement.classList.add('js');
-    window.DARK_BUILD = '20261225cm';
+    window.DARK_BUILD = '20261225cn';
     (function () {
         var KEY = 'dark_build_reload';
         try {
@@ -2393,7 +2393,8 @@
             document.querySelectorAll('.page-view').forEach(page => {
                 page.style.display = page.id === pageId + 'Page' ? 'block' : 'none';
             });
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            /* تنقّل بين الصفحات: قفزة فورية لأول الصفحة بدل سكرول طويل بيحسّس البطء */
+            window.scrollTo(0, 0);
 
             document.querySelectorAll('.nav-menu a').forEach(link => {
                 link.classList.remove('active');
