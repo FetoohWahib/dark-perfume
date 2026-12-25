@@ -734,7 +734,7 @@
         <div class="auth-container">
             <h2 style="margin-bottom:20px; color:var(--gold-main);" data-i18n="authTitle">تسجيل بيانات العميل</h2>
             <input type="text" id="userName" placeholder="الاسم بالكامل">
-            <input type="tel" id="userPhone" placeholder="رقم الهاتف">
+            <input type="tel" id="userPhone" placeholder="رقم الهاتف" inputmode="numeric" pattern="[0-9+\-\s]*">
             <input type="email" id="registerEmail" name="email" placeholder="البريد الإلكتروني (اختياري)" autocomplete="email">
             <input type="text" id="userAddress" placeholder="عنوان التوصيل بالتفصيل">
             <button class="btn-gold" style="width: 100%;" onclick="login()" data-i18n="saveAuth">حفظ ومتابعة</button>
@@ -812,7 +812,7 @@
         });
     </script>
 
-    <script src="auth-state.js?v=20261225c"></script>
+    <script src="auth-state.js?v=20261225d"></script>
     <script>
         const perfumeStage = document.getElementById('perfumeStage');
         const card3D = document.getElementById('perfumeCard3D');
@@ -1093,6 +1093,7 @@
             const address = document.getElementById('userAddress').value.trim();
             if(!name || !phone || !address) return alert(currentLang === 'ar' ? 'برجاء إدخال الاسم، رقم الهاتف، وعنوان التوصيل' : 'Please enter name, phone, and address');
             if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return alert(currentLang === 'ar' ? 'البريد الإلكتروني غير صحيح' : 'Please enter a valid email address');
+            if(/[^\d\s\-\+\(\)]/.test(phone)) return alert(currentLang === 'ar' ? 'رقم الموبايل لازم يكون أرقام فقط من غير حروف' : 'Phone number must contain digits only');
             const alreadyKnown = window.AuthState && window.AuthState.findLeadByPhone
                 ? window.AuthState.findLeadByPhone(phone)
                 : null;

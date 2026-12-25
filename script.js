@@ -180,7 +180,7 @@
     password: (value) => value.length >= 8,
     strongPassword: (value) => /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*]).{8,}$/.test(value),
     required: (value) => value.trim().length > 0,
-    phone: (value) => !value || /^[\+]?[\d\s\-\(\)]{10,}$/.test(value),
+    phone: (value) => !value || (/^[\+]?[\d\s\-\(\)]+$/.test(value) && value.replace(/\D/g, '').length >= 10),
     name: (value) => value.trim().length >= 2
   };
 
@@ -190,6 +190,7 @@
     strongPassword: 'Password must contain uppercase, lowercase, number & symbol',
     required: 'This field is required',
     phone: 'Please enter a valid phone number',
+    phoneDigits: 'أرقام فقط — من غير حروف أو رموز في رقم الموبايل',
     name: 'Name must be at least 2 characters',
     confirmPassword: 'Passwords do not match',
     city: 'Please select a city',
@@ -235,6 +236,10 @@
         isValid = false;
         errorMessage = errorMessages.confirmPassword;
       }
+    }
+    else if (name === 'phone' && value && /[^\d\s\-\+\(\)]/.test(value)) {
+      isValid = false;
+      errorMessage = errorMessages.phoneDigits;
     }
     else if (name === 'phone' && value && !validators.phone(value)) {
       isValid = false;
