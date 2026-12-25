@@ -466,8 +466,24 @@
         }
         .shop-search::placeholder { color: #6a6a6a; }
         .shop-search:focus { outline: none; border-color: var(--gold-main); box-shadow: 0 0 20px rgba(212, 175, 55, 0.25); }
-        .shop-filters { display: flex; flex-direction: column; gap: 8px; align-items: center; margin-bottom: 6px; }
-        .filter-row { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; }
+        .shop-filters { display: flex; justify-content: center; margin-bottom: 6px; max-width: 100%; }
+        .filter-row {
+            display: flex;
+            flex-wrap: nowrap;
+            gap: 7px;
+            justify-content: center;
+            max-width: 100%;
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 2px 2px 4px;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-x: contain;
+        }
+        .filter-row::-webkit-scrollbar { display: none; }
+        .filter-row.has-more { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 26px); mask-image: linear-gradient(to right, transparent 0, #000 26px); }
+        .chip { flex: 0 0 auto; }
         .chip {
             background: transparent;
             border: 1px solid rgba(212, 175, 55, 0.35);
@@ -483,9 +499,9 @@
         }
         .chip:hover { border-color: var(--gold-main); color: #fff; }
         @media (max-width: 760px) {
-            .chip { padding: 4px 10px; font-size: 0.74rem; }
-            .filter-row { gap: 5px; }
-            .shop-filters { gap: 6px; }
+            .chip { padding: 5px 11px; font-size: 0.75rem; }
+            .filter-row { gap: 6px; justify-content: flex-start; padding: 2px 14px 6px; }
+            .shop-filters { justify-content: stretch; }
         }
         .chip.active {
             background: linear-gradient(135deg, var(--gold-main), var(--gold-dark));
@@ -1271,8 +1287,21 @@
                 const genderChips = genders.map(g =>
                     `<button class="chip chip-gender${shopGenders.indexOf(g.key) !== -1 ? ' active' : ''}" onclick="setShopGender('${g.key}')">${currentLang === 'ar' ? g.ar : g.en}</button>`
                 ).join('');
-                filtersEl.innerHTML = `<div class="filter-row">${catChips}</div>`
-                    + (genderChips ? `<div class="filter-row">${genderChips}</div>` : '');
+                filtersEl.innerHTML = `<div class="filter-row">${catChips}${genderChips}</div>`;
+                const rowEl = filtersEl.querySelector('.filter-row');
+                if (rowEl) {
+                    const markScrollable = function () {
+                        rowEl.classList.toggle('has-more', rowEl.scrollWidth > rowEl.clientWidth + 2);
+                    };
+                    markScrollable();
+                    if (!window.__shopRowBound) {
+                        window.__shopRowBound = true;
+                        window.addEventListener('resize', function () {
+                            const r = document.querySelector('#shopFilters .filter-row');
+                            if (r) r.classList.toggle('has-more', r.scrollWidth > r.clientWidth + 2);
+                        }, { passive: true });
+                    }
+                }
             }
 
             const searchEl = document.getElementById('shopSearch');
