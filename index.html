@@ -722,6 +722,15 @@
             75%  { transform: translate3d(-1%, -1%, 0); }
             100% { transform: translate3d(0, 0, 0); }
         }
+        /* بعد ما الظهور يخلص: الكلام يبقى نص عادي من غير أي filter أو layers مرفوعة
+           (ده اللي كان بيعمل تقل في السكرول الإنجليزي — كلمة زيادة = layer زيادة) */
+        #heroSection.reveal-done .hero-title,
+        #heroSection.reveal-done .hero-desc { will-change: auto !important; }
+        #heroSection.reveal-done .hero-title .hw {
+            animation: none !important; filter: none !important; opacity: 1 !important;
+            transform: none !important; will-change: auto !important;
+        }
+        #heroSection.reveal-done .hero-desc { animation: none !important; opacity: 1 !important; }
         @media (prefers-reduced-motion: reduce) { .fx-grain { animation: none; } }
         /* موبايل: نفس الشكل تقريبًا بأقل تكلفة على الأجهزة الضعيفة (السكرول يبقى ناعم) */
         @media (max-width: 992px) {
@@ -1295,8 +1304,8 @@
         }
         /* ===== الظهور المتدرّج: الكلام بيطلع من ورا الزجاجة كلمة كلمة ===== */
         #heroSection .hero-title .hw {
-            display: inline-block; opacity: 0; will-change: transform, opacity, filter;
-            transform: translate3d(0, 150px, 0) scale(.93); filter: blur(7px);
+            display: inline-block; opacity: 0; will-change: transform, opacity;
+            transform: translate3d(0, 150px, 0) scale(.93);
         }
         #heroSection .hero-desc { opacity: 0; }
         @keyframes wordIn {
@@ -1354,6 +1363,10 @@
         @media (min-width: 993px) {
             /* زرار تصفح المجموعة اتشال من المشهد التاني على الديسكتوب */
             #heroScene2 .hero-text .btn-gold { display: none !important; }
+            /* ديسكتوب: مسافة حقيقية بين البار والعنوان، والسطر ينزل شوية زيادة، والزجاجة تنزل معاهم */
+            #heroSection .hero-title { top: calc(12.6vh + 52px); }
+            #heroSection .hero-desc  { top: calc(23.6vh + 66px); }
+            #heroSection .hero-visual { top: calc(16vh + 66px); }
         }
         @media (max-width: 992px) {
             /* موبايل: مسافة أقصر للمشاهد = سحب واحد بيقلب المشهد */
@@ -1388,7 +1401,7 @@
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
     document.documentElement.classList.add('js');
-    window.DARK_BUILD = '20261225da';
+    window.DARK_BUILD = '20261225dc';
     (function () {
         var KEY = 'dark_build_reload';
         try {
@@ -2464,7 +2477,7 @@
                 total: finalTotal
             }, document.getElementById('detailWa'));
 
-            const msg = `رقم الطلب: ${orderNumber}\n\nطلب جديد من: ${user.name}\nالهاتف: ${user.phone}\nالعنوان: ${user.address}\n\nالمنتجات:\n1- ${p.name} — ${size} مل × ${qty} = ${lineTotal} ج.م\n\nالمجموع الفرعي: ${lineTotal} ج.م\nرسوم التوصيل: ${SHIPPING_FEE} ج.م\nالإجمالي النهائي: ${finalTotal} ج.م\n\nرقم الطلب: ${orderNumber}`;
+            const msg = `طلب جديد من: ${user.name}\nالهاتف: ${user.phone}\nالعنوان: ${user.address}\n\nالمنتجات:\n1- ${p.name} — ${size} مل × ${qty} = ${lineTotal} ج.م\n\nالمجموع الفرعي: ${lineTotal} ج.م\nرسوم التوصيل: ${SHIPPING_FEE} ج.م\nالإجمالي النهائي: ${finalTotal} ج.م\n\nرقم الطلب: ${orderNumber}`;
 
             const url = `https://wa.me/201029521561?text=${encodeURIComponent(msg)}`;
             location.href = url;
@@ -2741,7 +2754,7 @@
                 total: total
             }, document.querySelector('#cartFooter button.btn-gold'));
 
-            let finalMsg = `رقم الطلب: ${orderNumber}\n\nطلب جديد من: ${user.name}\nالهاتف: ${user.phone}\nالعنوان: ${user.address}\n\nالمنتجات:\n`;
+            let finalMsg = `طلب جديد من: ${user.name}\nالهاتف: ${user.phone}\nالعنوان: ${user.address}\n\nالمنتجات:\n`;
             cart.forEach((item, i) => {
                 finalMsg += `${i+1}- ${item.name} — ${item.size} مل × ${item.qty} = ${item.price * item.qty} ج.م\n`;
             });
@@ -2871,7 +2884,7 @@
   var desc  = s1.querySelector('.hero-desc');
   var cta   = s1.querySelector('.hero-cta');
   var vis   = s1.querySelector('.hero-visual');
-  var revealed = false;
+  var revealed = false, doneTimer = 0;
 
   /* تقسيم العنوان لكلمات عشان كل كلمة تظهر لوحدها */
   function splitTitle(){
@@ -2913,6 +2926,20 @@
     if(prods) prodsTop = prods.offsetTop;
     /* مقاس الزجاجة الحقيقي في المشهد الأول، عشان المشهد التاني يرجّعها لحجمها الطبيعي */
     if(vis){
+      /* ديسكتوب: الزجاجة لازم تفضل تحت السطر اللي تحت العنوان مهما كان طول الشاشة */
+      if(window.innerWidth > 992 && desc){
+        vis.style.top = '';
+        var prevT2 = vis.style.transform;
+        vis.style.transform = 'none';
+        var rV2 = vis.getBoundingClientRect();
+        var im2 = vis.querySelector('.perfume-img');
+        var rI2 = im2 ? im2.getBoundingClientRect() : rV2;
+        var rD2 = desc.getBoundingClientRect();
+        vis.style.transform = prevT2;
+        var imgOff = rI2.top - rV2.top;
+        var wantTop = rD2.bottom + 24 - imgOff;
+        if(wantTop > rV2.top + 0.5){ vis.style.top = Math.round(wantTop) + 'px'; }
+      }
       baseCenter = vis.offsetTop + vis.offsetHeight / 2;
       var im = vis.querySelector('.perfume-img');
       imgH = (im && im.offsetHeight) ? im.offsetHeight : vis.offsetHeight;
@@ -2965,12 +2992,24 @@
       vis.style.transform = 'translate3d(0,' + ty.toFixed(1) + 'px,0) scale(' + sc.toFixed(3) + ')';
     }
     /* الكلام بيظهر مرة واحدة بأنيميشن متدرّج، ويرجع يتخبى لو رجع لفوق */
-    if(p > 0.012 && !revealed){ revealed = true; s1.classList.add('reveal-on'); }
-    else if(p < 0.004 && revealed){ revealed = false; s1.classList.remove('reveal-on'); }
+    if(p > 0.012 && !revealed){
+      revealed = true;
+      s1.classList.remove('reveal-done');
+      s1.classList.add('reveal-on');
+      clearTimeout(doneTimer);
+      doneTimer = setTimeout(function(){ if(revealed) s1.classList.add('reveal-done'); }, 2300);
+    }
+    else if(p < 0.004 && revealed){
+      revealed = false;
+      s1.classList.remove('reveal-on');
+      s1.classList.remove('reveal-done');
+      clearTimeout(doneTimer);
+    }
   }
 
   function frame(){
     var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+    if(holdActive && !userMoved) y = 0;
     if(y < pinTop - vh || y > pinTop + pinSpan + vh){ running = false; return; }
     var p = clamp((y - pinTop) / pinSpan, 0, 1);
     cur = p;
@@ -3001,13 +3040,43 @@
   window.addEventListener('resize', function(){ metrics(); onScroll(); });
   metrics(); apply(0);
 
-  /* أي تحميل جديد (ريفريش أو سحب-للتحديث) يبدأ من أول الصفحة والكلام مخفي */
+  /* أي تحميل جديد (ريفريش أو سحب-للتحديث) يبدأ من أول الصفحة والكلام مخفي.
+     بعض متصفحات الموبايل بترجّع مكان السكرول القديم بعد السحب-للتحديث، فبنمسك
+     الصفحة في أولها لحد ما المستخدم بنفسه يلمس أو يسكرول، وبعدها بنسيبه عادي. */
+  var userMoved = false, holdActive = false, holdEnd = 0;
+  function markUser(){ userMoved = true; holdActive = false; }
+  ['touchstart','touchmove','pointerdown','wheel','mousedown','keydown'].forEach(function(t){
+    window.addEventListener(t, markUser, {passive:true});
+  });
+  function snapTop(){
+    try{ window.scrollTo({top:0, left:0, behavior:'instant'}); }
+    catch(e){ window.scrollTo(0,0); }
+  }
+  function clearReveal(){
+    revealed = false;
+    clearTimeout(doneTimer);
+    s1.classList.remove('reveal-on');
+    s1.classList.remove('reveal-done');
+    apply(0);
+  }
   function hardReset(){
     if(location.hash) return;
-    revealed = false;
-    s1.classList.remove('reveal-on');
-    window.scrollTo({top:0, left:0, behavior:'instant'});
-    apply(0);
+    clearReveal();
+    snapTop();
+    if(!userMoved){
+      holdActive = true;
+      holdEnd = performance.now() + 6000;
+      requestAnimationFrame(holdTop);
+    }
+  }
+  function holdTop(){
+    if(!holdActive) return;
+    if(userMoved || performance.now() > holdEnd){ holdActive = false; return; }
+    if((window.pageYOffset || document.documentElement.scrollTop || 0) !== 0){
+      clearReveal();
+      snapTop();
+    }
+    requestAnimationFrame(holdTop);
   }
   window.addEventListener('load', function(){ setTimeout(hardReset, 0); });
   window.addEventListener('pageshow', function(){ setTimeout(hardReset, 0); });
