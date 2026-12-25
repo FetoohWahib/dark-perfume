@@ -711,6 +711,22 @@
         @media (prefers-reduced-motion: reduce) { .fx-grain { animation: none; } }
         html { scroll-behavior: smooth; }
         #heroSection .hero-title, #heroSection .hero-desc { will-change: opacity, transform; }
+
+        /* موبايل: العنوان والسطر التاني بيتحركوا مع بعض في تدفق واحد — مفيش تراكب مهما لفّ العنوان */
+        @media (max-width: 992px) {
+            #heroSection .hero-text, #heroScene2 .hero-text {
+                display: flex !important; flex-direction: column; align-items: center; justify-content: flex-start;
+                padding: 12vh 4vw 0 !important; gap: 1.05rem;
+            }
+            #heroSection .hero-title, #heroScene2 .hero-title {
+                position: static !important; top: auto !important; left: auto !important; right: auto !important;
+                margin: 0 !important; line-height: 1.32 !important;
+            }
+            #heroSection .hero-desc, #heroScene2 .hero-desc {
+                position: static !important; top: auto !important; left: auto !important; right: auto !important;
+                margin: 0 !important; max-width: 92vw;
+            }
+        }
         .detail-body .detail-size-row { justify-content: flex-start; padding: 0; margin-bottom: 14px; }
         .detail-body .detail-qty { margin-bottom: 22px; }
 
@@ -1165,7 +1181,7 @@
         @media (hover: hover) and (pointer: fine) {
             #heroSection .perfume-card-3d:hover .perfume-img,
             #heroScene2 .perfume-card-3d:hover .perfume-img {
-                transform: scale(1.07) translateY(-10px) !important;
+                transform: scale(1.018) !important;
                 filter: drop-shadow(0 34px 64px rgba(0,0,0,.95)) drop-shadow(0 0 55px rgba(212,175,55,.7)) !important;
             }
             #heroSection .perfume-card-3d:hover,
@@ -1174,7 +1190,7 @@
         /* موبايل: دوسة على الزجاجة بتكبّرها، ودوسة تانية بترجّعها */
         #heroSection .perfume-card-3d.is-zoomed .perfume-img,
         #heroScene2 .perfume-card-3d.is-zoomed .perfume-img {
-            transform: scale(1.07) translateY(-10px) !important;
+            transform: scale(1.018) !important;
             filter: drop-shadow(0 24px 44px rgba(0,0,0,.95)) drop-shadow(0 0 45px rgba(212,175,55,.65)) !important;
         }
         #heroSection .perfume-card-3d.is-zoomed,
@@ -1194,7 +1210,7 @@
         }
         html[lang="ar"] #heroSection .hero-desc { font-family: 'Cairo', sans-serif; font-weight: 500; }
         #heroSection .hero-desc {
-            position: absolute; left: 0; right: 0; top: 21.2vh; margin: 0 auto; padding: 0 6vw;
+            position: absolute; left: 0; right: 0; top: 23.6vh; margin: 0 auto; padding: 0 6vw;
             max-width: 900px;
             font-size: clamp(1.02rem, 1.25vw, 1.2rem) !important; line-height: 1.9;
             color: rgba(255,255,255,.94); font-weight: 500; letter-spacing: .2px;
@@ -1271,7 +1287,7 @@
             /* موبايل: زرار تصفح المجموعة مش بيظهر خالص */
             #heroSection .hero-cta { display: none !important; }
             #heroSection .hero-title { top: 13vh; font-size: clamp(1.45rem, 6.6vw, 1.9rem) !important; }
-            #heroSection .hero-desc { top: 18vh; font-size: .9rem !important; padding: 0 8.5vw; line-height: 1.85; }
+            #heroSection .hero-desc { top: 20.2vh; font-size: .9rem !important; padding: 0 8.5vw; line-height: 1.85; }
             #heroScene2 .hero-title span { color: #ffe7a6 !important; }
             #heroScene2 .hero-desc {
                 font-size: .92rem !important; line-height: 1.65 !important; color: #ffffff !important; font-weight: 600 !important;
@@ -1295,7 +1311,7 @@
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
     document.documentElement.classList.add('js');
-    window.DARK_BUILD = '20261225cg';
+    window.DARK_BUILD = '20261225ch';
     (function () {
         var KEY = 'dark_build_reload';
         try {
