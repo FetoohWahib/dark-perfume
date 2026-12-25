@@ -1402,7 +1402,6 @@
             }
             #heroSection .perfume-img {
                 max-width: 122vw !important;
-                /* ظل أسود على خلفية سودة = مش باين، وشيله بيوفر إعادة رسم الفلتر كل فريم سكرول */
                 filter: none !important;
             }
             #heroScene2 .perfume-img {
@@ -1715,10 +1714,8 @@
 
         var lastDraw = 0;
         function draw(now) {
-            /* وقف رسم النجوم وقت السكرول نفسه — كان بيرسم الشاشة كلها ٣٠ مرة في التانية
-               في نفس اللحظة اللي بيتحرك فيها الهيرو، وبيرجع تاني بعد ما السكرول يهدى */
-            if (window.innerWidth <= 992 && window.__starHold) { raf = requestAnimationFrame(draw); return; }
             /* موبايل: 30 فريم في التانية بدل 60 — كفاية للنجوم وبيوفر كتير */
+            if (window.innerWidth <= 992 && window.__starHold) { raf = requestAnimationFrame(draw); return; }
             if (window.innerWidth <= 992 && now - lastDraw < 32) { raf = requestAnimationFrame(draw); return; }
             lastDraw = now;
             var t = (now - t0) / 1000;
@@ -3024,7 +3021,6 @@
   }
   var __ly = null, __lt = 0, __tail = 0, __starT = 0;
   function onScroll(){
-    /* النجوم بتقف وقت السكرول وترجع بعد ٢٠٠ مللي من آخر حركة */
     window.__starHold = true;
     clearTimeout(__starT);
     __starT = setTimeout(function(){ window.__starHold = false; }, 200);
