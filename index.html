@@ -1043,7 +1043,7 @@
         html[dir="ltr"] .mobile-menu a.active { padding-right: 0; padding-left: 8px; }
     
         /* ===== scene flip: two static scenes, motion only at the transition ===== */
-        #heroPin { position: relative; height: 200svh; height: 200vh; }
+        #heroPin { position: relative; height: 160svh; height: 160vh; }
         #heroStage { position: absolute; top: 0; left: 0; right: 0; height: 100svh; will-change: transform; }
         .hero { position: absolute !important; top: 0; left: 0; right: 0; height: 100svh !important;
                 min-height: 0 !important; will-change: opacity; }
@@ -1074,6 +1074,63 @@
             .hero2 .perfume-card-3d { width: 100%; height: 100%; }
             .hero2 .perfume-img { max-width: 92vw; max-height: 76vh; }
         }
+        /* ===== v5 layout: scene1 = huge bottle on top + small text under | scene2 = big text on top + bottle under ===== */
+        #heroSection, #heroScene2 { overflow: hidden; }
+        #heroSection .perfume-float, #heroScene2 .perfume-float { animation: none !important; }
+        #heroSection .perfume-img-wrap::before, #heroSection .perfume-img-wrap::after,
+        #heroScene2 .perfume-img-wrap::before, #heroScene2 .perfume-img-wrap::after { animation: none !important; }
+        #heroSection .hero-content-wrapper,
+        #heroScene2 .hero-content-wrapper {
+            position: absolute; inset: 0; width: 100%; max-width: none;
+            display: flex !important; flex-direction: column !important;
+            justify-content: center !important; align-items: center !important;
+            text-align: center; gap: 0;
+            padding: clamp(58px, 8vh, 96px) clamp(14px, 4vw, 48px) clamp(16px, 3vh, 34px) !important;
+        }
+        #heroSection .hero-visual {
+            order: 1; flex: 0 1 auto; width: 100%; height: 66vh; max-height: 66vh;
+            display: flex; align-items: center; justify-content: center; margin: 0;
+        }
+        #heroSection .perfume-stage, #heroSection .perfume-float { height: 100%; }
+        #heroSection .perfume-card-3d { width: auto !important; height: 100% !important; }
+        #heroSection .perfume-img { max-height: 100% !important; max-width: min(94vw, 780px) !important; width: auto; }
+        #heroSection .hero-text {
+            order: 2; flex: 0 0 auto; width: 100%; max-width: 620px;
+            margin: clamp(6px, 1.2vh, 16px) auto 0;
+        }
+        #heroSection .hero-title { font-size: clamp(1.2rem, 2vw, 1.65rem) !important; margin-bottom: 8px; line-height: 1.4; }
+        #heroSection .hero-desc { font-size: clamp(.78rem, 1vw, .95rem) !important; margin-bottom: 12px; line-height: 1.7; }
+        #heroSection .btn-gold { font-size: .85rem; padding: 10px 26px; }
+        #heroScene2 .hero-text {
+            order: 1; flex: 0 0 auto; width: 100%; max-width: 820px;
+            margin: 0 auto; padding: 0; background: none; border-radius: 0;
+            text-shadow: 0 10px 34px rgba(0,0,0,.9);
+        }
+        #heroScene2 .hero-title { font-size: clamp(2.1rem, 4.6vw, 3.9rem) !important; margin-bottom: 10px; line-height: 1.25; }
+        #heroScene2 .hero-desc { font-size: clamp(.9rem, 1.2vw, 1.1rem) !important; margin-bottom: 14px; }
+        #heroScene2 .btn-gold { font-size: .9rem; padding: 11px 30px; }
+        #heroScene2 .hero-visual {
+            order: 2; position: relative !important; inset: auto !important;
+            width: 100%; height: 42vh; max-height: 42vh; opacity: 1;
+            margin: clamp(4px, 1vh, 14px) 0 0; display: flex; align-items: center; justify-content: center;
+        }
+        #heroScene2 .perfume-stage, #heroScene2 .perfume-float { height: 100%; }
+        #heroScene2 .perfume-card-3d { width: auto !important; height: 100% !important; }
+        #heroScene2 .perfume-img { max-height: 100% !important; max-width: min(86vw, 560px) !important; width: auto; transform: none !important; }
+        #heroScene2::after { background: radial-gradient(72% 58% at 50% 40%, rgba(2,2,2,.35), rgba(2,2,2,.82) 74%, #020202 100%); }
+        @media (min-width: 993px) {
+            /* زرار تصفح المجموعة اتشال من المشهد التاني على الديسكتوب */
+            #heroScene2 .hero-text .btn-gold { display: none !important; }
+        }
+        @media (max-width: 992px) {
+            #heroSection .hero-visual { height: 60vh; max-height: 60vh; }
+            #heroSection .hero-title { font-size: 1.35rem !important; }
+            #heroSection .hero-desc { font-size: .82rem !important; }
+            #heroScene2 .hero-title { font-size: 2.35rem !important; }
+            #heroScene2 .hero-desc { font-size: .95rem !important; }
+            #heroScene2 .hero-visual { height: 40vh; max-height: 40vh; }
+            #heroScene2 .perfume-img { max-width: 92vw !important; }
+        }
         html { scrollbar-width: none; -ms-overflow-style: none; }
         html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0; display: none; }
         .page-view.flip-in { animation: viewFlip .5s cubic-bezier(.19,1,.22,1) both; }
@@ -1087,7 +1144,7 @@
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
     document.documentElement.classList.add('js');
-    window.DARK_BUILD = '20261225bj';
+    window.DARK_BUILD = '20261225bk';
     (function () {
         var KEY = 'dark_build_reload';
         try {
@@ -2481,6 +2538,8 @@
   var stage= document.getElementById('heroStage');
   var s1   = document.getElementById('heroSection');
   var s2   = document.getElementById('heroScene2');
+  var prods= document.getElementById('productsSection');
+  var prodsTop = 0;
   if(!pin || !stage || !s1 || !s2 || reduce) return;
 
   var vh=0, pinTop=0, pinSpan=1, target=0, cur=0, running=false, idle=false;
@@ -2493,6 +2552,7 @@
     vh = window.innerHeight || document.documentElement.clientHeight;
     pinTop = pin.offsetTop;
     pinSpan = Math.max(1, pin.offsetHeight - vh);
+    if(prods) prodsTop = prods.offsetTop;
   }
 
   function frame(){
@@ -2507,24 +2567,29 @@
 
     var p = clamp((y - pinTop) / pinSpan, 0, 1);
     target = p;
-    var d = target - cur;
-    cur += d * 0.20;
-    if(Math.abs(d) < 0.001) cur = target;
+    cur = p; /* 1:1 with the finger: no smoothing, no drag */
 
     /* the stack simply holds the screen: no drift */
     stage.style.transform = 'translate3d(0,' + clamp(y - pinTop, 0, pinSpan).toFixed(1) + 'px,0)';
 
     /* one transition between the two still scenes */
-    var t = smooth(rng(cur, 0.38, 0.62));
+    var t = smooth(rng(cur, 0.0, 0.34));
     s1.style.opacity = (1 - t).toFixed(3);
     s2.style.opacity = t.toFixed(3);
     s1.style.visibility = t > 0.995 ? 'hidden' : 'visible';
     s2.style.visibility = t < 0.005 ? 'hidden' : 'visible';
-    s1.style.transform = 'translate3d(0,' + (-t*36).toFixed(1) + 'px,0)';
-    s2.style.transform = 'translate3d(0,' + ((1-t)*36).toFixed(1) + 'px,0)';
+    s1.style.transform = 'translate3d(0,' + (-t*20).toFixed(1) + 'px,0)';
+    s2.style.transform = 'translate3d(0,' + ((1-t)*20).toFixed(1) + 'px,0)';
 
-    if(Math.abs(target-cur) > 0.001) requestAnimationFrame(frame);
-    else running = false;
+    /* نفس تأثير الانتقال: قسم العطور يظهر بتلاشي ورفعة صغيرة زي المشهد التاني */
+    if(prods){
+      var ptop = prodsTop - y;
+      var f = smooth(rng(ptop, vh*0.90, vh*0.38));
+      prods.style.opacity = f.toFixed(3);
+      prods.style.transform = 'translate3d(0,' + ((1-f)*18).toFixed(1) + 'px,0)';
+    }
+
+    running = false;
   }
 
   function onScroll(){
