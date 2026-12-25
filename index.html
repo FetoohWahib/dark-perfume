@@ -1100,6 +1100,15 @@
                 line-height: 1.4;
                 padding: 0 6vw;
                 max-width: 100%;
+                /* إنجليزي موبايل: السطر ظاهر من أول لحظة، مش مستني سكرول معيّن */
+                opacity: 1 !important;
+                transform: none !important;
+                filter: none !important;
+            }
+            html[dir="ltr"] #heroSection .hero-title .hw {
+                opacity: 1 !important;
+                transform: none !important;
+                filter: none !important;
             }
             html[dir="ltr"] #productsSection .section-title {
                 font-size: clamp(1.7rem, 7vw, 2.1rem);
@@ -1355,7 +1364,7 @@
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
     document.documentElement.classList.add('js');
-    window.DARK_BUILD = '20261225cp';
+    window.DARK_BUILD = '20261225cr';
     (function () {
         var KEY = 'dark_build_reload';
         try {
