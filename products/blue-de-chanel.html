@@ -5,19 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Blue De Chanel — Dark Perfume</title>
   <meta name="description" content="عطر خشبي عطري بلمسات حمضية منعشة، يجمع بين نوتات الجريب فروت، النعناع، والعود.">
-  <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png?v=20261225j">
-  <link rel="apple-touch-icon" sizes="180x180" href="../images/favicon-180.png?v=20261225j">
-  <link rel="icon" type="image/png" sizes="512x512" href="../images/favicon-512.png?v=20261225j">
+  <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png?v=20261225k">
+  <link rel="apple-touch-icon" sizes="180x180" href="../images/favicon-180.png?v=20261225k">
+  <link rel="icon" type="image/png" sizes="512x512" href="../images/favicon-512.png?v=20261225k">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../style.css?v=20261225j">
-  <link rel="stylesheet" href="../product.css?v=20261225j">
+  <link rel="stylesheet" href="../style.css?v=20261225k">
+  <link rel="stylesheet" href="../product.css?v=20261225k">
 </head>
 <body class="pp-body">
   <header class="pp-header">
     <a class="pp-logo" href="../index.html" aria-label="دارك بيرفيوم — الرئيسية">
-      <img src="../images/1.png?v=20261225j" alt="Dark Perfume">
+      <img src="../images/1.png?v=20261225k" alt="Dark Perfume">
     </a>
     <a class="pp-back" href="../products.html">رجوع للمتجر</a>
   </header>
@@ -25,7 +25,7 @@
   <main class="pp-main">
     <article class="pp-card">
       <div class="pp-media">
-        <img src="../images/p1.jpg?v=20261225j" alt="Blue De Chanel — Dark Perfume">
+        <img src="../images/p1.jpg?v=20261225k" alt="Blue De Chanel — Dark Perfume">
       </div>
       <div class="pp-info">
         <span class="pp-badge">BEST SELLER</span>
@@ -58,6 +58,7 @@
 
   <footer class="pp-foot">دارك بيرفيوم — الدفع عند الاستلام، والتوصيل لكل المحافظات.</footer>
 
+  <script src="../auth-state.js?v=20261225k"></script>
   <script>
     (function () {
       var WA_NUMBER = '201029521561';
@@ -71,10 +72,8 @@
       var waBtn = document.getElementById('waBtn');
       var money = function (n) { return new Intl.NumberFormat('en-US').format(n) + ' ج.م'; };
 
-      function render() {
-        qtyValue.textContent = qty;
-        totalValue.textContent = money(PRICE * qty);
-        var message = [
+      function baseMessage() {
+        return [
           'مرحبًا دارك بيرفيوم 🌙',
           'عايز أطلب: ' + NAME,
           'السعر: ' + money(PRICE),
@@ -82,8 +81,49 @@
           'الإجمالي: ' + money(PRICE * qty),
           'اللينك: ' + URL_PRODUCT
         ].join('\n');
-        waBtn.setAttribute('href', 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(message));
       }
+
+      function waLink(message) {
+        return 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(message);
+      }
+
+      function render() {
+        qtyValue.textContent = qty;
+        totalValue.textContent = money(PRICE * qty);
+        waBtn.setAttribute('href', waLink(baseMessage()));
+      }
+
+      // بيسجل الطلب في الشيت ويجيب رقم الطلب، ولو فشل بيفتح واتساب عادي
+      function submitOrder() {
+        var user = (window.AuthState && window.AuthState.getUser && window.AuthState.getUser()) || {};
+        if (!window.AuthState || !window.AuthState.sendOrder) return Promise.resolve(null);
+        return window.AuthState.sendOrder({
+          name: user.name || '',
+          phone: user.phone || '',
+          address: user.address || '',
+          items: NAME + ' ×' + qty,
+          total: PRICE * qty
+        }).then(function (reply) {
+          return (reply && reply.ok && reply.orderNumber) ? reply.orderNumber : null;
+        }).catch(function () { return null; });
+      }
+
+      waBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        var pending = window.open('', '_blank');
+        if (pending) {
+          try { pending.document.write('<p style="font-family:sans-serif;padding:20px">بنجهز رقم الطلب…</p>'); } catch (err) {}
+        }
+        var label = waBtn.querySelector('span');
+        if (label) label.textContent = 'بنجهز رقم الطلب…';
+        submitOrder().then(function (orderNumber) {
+          var message = (orderNumber ? 'رقم الطلب: ' + orderNumber + '\n' : '') + baseMessage();
+          var url = waLink(message);
+          if (pending && !pending.closed) { pending.location.href = url; }
+          else { window.location.href = url; }
+          if (label) label.textContent = 'اطلب على واتساب';
+        });
+      });
 
       document.getElementById('qtyMinus').addEventListener('click', function () {
         if (qty > 1) { qty--; render(); }
