@@ -1317,7 +1317,7 @@
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
     document.documentElement.classList.add('js');
-    window.DARK_BUILD = '20261225ck';
+    window.DARK_BUILD = '20261225cl';
     (function () {
         var KEY = 'dark_build_reload';
         try {
@@ -2832,28 +2832,26 @@
     apply(p);
     running = false;
   }
-  function onScroll(){ if(!running){ running = true; requestAnimationFrame(frame); } }
-
-  /* بلور الحركة: بيتفعّل بس وقت السكرول السريع وبيتشال لما يهدى */
-  (function () {
-    if (window.innerWidth < 993) return;
-    var lastY = window.pageYOffset || 0, lastT = performance.now(), tail = 0, on = false;
-    var hero = document.getElementById('heroSection');
-    if (!hero) return;
-    function step() {
-      var y = window.pageYOffset || 0, t = performance.now();
-      var dt = Math.max(16, t - lastT);
-      var v = Math.abs(y - lastY) / dt;
-      lastY = y; lastT = t;
-      if (v > 0.55) {
-        if (!on) { on = true; hero.classList.add('is-moving'); }
-        clearTimeout(tail);
-        tail = setTimeout(function () { on = false; hero.classList.remove('is-moving'); }, 130);
+  var __ly = null, __lt = 0, __tail = 0;
+  function onScroll(){
+    if(!running){ running = true; requestAnimationFrame(frame); }
+    /* بلور حركة خفيف وقت السكرول السريع — ديسكتوب بس */
+    var y = window.pageYOffset || 0, t = performance.now();
+    if(__ly !== null && window.innerWidth > 992){
+      var v = Math.abs(y - __ly) / Math.max(16, t - __lt);
+      var heroEl = document.getElementById('heroSection');
+      if(heroEl){
+        if(v > 0.55){
+          heroEl.classList.add('is-moving');
+          clearTimeout(__tail);
+          __tail = setTimeout(function(){ heroEl.classList.remove('is-moving'); }, 130);
+        }
       }
-      requestAnimationFrame(step);
     }
-    requestAnimationFrame(step);
-  })();
+    __ly = y; __lt = t;
+  }
+
+
   window.addEventListener('scroll', onScroll, {passive:true});
   window.addEventListener('resize', function(){ metrics(); onScroll(); });
   metrics(); apply(0);
