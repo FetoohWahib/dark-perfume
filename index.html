@@ -1363,10 +1363,10 @@
         @media (min-width: 993px) {
             /* زرار تصفح المجموعة اتشال من المشهد التاني على الديسكتوب */
             #heroScene2 .hero-text .btn-gold { display: none !important; }
-            /* ديسكتوب: مسافة حقيقية بين البار والعنوان، والسطر ينزل شوية زيادة، والزجاجة تنزل معاهم */
-            #heroSection .hero-title { top: calc(12.6vh + 52px); }
-            #heroSection .hero-desc  { top: calc(23.6vh + 66px); }
-            #heroSection .hero-visual { top: calc(16vh + 66px); }
+            /* ديسكتوب: 2px بس زيادة عن الأصل */
+            #heroSection .hero-title { top: calc(12.6vh + 2px); }
+            #heroSection .hero-desc  { top: calc(23.6vh + 2px); }
+            #heroSection .hero-visual { top: calc(16vh + 2px); }
         }
         @media (max-width: 992px) {
             /* موبايل: مسافة أقصر للمشاهد = سحب واحد بيقلب المشهد */
@@ -1378,6 +1378,11 @@
             #heroSection .hero-cta { display: none !important; }
             #heroSection .hero-title { top: 13vh; font-size: clamp(1.45rem, 6.6vw, 1.9rem) !important; }
             #heroSection .hero-desc { top: 20.2vh; font-size: .9rem !important; padding: 0 8.5vw; line-height: 1.85; }
+            /* موبايل: العربي بنفس مقاسات الإنجليزي بالظبط (حجم، ارتفاع سطر، وزن، مسافات) */
+            html[lang="ar"] #heroSection .hero-title {
+                line-height: 1.32 !important; padding-top: 0 !important; font-weight: 800 !important;
+            }
+            html[lang="ar"] #heroSection .hero-desc { font-weight: 500 !important; line-height: 1.85 !important; }
             #heroScene2 .hero-title span { color: #ffe7a6 !important; }
             #heroScene2 .hero-desc {
                 font-size: .92rem !important; line-height: 1.65 !important; color: #ffffff !important; font-weight: 600 !important;
@@ -1401,7 +1406,7 @@
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
     document.documentElement.classList.add('js');
-    window.DARK_BUILD = '20261225dc';
+    window.DARK_BUILD = '20261225dd';
     (function () {
         var KEY = 'dark_build_reload';
         try {
@@ -2926,20 +2931,6 @@
     if(prods) prodsTop = prods.offsetTop;
     /* مقاس الزجاجة الحقيقي في المشهد الأول، عشان المشهد التاني يرجّعها لحجمها الطبيعي */
     if(vis){
-      /* ديسكتوب: الزجاجة لازم تفضل تحت السطر اللي تحت العنوان مهما كان طول الشاشة */
-      if(window.innerWidth > 992 && desc){
-        vis.style.top = '';
-        var prevT2 = vis.style.transform;
-        vis.style.transform = 'none';
-        var rV2 = vis.getBoundingClientRect();
-        var im2 = vis.querySelector('.perfume-img');
-        var rI2 = im2 ? im2.getBoundingClientRect() : rV2;
-        var rD2 = desc.getBoundingClientRect();
-        vis.style.transform = prevT2;
-        var imgOff = rI2.top - rV2.top;
-        var wantTop = rD2.bottom + 24 - imgOff;
-        if(wantTop > rV2.top + 0.5){ vis.style.top = Math.round(wantTop) + 'px'; }
-      }
       baseCenter = vis.offsetTop + vis.offsetHeight / 2;
       var im = vis.querySelector('.perfume-img');
       imgH = (im && im.offsetHeight) ? im.offsetHeight : vis.offsetHeight;
@@ -3009,7 +3000,6 @@
 
   function frame(){
     var y = window.pageYOffset || document.documentElement.scrollTop || 0;
-    if(holdActive && !userMoved) y = 0;
     if(y < pinTop - vh || y > pinTop + pinSpan + vh){ running = false; return; }
     var p = clamp((y - pinTop) / pinSpan, 0, 1);
     cur = p;
@@ -3040,43 +3030,15 @@
   window.addEventListener('resize', function(){ metrics(); onScroll(); });
   metrics(); apply(0);
 
-  /* أي تحميل جديد (ريفريش أو سحب-للتحديث) يبدأ من أول الصفحة والكلام مخفي.
-     بعض متصفحات الموبايل بترجّع مكان السكرول القديم بعد السحب-للتحديث، فبنمسك
-     الصفحة في أولها لحد ما المستخدم بنفسه يلمس أو يسكرول، وبعدها بنسيبه عادي. */
-  var userMoved = false, holdActive = false, holdEnd = 0;
-  function markUser(){ userMoved = true; holdActive = false; }
-  ['touchstart','touchmove','pointerdown','wheel','mousedown','keydown'].forEach(function(t){
-    window.addEventListener(t, markUser, {passive:true});
-  });
-  function snapTop(){
-    try{ window.scrollTo({top:0, left:0, behavior:'instant'}); }
-    catch(e){ window.scrollTo(0,0); }
-  }
-  function clearReveal(){
+  /* أي تحميل جديد (ريفريش أو سحب-للتحديث) يبدأ من أول الصفحة والكلام مخفي */
+  function hardReset(){
+    if(location.hash) return;
     revealed = false;
     clearTimeout(doneTimer);
     s1.classList.remove('reveal-on');
     s1.classList.remove('reveal-done');
+    window.scrollTo({top:0, left:0, behavior:'instant'});
     apply(0);
-  }
-  function hardReset(){
-    if(location.hash) return;
-    clearReveal();
-    snapTop();
-    if(!userMoved){
-      holdActive = true;
-      holdEnd = performance.now() + 6000;
-      requestAnimationFrame(holdTop);
-    }
-  }
-  function holdTop(){
-    if(!holdActive) return;
-    if(userMoved || performance.now() > holdEnd){ holdActive = false; return; }
-    if((window.pageYOffset || document.documentElement.scrollTop || 0) !== 0){
-      clearReveal();
-      snapTop();
-    }
-    requestAnimationFrame(holdTop);
   }
   window.addEventListener('load', function(){ setTimeout(hardReset, 0); });
   window.addEventListener('pageshow', function(){ setTimeout(hardReset, 0); });
