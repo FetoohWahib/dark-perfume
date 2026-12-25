@@ -1116,11 +1116,13 @@
         #heroSection, #heroScene2 { overflow: hidden; }
         /* حركة هادية للزجاجة: لفّة خفيفة حوالين نفسها + طفو بسيط */
         /* لفّة يمين وشمال في مكانها بس — مفيش أي طلوع أو نزول */
-        @keyframes bottleTurn { 0%,100% { transform: perspective(1500px) rotateY(-9deg) rotate(-.5deg); }
-                                50%     { transform: perspective(1500px) rotateY(9deg) rotate(.5deg); } }
+        @keyframes bottleTurn {
+            0%,100% { transform: perspective(1500px) rotateY(-6deg) rotate(-1.6deg) translate3d(-7px,0,0); }
+            50%     { transform: perspective(1500px) rotateY(6deg) rotate(1.6deg) translate3d(7px,0,0); }
+        }
         #heroSection .perfume-float, #heroScene2 .perfume-float { animation: none !important; }
         #heroSection .perfume-img-wrap, #heroScene2 .perfume-img-wrap {
-            animation: bottleTurn 18s ease-in-out infinite; transform-style: preserve-3d; will-change: transform;
+            animation: bottleTurn 9s ease-in-out infinite; transform-style: preserve-3d; will-change: transform;
         }
         /* لفة الزجاجة شغالة دايماً — مش مربوطة بإعداد تقليل الحركة في الويندوز */
         #heroSection .perfume-img-wrap::before, #heroSection .perfume-img-wrap::after,
@@ -1293,7 +1295,7 @@
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
     document.documentElement.classList.add('js');
-    window.DARK_BUILD = '20261225ce';
+    window.DARK_BUILD = '20261225cg';
     (function () {
         var KEY = 'dark_build_reload';
         try {
@@ -1359,7 +1361,7 @@
                         <div class="perfume-float">
                             <div class="perfume-card-3d" id="perfumeCard3D">
                                 <div class="perfume-img-wrap">
-                                    <img src="images/6-hero-v2.webp?v=20261225bc" alt="Dark Perfume" class="perfume-img" fetchpriority="high" decoding="async">
+                                    <img src="images/6-hero-v3.webp?v=20261225cg" srcset="images/6-hero-v2.webp?v=20261225bc 698w, images/6-hero-v3.webp?v=20261225cg 1200w" sizes="(max-width: 992px) 122vw, min(105vw, 980px)" alt="Dark Perfume" class="perfume-img" fetchpriority="high" decoding="async">
                                 </div>
                             </div>
                         </div>
@@ -1383,7 +1385,7 @@
                         <div class="perfume-float">
                             <div class="perfume-card-3d">
                                 <div class="perfume-img-wrap">
-                                    <img src="images/6-hero-v2.webp?v=20261225bc" alt="Dark Perfume" class="perfume-img" loading="lazy" decoding="async">
+                                    <img src="images/6-hero-v3.webp?v=20261225cf" alt="Dark Perfume" class="perfume-img" loading="lazy" decoding="async">
                                 </div>
                             </div>
                         </div>
@@ -1968,7 +1970,7 @@
             const featList = featIds.map(id => products.find(p => String(p.id) === String(id))).filter(Boolean);
             const featured = featList.length ? featList : products.slice(0, 3);
             featuredGrid.innerHTML = featured.map(p => productCardHTML(p)).join('');
-            featuredGrid.querySelectorAll('img').forEach(function (im) { im.loading = 'eager'; im.decoding = 'sync'; });
+            featuredGrid.querySelectorAll('img').forEach(function (im) { im.loading = 'lazy'; im.decoding = 'async'; });
             setupGridReveals(featuredGrid);
             renderShop();
         }
