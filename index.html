@@ -748,7 +748,7 @@
         @media (max-width: 992px) {
             .fx-grain { mix-blend-mode: normal; animation: none; opacity: .05; }
             header { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-            .perfume-img-wrap::before { filter: none; }
+            .perfume-img-wrap::before { filter: blur(10px); }
         }
         html { scroll-behavior: smooth; }
         #heroSection .hero-title, #heroSection .hero-desc { will-change: opacity, transform; }
@@ -1418,7 +1418,7 @@
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
     document.documentElement.classList.add('js');
-    window.DARK_BUILD = '20261225dg';
+    window.DARK_BUILD = '20261225dh';
     (function () {
         var KEY = 'dark_build_reload';
         try {
