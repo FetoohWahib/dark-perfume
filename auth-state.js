@@ -73,7 +73,7 @@ var DARK_LEADS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwxrV5pUAQIHL
       sentAt: new Date().toISOString()
     };
     var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-    var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 2500) : null;
+    var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 8000) : null;
     return fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -82,9 +82,11 @@ var DARK_LEADS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwxrV5pUAQIHL
       keepalive: true
     }).then(function (res) {
       if (timer) clearTimeout(timer);
-      return res.json().catch(function () { return null; });
-    }).catch(function () {
-      return null;
+      return res.json().catch(function () { return { ok: false, error: 'bad-response' }; });
+    }).catch(function (err) {
+      if (timer) clearTimeout(timer);
+      // فشل شبكة أو مهلة: بنرجّع خطأ صريح بدل null عشان الصفحة تعرف تعيد المحاولة
+      return { ok: false, error: 'network', detail: String(err && err.message || err) };
     });
   }
 

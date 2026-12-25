@@ -1045,7 +1045,7 @@
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
     document.documentElement.classList.add('js');
-    window.DARK_BUILD = '20261225bc';
+    window.DARK_BUILD = '20261225bd';
     (function () {
         var KEY = 'dark_build_reload';
         try {
@@ -1346,8 +1346,8 @@
         });
     </script>
 
-    <script src="auth-state.js?v=20261225bc"></script>
-    <script src="perfumes-data.js?v=20261225bc"></script>
+    <script src="auth-state.js?v=20261225bd"></script>
+    <script src="perfumes-data.js?v=20261225bd"></script>
     <script>
         const perfumeStage = document.getElementById('perfumeStage');
         const card3D = document.getElementById('perfumeCard3D');
@@ -1995,6 +1995,35 @@
             addToCart(p, size, qty || 1);
         }
 
+        // بيسجل الطلب ويجيب رقم الأوردر قبل ما نفتح واتساب
+        function localOrderRef() {
+            const d = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            return 'DP-' + String(d.getFullYear()).slice(2) + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+        }
+
+        async function registerOrder(payload, btn) {
+            const ar = currentLang === 'ar';
+            const oldTxt = btn ? btn.innerText : '';
+            if (btn) { btn.disabled = true; btn.style.opacity = '0.65'; btn.innerText = ar ? 'بنسجل طلبك...' : 'Placing your order...'; }
+            let number = null;
+            try {
+                if (window.AuthState && window.AuthState.sendOrder) {
+                    const reply = await window.AuthState.sendOrder(payload);
+                    if (reply && reply.ok === true && reply.orderNumber) {
+                        number = String(reply.orderNumber);
+                    } else if (reply && reply.error === 'network') {
+                        // الشبكة قطعت قبل الرد: بنولّد رقم مرجعي ونبعت تاني في الخلفية
+                        number = localOrderRef();
+                        try { window.AuthState.sendOrder(Object.assign({}, payload, { orderNumber: number })); } catch (e) {}
+                    }
+                }
+            } catch (e) {}
+            if (!number) number = localOrderRef();
+            if (btn) { btn.disabled = false; btn.style.opacity = ''; btn.innerText = oldTxt; }
+            return number;
+        }
+
         async function orderSingle() {
             const p = products.find(x => x.id === currentProduct);
             if (!p) return;
@@ -2008,31 +2037,26 @@
             const lineTotal = unit * qty;
             const finalTotal = lineTotal + SHIPPING_FEE;
 
-            // ابعته للشيت في الخلفية من غير انتظار — الواتساب يفتح على طول
-            try {
-                if (window.AuthState && window.AuthState.sendOrder) {
-                    window.AuthState.sendOrder({
-                        name: user.name,
-                        phone: user.phone,
-                        address: user.address,
-                        items: [{
-                            name: p.name,
-                            size: size + ' ml',
-                            sizeMl: Number(size),
-                            qty: qty,
-                            price: unit,
-                            unitPrice: unit,
-                            lineTotal: lineTotal
-                        }],
-                        itemsText: '1- ' + p.name + ' — ' + size + ' مل × ' + qty + ' = ' + lineTotal + ' ج.م',
-                        subtotal: lineTotal,
-                        shipping: SHIPPING_FEE,
-                        total: finalTotal
-                    }).catch(function () {});
-                }
-            } catch (e) {}
+            const orderNumber = await registerOrder({
+                name: user.name,
+                phone: user.phone,
+                address: user.address,
+                items: [{
+                    name: p.name,
+                    size: size + ' ml',
+                    sizeMl: Number(size),
+                    qty: qty,
+                    price: unit,
+                    unitPrice: unit,
+                    lineTotal: lineTotal
+                }],
+                itemsText: '1- ' + p.name + ' — ' + size + ' مل × ' + qty + ' = ' + lineTotal + ' ج.م',
+                subtotal: lineTotal,
+                shipping: SHIPPING_FEE,
+                total: finalTotal
+            }, document.getElementById('detailWa'));
 
-            const msg = `طلب جديد من: ${user.name}\nالهاتف: ${user.phone}\nالعنوان: ${user.address}\n\nالمنتجات:\n1- ${p.name} — ${size} مل × ${qty} = ${lineTotal} ج.م\n\nالمجموع الفرعي: ${lineTotal} ج.م\nرسوم التوصيل: ${SHIPPING_FEE} ج.م\nالإجمالي النهائي: ${finalTotal} ج.م`;
+            const msg = `رقم الطلب: ${orderNumber}\n\nطلب جديد من: ${user.name}\nالهاتف: ${user.phone}\nالعنوان: ${user.address}\n\nالمنتجات:\n1- ${p.name} — ${size} مل × ${qty} = ${lineTotal} ج.م\n\nالمجموع الفرعي: ${lineTotal} ج.م\nرسوم التوصيل: ${SHIPPING_FEE} ج.م\nالإجمالي النهائي: ${finalTotal} ج.م\n\nرقم الطلب: ${orderNumber}`;
 
             const url = `https://wa.me/201029521561?text=${encodeURIComponent(msg)}`;
             location.href = url;
@@ -2284,27 +2308,22 @@
                 return (i + 1) + '- ' + item.name + ' — ' + item.size + ' مل × ' + item.qty + ' = ' + (item.price * item.qty) + ' ج.م';
             }).join(' | ');
 
-            // ابعته للشيت في الخلفية من غير انتظار — الواتساب يفتح على طول
-            try {
-                if (window.AuthState && window.AuthState.sendOrder) {
-                    window.AuthState.sendOrder({
-                        name: user.name,
-                        phone: user.phone,
-                        address: user.address,
-                        items: orderItems,
-                        itemsText: itemsText,
-                        subtotal: subtotal,
-                        shipping: SHIPPING_FEE,
-                        total: total
-                    }).catch(function () {});
-                }
-            } catch (e) {}
+            const orderNumber = await registerOrder({
+                name: user.name,
+                phone: user.phone,
+                address: user.address,
+                items: orderItems,
+                itemsText: itemsText,
+                subtotal: subtotal,
+                shipping: SHIPPING_FEE,
+                total: total
+            }, document.querySelector('#cartFooter button.btn-gold'));
 
-            let finalMsg = `طلب جديد من: ${user.name}\nالهاتف: ${user.phone}\nالعنوان: ${user.address}\n\nالمنتجات:\n`;
+            let finalMsg = `رقم الطلب: ${orderNumber}\n\nطلب جديد من: ${user.name}\nالهاتف: ${user.phone}\nالعنوان: ${user.address}\n\nالمنتجات:\n`;
             cart.forEach((item, i) => {
                 finalMsg += `${i+1}- ${item.name} — ${item.size} مل × ${item.qty} = ${item.price * item.qty} ج.م\n`;
             });
-            finalMsg += `\nالمجموع الفرعي: ${subtotal} ج.م\nرسوم التوصيل: ${SHIPPING_FEE} ج.م\nالإجمالي النهائي: ${total} ج.م`;
+            finalMsg += `\nالمجموع الفرعي: ${subtotal} ج.م\nرسوم التوصيل: ${SHIPPING_FEE} ج.م\nالإجمالي النهائي: ${total} ج.م\n\nرقم الطلب: ${orderNumber}`;
 
             const url = `https://wa.me/201029521561?text=${encodeURIComponent(finalMsg)}`;
             location.href = url;
