@@ -1284,14 +1284,14 @@
             const allOn = shopCats.length === 0 && shopGenders.length === 0;
 
             if (filtersEl) {
-                const catChips = `<button class="chip${allOn ? ' active' : ''}" onclick="setShopFilter('all')">${currentLang === 'ar' ? 'الكل' : 'All'}</button>`
-                    + cats.filter(c => c.key !== 'all').map(c =>
-                        `<button class="chip${shopCats.indexOf(c.key) !== -1 ? ' active' : ''}" onclick="setShopFilter('${c.key}')">${currentLang === 'ar' ? c.ar : c.en}</button>`
-                    ).join('');
+                const allChip = `<button class="chip${allOn ? ' active' : ''}" onclick="setShopFilter('all')">${currentLang === 'ar' ? 'الكل' : 'All'}</button>`;
+                const catChips = cats.filter(c => c.key !== 'all').map(c =>
+                    `<button class="chip${shopCats.indexOf(c.key) !== -1 ? ' active' : ''}" onclick="setShopFilter('${c.key}')">${currentLang === 'ar' ? c.ar : c.en}</button>`
+                ).join('');
                 const genderChips = genders.map(g =>
                     `<button class="chip chip-gender${shopGenders.indexOf(g.key) !== -1 ? ' active' : ''}" onclick="setShopGender('${g.key}')">${currentLang === 'ar' ? g.ar : g.en}</button>`
                 ).join('');
-                filtersEl.innerHTML = `<div class="filter-row">${catChips}${genderChips}</div>`;
+                filtersEl.innerHTML = `<div class="filter-row">${allChip}${genderChips}${catChips}</div>`;
                 const rowEl = filtersEl.querySelector('.filter-row');
                 if (rowEl) {
                     const markScrollable = function () {

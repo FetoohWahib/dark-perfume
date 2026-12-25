@@ -32,8 +32,8 @@ window.PERFUME_CATEGORIES = [
 ];
 
 window.PERFUME_GENDERS = [
-  { key: 'men',   ar: 'رجالي',  en: 'Men' },
-  { key: 'women', ar: 'حريمي',  en: 'Women' }
+  { key: 'women', ar: 'حريمي',  en: 'Women' },
+  { key: 'men',   ar: 'رجالي',  en: 'Men' }
 ];
 
 window.PERFUMES = [
