@@ -1043,9 +1043,9 @@
         html[dir="ltr"] .mobile-menu a.active { padding-right: 0; padding-left: 8px; }
     
         /* ===== scene flip: two static scenes, motion only at the transition ===== */
-        #heroPin { position: relative; height: 160svh; height: 160vh; }
-        #heroStage { position: absolute; top: 0; left: 0; right: 0; height: 100svh; will-change: transform; }
-        .hero { position: absolute !important; top: 0; left: 0; right: 0; height: 100svh !important;
+        #heroPin { position: relative; height: 160vh; height: 160svh; }
+        #heroStage { position: sticky; top: 0; height: 100vh; height: 100svh; }
+        .hero { position: absolute !important; top: 0; left: 0; right: 0; height: 100vh !important; height: 100svh !important;
                 min-height: 0 !important; will-change: opacity; }
         #heroScene2 { opacity: 0; visibility: hidden; }
         .hero2 .hero-content-wrapper { display: flex !important; flex-direction: column !important;
@@ -1123,6 +1123,8 @@
             #heroScene2 .hero-text .btn-gold { display: none !important; }
         }
         @media (max-width: 992px) {
+            /* موبايل: مسافة أقصر للمشاهد = سحب واحد بيقلب المشهد */
+            #heroPin { height: 140vh; height: 140svh; }
             #heroSection .hero-visual { height: 60vh; max-height: 60vh; }
             #heroSection .hero-title { font-size: 1.35rem !important; }
             #heroSection .hero-desc { font-size: .82rem !important; }
@@ -1130,6 +1132,9 @@
             #heroScene2 .hero-desc { font-size: .95rem !important; }
             #heroScene2 .hero-visual { height: 40vh; max-height: 40vh; }
             #heroScene2 .perfume-img { max-width: 92vw !important; }
+            #heroSection .perfume-img, #heroScene2 .perfume-img {
+                filter: drop-shadow(0 18px 30px rgba(0,0,0,.9)) !important;
+            }
         }
         html { scrollbar-width: none; -ms-overflow-style: none; }
         html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0; display: none; }
@@ -1144,7 +1149,7 @@
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
     document.documentElement.classList.add('js');
-    window.DARK_BUILD = '20261225bk';
+    window.DARK_BUILD = '20261225bl';
     (function () {
         var KEY = 'dark_build_reload';
         try {
@@ -1462,7 +1467,12 @@
             renderer.render(scene, camera);
         }
 
-        if (!reduceMotion) animate();
+        if (reduceMotion) { renderer.render(scene, camera); }
+        else if (window.innerWidth <= 992) {
+            /* موبايل: نجمة ثابتة — فريم واحد وبس، عشان السكرول يبقى ناعم */
+            particlesMesh.rotation.y = 0.4; particlesMesh.rotation.x = 0.15;
+            renderer.render(scene, camera);
+        } else animate();
         } catch (e) {
             // WebGL مش متاح على الجهاز — الخلفية بتفضل سودة عادي
         }
@@ -2549,7 +2559,7 @@
   function rng(p,a,b){return clamp((p-a)/(b-a),0,1);}
 
   function metrics(){
-    vh = window.innerHeight || document.documentElement.clientHeight;
+    vh = (stage && stage.offsetHeight) || window.innerHeight || document.documentElement.clientHeight;
     pinTop = pin.offsetTop;
     pinSpan = Math.max(1, pin.offsetHeight - vh);
     if(prods) prodsTop = prods.offsetTop;
@@ -2560,8 +2570,7 @@
 
     /* nothing to do while the scene stack is off screen */
     if(y < pinTop - vh || y > pinTop + pinSpan + vh){
-      if(!idle){ stage.style.transform=''; idle=true; }
-      running=false; return;
+      idle = true; running = false; return;
     }
     idle=false;
 
@@ -2569,11 +2578,10 @@
     target = p;
     cur = p; /* 1:1 with the finger: no smoothing, no drag */
 
-    /* the stack simply holds the screen: no drift */
-    stage.style.transform = 'translate3d(0,' + clamp(y - pinTop, 0, pinSpan).toFixed(1) + 'px,0)';
+    /* المشهد مثبّت بـ position:sticky — مفيش أي كتابة transform كل فريم */
 
     /* one transition between the two still scenes */
-    var t = smooth(rng(cur, 0.0, 0.34));
+    var t = smooth(rng(cur, 0.0, (window.innerWidth <= 992 ? 0.40 : 0.34)));
     s1.style.opacity = (1 - t).toFixed(3);
     s2.style.opacity = t.toFixed(3);
     s1.style.visibility = t > 0.995 ? 'hidden' : 'visible';
@@ -2585,8 +2593,7 @@
     if(prods){
       var ptop = prodsTop - y;
       var f = smooth(rng(ptop, vh*0.90, vh*0.38));
-      prods.style.opacity = f.toFixed(3);
-      prods.style.transform = 'translate3d(0,' + ((1-f)*18).toFixed(1) + 'px,0)';
+      if(f !== prods._f){ prods.style.opacity = f.toFixed(3); prods._f = f; }
     }
 
     running = false;
