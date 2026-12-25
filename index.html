@@ -1107,15 +1107,15 @@
                 line-height: 1.4;
                 padding: 0 6vw;
                 max-width: 100%;
-                /* إنجليزي موبايل: السطر ظاهر من أول لحظة، مش مستني سكرول معيّن */
-                opacity: 1 !important;
-                transform: none !important;
-                filter: none !important;
             }
+            /* إنجليزي موبايل: نفس أنيميشن الدخول اللي في العربي، وبيشتغل من أول تحميل من غير سكرول */
             html[dir="ltr"] #heroSection .hero-title .hw {
-                opacity: 1 !important;
-                transform: none !important;
-                filter: none !important;
+                animation: wordIn 1.15s cubic-bezier(.16,1,.3,1) both;
+                animation-delay: calc(var(--i) * .17s + .06s);
+            }
+            html[dir="ltr"] #heroSection .hero-desc {
+                animation: descIn 1.15s cubic-bezier(.16,1,.3,1) both;
+                animation-delay: calc(var(--n, 3) * .17s + .55s);
             }
             html[dir="ltr"] #productsSection .section-title {
                 font-size: clamp(1.7rem, 7vw, 2.1rem);
@@ -1139,6 +1139,14 @@
                 overflow-wrap: anywhere;
             }
             html[dir="ltr"] #aboutPage .about-card { margin-top: 0; }
+        }
+
+        /* لو الموبايل فيه «تقليل الحركة»: النص الإنجليزي يظهر ثابت بدل ما يفضل مخفي */
+        @media (max-width: 992px) and (prefers-reduced-motion: reduce) {
+            html[dir="ltr"] #heroSection .hero-title .hw,
+            html[dir="ltr"] #heroSection .hero-desc {
+                animation: none !important; opacity: 1 !important; transform: none !important; filter: none !important;
+            }
         }
 
         /* ديسكتوب + إنجليزي بس: العنوان والسطر اللي تحته في النص، والكروت زي ما هي */
@@ -1377,7 +1385,7 @@
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
     document.documentElement.classList.add('js');
-    window.DARK_BUILD = '20261225cu';
+    window.DARK_BUILD = '20261225cv';
     (function () {
         var KEY = 'dark_build_reload';
         try {
