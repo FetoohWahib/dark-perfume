@@ -1265,7 +1265,7 @@
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
     document.documentElement.classList.add('js');
-    window.DARK_BUILD = '20261225bx';
+    window.DARK_BUILD = '20261225by';
     (function () {
         var KEY = 'dark_build_reload';
         try {
@@ -1341,9 +1341,6 @@
                     <h1 class="hero-title" data-i18n="heroTitle">عطر <span>اللحظات</span> الفاخرة</h1>
                     <p class="hero-desc" data-i18n="heroDesc">تشكيلة مختارة بعناية لأصحاب الذوق الرفيع، تعكس هويتك وتترك أثراً لا يُنسى.</p>
                 </div>
-                <div class="hero-cta">
-                    <button class="btn-gold" onclick="scrollToProducts()" data-i18n="exploreBtn">تصفح المجموعة ←</button>
-                </div>
             </div>
         </section>
 
@@ -1352,7 +1349,6 @@
                 <div class="hero-text">
                     <h1 class="hero-title" data-i18n="heroTitle">عطر <span>اللحظات</span> الفاخرة</h1>
                     <p class="hero-desc" data-i18n="heroDesc">تشكيلة مختارة بعناية لأصحاب الذوق الرفيع، تعكس هويتك وتترك أثراً لا يُنسى.</p>
-                    <button class="btn-gold" onclick="scrollToProducts()" data-i18n="exploreBtn">تصفح المجموعة ←</button>
                 </div>
                 <div class="hero-visual">
                     <div class="perfume-stage">
@@ -1592,9 +1588,11 @@
         }
 
         window.addEventListener('resize', () => {
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
+            try {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            } catch (e) { /* WebGL مش متاح — مفيش حاجة نعملها */ }
         });
     </script>
 
