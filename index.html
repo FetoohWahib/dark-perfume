@@ -815,7 +815,7 @@
         });
     </script>
 
-    <script src="auth-state.js?v=20261225h"></script>
+    <script src="auth-state.js?v=20261225n"></script>
     <script>
         const perfumeStage = document.getElementById('perfumeStage');
         const card3D = document.getElementById('perfumeCard3D');
@@ -1154,7 +1154,10 @@
             finalMsg += `\nالمجموع الفرعي: ${subtotal} ج.م\nرسوم التوصيل: ${SHIPPING_FEE} ج.م\nالإجمالي النهائي: ${total} ج.م`;
 
             const url = `https://wa.me/201029521561?text=${encodeURIComponent(finalMsg)}`;
-            if (pending && !pending.closed) { pending.location.href = url; } else { window.open(url, '_blank'); }
+            try {
+                if (pending && !pending.closed) { pending.location.href = url; }
+                else { window.open(url, '_blank'); }
+            } catch (e) { window.open(url, '_blank'); }
             cart = [];
             localStorage.setItem('dark_cart', JSON.stringify(cart));
             updateCartUI();

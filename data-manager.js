@@ -514,9 +514,13 @@ ${order.shippingInfo.notes ? `📝 *ملاحظات:* ${order.shippingInfo.notes}
       message = encodeURIComponent('رقم الطلب: ' + orderNumber + '\n' + decodeURIComponent(message));
     }
     const url = `https://wa.me/${phoneNumber}?text=${message}`;
-    if (pending && !pending.closed) {
-      pending.location.href = url;
-    } else {
+    try {
+      if (pending && !pending.closed) {
+        pending.location.href = url;
+      } else {
+        window.open(url, '_blank', 'noopener,noreferrer');
+      }
+    } catch (e) {
       window.open(url, '_blank', 'noopener,noreferrer');
     }
     markOrderWhatsAppSent(order.id);

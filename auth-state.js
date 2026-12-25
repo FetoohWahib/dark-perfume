@@ -48,6 +48,30 @@ var DARK_LEADS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwxrV5pUAQIHL
     };
   }
 
+  // إرسال طلب للشيت (مسار الطلبات) وأخذ رقم الطلب
+  function sendOrder(order) {
+    var url = String((global.DARK_LEADS_ENDPOINT || '')).trim();
+    if (!url) return Promise.resolve(null);
+    var payload = {
+      type: 'order',
+      name: (order && order.name) || '',
+      phone: (order && order.phone) || '',
+      address: (order && order.address) || '',
+      items: (order && order.items) || '',
+      total: (order && order.total) || 0,
+      sentAt: new Date().toISOString()
+    };
+    return fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    }).then(function (res) {
+      return res.json().catch(function () { return null; });
+    }).catch(function () {
+      return null;
+    });
+  }
+
   function getUser() {
     var user = normalize(read(CURRENT, null)) || normalize(read(LEGACY, null));
     if (!user) return null;
@@ -143,6 +167,7 @@ var DARK_LEADS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwxrV5pUAQIHL
     findLeadByPhone: findLeadByPhone,
     normalizePhone: normalizePhone,
     sendLead: sendLead,
+    sendOrder: sendOrder,
     keys: { current: CURRENT, legacy: LEGACY, clients: CLIENTS }
   };
 
