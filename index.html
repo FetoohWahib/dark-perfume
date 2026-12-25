@@ -1087,22 +1087,19 @@
 
         html[dir="ltr"] .about-card ul { padding-left: 20px; padding-right: 0; }
         html[dir="ltr"] .footer-col a:hover { padding-right: 0; padding-left: 8px; }
-        /* صفحة «عن دارك» في الإنجليزي: نفس تركيبة العربي — عنوان وسطر وعنوان فرعي في النص، والكروت متوسطة */
-        html[dir="ltr"] #aboutPage .section-title,
-        html[dir="ltr"] #aboutPage .section-subtitle { text-align: center; }
-        html[dir="ltr"] #aboutPage .section-subtitle {
-            letter-spacing: 1.2px; max-width: 760px; margin-left: auto; margin-right: auto; line-height: 1.6;
+        /* موبايل + إنجليزي بس: السطر الصغير أصغر ومش بيتلاصق مع الكارت اللي تحته */
+        @media (max-width: 768px) {
+            html[dir="ltr"] #aboutPage .section-subtitle {
+                font-size: .8rem;
+                letter-spacing: .5px;
+                line-height: 1.5;
+                padding: 0 12px;
+                margin-bottom: 22px;
+                white-space: normal;
+                overflow-wrap: anywhere;
+            }
+            html[dir="ltr"] #aboutPage .about-card { margin-top: 0; }
         }
-        html[dir="ltr"] #aboutPage .about-card,
-        html[dir="ltr"] #aboutPage .about-card h3,
-        html[dir="ltr"] #aboutPage .about-card p,
-        html[dir="ltr"] #aboutPage .about-card li { text-align: center; }
-        html[dir="ltr"] #aboutPage .about-card ul {
-            display: inline-block; text-align: left; padding-left: 22px; padding-right: 0;
-            list-style-position: outside; max-width: 100%; margin: 0 auto;
-        }
-        html[dir="ltr"] #aboutPage .about-card li { text-align: left; }
-        html[dir="ltr"] #aboutPage .about-card { margin-left: auto; margin-right: auto; }
 
         /* الأرقام جوه نص عربي: تفضل ملزوقة باللابل وباتجاه LTR */
         .num { direction: ltr; unicode-bidi: isolate; display: inline-block; }
@@ -1334,7 +1331,7 @@
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
     document.documentElement.classList.add('js');
-    window.DARK_BUILD = '20261225cn';
+    window.DARK_BUILD = '20261225co';
     (function () {
         var KEY = 'dark_build_reload';
         try {
