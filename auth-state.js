@@ -125,20 +125,4 @@ var DARK_LEADS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwxrV5pUAQIHL
     keys: { current: CURRENT, legacy: LEGACY, clients: CLIENTS }
   };
 
-  // Hidden way into the customer list: five quick taps on the footer brand.
-  document.addEventListener('DOMContentLoaded', function () {
-    var clicks = 0;
-    var timer = null;
-    Array.prototype.forEach.call(document.querySelectorAll('.footer-brand, [data-i18n="footerBrand"]'), function (el) {
-      el.addEventListener('click', function () {
-        clicks += 1;
-        clearTimeout(timer);
-        timer = setTimeout(function () { clicks = 0; }, 2000);
-        if (clicks >= 5) {
-          clicks = 0;
-          window.location.href = 'admin.html';
-        }
-      });
-    });
-  });
 })(window);
