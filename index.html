@@ -1096,18 +1096,8 @@
         html[dir="ltr"] .footer-col a:hover { padding-right: 0; padding-left: 8px; }
         /* موبايل + إنجليزي بس: عنوان المشهد الأول والسطر تحته أصغر وواضحين، وعنوان «Best Sellers» كامل */
         @media (max-width: 768px) {
-            html[dir="ltr"] #heroSection .hero-title {
-                top: 86px;
-                font-size: clamp(1.25rem, 5.6vw, 1.6rem) !important;
-                line-height: 1.15;
-            }
-            html[dir="ltr"] #heroSection .hero-desc {
-                top: 140px;
-                font-size: .75rem !important;
-                line-height: 1.4;
-                padding: 0 6vw;
-                max-width: 100%;
-            }
+            /* إنجليزي موبايل: الزجاجة تنزل شوية عشان السطر اللي تحت العنوان ما يتخبّاش ورا الكاب */
+            html[dir="ltr"] #heroSection .hero-visual { top: calc(9vh + 52px); }
             /* إنجليزي موبايل: نفس أنيميشن الدخول اللي في العربي، وبيشتغل من أول تحميل من غير سكرول */
             html[dir="ltr"] #heroSection .hero-title .hw {
                 animation: wordIn 1.15s cubic-bezier(.16,1,.3,1) both;
@@ -1385,7 +1375,7 @@
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
     document.documentElement.classList.add('js');
-    window.DARK_BUILD = '20261225cv';
+    window.DARK_BUILD = '20261225cw';
     (function () {
         var KEY = 'dark_build_reload';
         try {
