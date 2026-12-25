@@ -805,7 +805,7 @@
     </style>
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
-    window.DARK_BUILD = '20261225g';
+    window.DARK_BUILD = '20261225h';
     (function () {
         var KEY = 'dark_build_reload';
         try {
@@ -1051,8 +1051,8 @@
         });
     </script>
 
-    <script src="auth-state.js?v=20261225g"></script>
-    <script src="perfumes-data.js?v=20261225g"></script>
+    <script src="auth-state.js?v=20261225h"></script>
+    <script src="perfumes-data.js?v=20261225h"></script>
     <script>
         const perfumeStage = document.getElementById('perfumeStage');
         const card3D = document.getElementById('perfumeCard3D');
@@ -1361,8 +1361,8 @@
         }
 
         function setShopGender(key) {
-            const i = shopGenders.indexOf(key);
-            if (i === -1) shopGenders.push(key); else shopGenders.splice(i, 1);
+            // حريمي ورجالي متعارضين: اختيار واحد يلغي التاني، ولو مفيش اختيار يبقى الكل
+            shopGenders = shopGenders.indexOf(key) !== -1 ? [] : [key];
             renderShop();
         }
 
