@@ -199,6 +199,7 @@ var DARK_LEADS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwxrV5pUAQIHL
       return {
         id: it.id != null ? it.id : null,
         name: it.name || '',
+        latin: it.latin || '',
         size: sizeMl + ' ml',
         sizeMl: sizeMl,
         qty: Number(it.qty || it.quantity) || 1,
@@ -229,6 +230,7 @@ var DARK_LEADS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwxrV5pUAQIHL
         return {
           id: it.id != null ? it.id : null,
           name: it.name || '',
+          latin: it.latin || '',
           size: sizeMl,
           price: Number(it.price || it.unitPrice) || 0,
           img: it.img || '',
