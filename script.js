@@ -17,100 +17,6 @@
       new Intl.NumberFormat('ar-EG', { style: 'currency', currency: 'EGP', minimumFractionDigits: 0 }).format(price);
   };
 
-  // ========================================
-  // WhatsApp Order (direct, no form)
-  // ========================================
-  const PRODUCT_PAGE_URL = 'https://fetoohwahib.github.io/dark-perfume/products.html';
-  const productPageUrl = (id) => 'https://fetoohwahib.github.io/dark-perfume/products/' + id + '.html';
-  const isArabicUI = () => (window.DarkPerfumesData ? window.DarkPerfumesData.getLanguage() : 'ar') !== 'en';
-
-  const WA_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2-1-.3-.1-.5-.2-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.2-1.2-.5-2.3-1.4-.8-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6.1-.1.3-.4.5-.6.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.2-.7-1.6-.9-2.2-.2-.5-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.2.2 2 3.1 4.9 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.3-.6-.4z"/><path d="M12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.5 1.3 4.9L2 22l5.2-1.3c1.4.8 3 1.3 4.8 1.3 5.5 0 10-4.5 10-10S17.5 2 12 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3.1.8.8-3-.2-.3C4 15 3.6 13.5 3.6 12 3.6 7.4 7.4 3.6 12 3.6s8.4 3.8 8.4 8.4-3.8 8.2-8.4 8.2z"/></svg>';
-
-  // أرقام عربية مبسطة داخل رسالة واتساب (أوضح للقراية)
-  const waPrice = (value) => new Intl.NumberFormat('en-US').format(value) + ' ج.م';
-
-  const openWhatsApp = (message) => {
-    if (window.DarkPerfumesData && window.DarkPerfumesData.openOrderWhatsApp) {
-      window.DarkPerfumesData.openOrderWhatsApp(message);
-      return;
-    }
-    window.open(`https://wa.me/201029521561?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
-  };
-
-  const WA_NUMBER = '201029521561';
-  const waUrl = (message) => 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(message);
-
-  // بيسجل الطلب في الشيت ويرجّع رقم الطلب (أو null لو فشل)
-  const submitOrderToServer = async (itemsText, total) => {
-    try {
-      if (!window.AuthState || !window.AuthState.sendOrder) return null;
-      const user = (window.AuthState.getUser && window.AuthState.getUser()) || {};
-      const reply = await window.AuthState.sendOrder({
-        name: user.name || '',
-        phone: user.phone || '',
-        address: user.address || '',
-        items: itemsText,
-        total: total
-      });
-      if (reply && reply.ok && reply.orderNumber) return reply.orderNumber;
-      return null;
-    } catch (e) {
-      return null;
-    }
-  };
-
-  // بيفتح تاب واتساب فورًا (عشان المتصفح مايعتبرهوش popup)، وبعدين يحط الرابط بعد رقم الطلب
-  const openWhatsAppWithOrder = async (baseMessage, itemsText, total) => {
-    const pending = window.open('', '_blank');
-    if (pending) {
-      try { pending.document.write('<p style="font-family:sans-serif;padding:20px">بنجهز رقم الطلب…</p>'); } catch (e) {}
-    }
-    if (isArabicUI()) showToast('بنجهز رقم الطلب…', 'info', 2500);
-    const orderNumber = await submitOrderToServer(itemsText, total);
-    const message = (orderNumber ? 'رقم الطلب: ' + orderNumber + '\n' : '') + baseMessage;
-    const url = waUrl(message);
-    if (pending && !pending.closed) {
-      pending.location.href = url;
-    } else {
-      window.location.href = url;
-    }
-    return orderNumber;
-  };
-
-  const orderOneOnWhatsApp = (product, quantity = 1) => {
-    if (!product) return;
-    const total = product.price * quantity;
-    const baseMessage = [
-      'مرحبًا دارك بيرفيوم 🌙',
-      'عايز أطلب: ' + product.name,
-      'السعر: ' + waPrice(product.price),
-      'الكمية: ' + quantity,
-      'الإجمالي: ' + waPrice(total),
-      'اللينك: ' + productPageUrl(product.id)
-    ].join('\n');
-    return openWhatsAppWithOrder(baseMessage, product.name + ' ×' + quantity, total);
-  };
-
-  const orderCartOnWhatsApp = () => {
-    const cart = window.DarkPerfumesData.getCart();
-    if (!cart.items || cart.items.length === 0) {
-      showToast(isArabicUI() ? 'السلة فاضية' : 'Your cart is empty', 'info');
-      return;
-    }
-    const lines = cart.items.map((item, i) =>
-      `${i + 1}. ${item.name} (${item.size}) × ${item.quantity} — ${waPrice(item.price * item.quantity)}`
-    );
-    const baseMessage = [
-      'مرحبًا دارك بيرفيوم 🌙',
-      'عايز أطلب:',
-      ...lines,
-      'الإجمالي: ' + waPrice(window.DarkPerfumesData.getCartTotal()),
-      'اللينك: ' + PRODUCT_PAGE_URL
-    ].join('\n');
-    const itemsText = cart.items.map(item => item.name + ' ×' + item.quantity).join(' | ');
-    return openWhatsAppWithOrder(baseMessage, itemsText, window.DarkPerfumesData.getCartTotal());
-  };
-
   const showToast = (message, type = 'info', duration = 4000) => {
     const container = $('.toast-container') || createToastContainer();
     const toast = document.createElement('div');
@@ -221,9 +127,8 @@
   // Sign In Button (Home Page)
   // ========================================
   const signInBtn = $('#signInBtn');
-  const openSignInModal = () => openModal(modals.signIn);
   if (signInBtn) {
-    signInBtn.onclick = openSignInModal;
+    signInBtn.addEventListener('click', () => openModal(modals.signIn));
   }
 
   // ========================================
@@ -274,7 +179,7 @@
     password: (value) => value.length >= 8,
     strongPassword: (value) => /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*]).{8,}$/.test(value),
     required: (value) => value.trim().length > 0,
-    phone: (value) => !value || (/^[\+]?[\d\s\-\(\)]+$/.test(value) && value.replace(/\D/g, '').length >= 10),
+    phone: (value) => !value || /^[\+]?[\d\s\-\(\)]{10,}$/.test(value),
     name: (value) => value.trim().length >= 2
   };
 
@@ -284,7 +189,6 @@
     strongPassword: 'Password must contain uppercase, lowercase, number & symbol',
     required: 'This field is required',
     phone: 'Please enter a valid phone number',
-    phoneDigits: 'أرقام فقط — من غير حروف أو رموز في رقم الموبايل',
     name: 'Name must be at least 2 characters',
     confirmPassword: 'Passwords do not match',
     city: 'Please select a city',
@@ -330,10 +234,6 @@
         isValid = false;
         errorMessage = errorMessages.confirmPassword;
       }
-    }
-    else if (name === 'phone' && value && /[^\d\s\-\+\(\)]/.test(value)) {
-      isValid = false;
-      errorMessage = errorMessages.phoneDigits;
     }
     else if (name === 'phone' && value && !validators.phone(value)) {
       isValid = false;
@@ -438,7 +338,6 @@
 
     if (result.success) {
       window.DarkPerfumesData.setCurrentClient(result.client);
-      if (window.AuthState) window.AuthState.setUser(result.client);
       showToast(`Welcome back, ${result.client.firstName}!`, 'success');
       closeModal(modals.signIn);
       form.reset();
@@ -471,64 +370,19 @@
 
     const formData = new FormData(form);
     const clientData = {
-      firstName: (formData.get('firstName') || '').trim(),
-      lastName: (formData.get('lastName') || '').trim(),
-      email: (formData.get('email') || '').trim(),
-      phone: (formData.get('phone') || '').trim(),
-      address: (formData.get('address') || '').trim(),
+      firstName: formData.get('firstName'),
+      lastName: formData.get('lastName'),
+      email: formData.get('email'),
+      phone: formData.get('phone'),
       password: formData.get('password'),
       newsletter: formData.get('newsletter') === 'on'
     };
-
-    const fullName = [clientData.firstName, clientData.lastName].filter(Boolean).join(' ');
-
-    // السيرفر هو اللي بيقرر لو الرقم مسجل قبل كده (حتى من جهاز تاني)
-    let leadResponse = null;
-    if (window.AuthState && window.AuthState.sendLead) {
-      leadResponse = await window.AuthState.sendLead({
-        name: fullName,
-        email: clientData.email,
-        phone: clientData.phone,
-        address: clientData.address,
-        source: 'products-signup'
-      });
-    }
-
-    if (leadResponse && leadResponse.duplicate) {
-      // عنده حساب بالفعل: ندخله على القديم ببيانات الشيت
-      const existing = {
-        name: leadResponse.name || fullName,
-        email: leadResponse.email || clientData.email,
-        phone: leadResponse.phone || clientData.phone,
-        address: leadResponse.address || clientData.address
-      };
-      window.DarkPerfumesData.setCurrentClient(existing);
-      if (window.AuthState) window.AuthState.setUser(existing);
-      showToast('عندك حساب بالفعل بنفس الرقم — سجلنا دخولك عليه', 'info');
-      closeModal(modals.register);
-      form.reset();
-      updateAuthUI();
-      submitBtn.disabled = false;
-      submitBtn.textContent = originalText;
-      return;
-    }
 
     const result = await window.DarkPerfumesData.registerClient(clientData);
 
     if (result.success) {
       window.DarkPerfumesData.setCurrentClient(result.client);
-      if (window.AuthState) window.AuthState.setUser(result.client);
       showToast(`Account created successfully! Welcome, ${result.client.firstName}!`, 'success');
-      closeModal(modals.register);
-      form.reset();
-      updateAuthUI();
-    } else if (result.duplicate && result.client) {
-      // نفس رقم الموبايل مسجل قبل كده: ندخله على حسابه القديم من غير صف جديد
-      const safe = { ...result.client };
-      delete safe.password;
-      window.DarkPerfumesData.setCurrentClient(safe);
-      if (window.AuthState) window.AuthState.setUser(safe);
-      showToast('عندك حساب بالفعل بنفس الرقم — سجلنا دخولك عليه', 'info');
       closeModal(modals.register);
       form.reset();
       updateAuthUI();
@@ -739,12 +593,6 @@
         openCartOrderModal(cart);
       };
     }
-
-    // Order the whole cart straight on WhatsApp
-    const cartWhatsAppBtn = $('#cartWhatsAppBtn');
-    if (cartWhatsAppBtn) {
-      cartWhatsAppBtn.onclick = () => orderCartOnWhatsApp();
-    }
   };
 
   // ========================================
@@ -877,37 +725,30 @@
   // Auth UI Update
   // ========================================
   const updateAuthUI = () => {
-    const shared = window.AuthState ? window.AuthState.getUser() : null;
-    const client = shared || window.DarkPerfumesData.getCurrentClient();
+    const client = window.DarkPerfumesData.getCurrentClient();
     const signInBtn = $('#signInBtn');
-    if (!signInBtn) return;
 
-    if (client && (client.name || client.firstName)) {
-      const label = client.name || client.firstName;
-      signInBtn.textContent = label;
+    if (client && signInBtn) {
+      signInBtn.textContent = client.firstName;
       signInBtn.classList.add('btn-outline');
       signInBtn.classList.remove('btn-primary');
-      signInBtn.setAttribute('aria-label', `Logged in as ${label}`);
-      signInBtn.onclick = handleLogout;
-    } else {
-      signInBtn.textContent = (window.i18n && window.i18n[window.DarkPerfumesData.getLanguage()].signIn) || 'Sign In';
-      signInBtn.classList.add('btn-primary');
-      signInBtn.classList.remove('btn-outline');
-      signInBtn.setAttribute('aria-label', 'Sign in to your account');
-      signInBtn.onclick = openSignInModal;
+      signInBtn.setAttribute('aria-label', `Logged in as ${client.firstName}`);
+      // Remove click handler and add logout
+      signInBtn.onclick = null;
+      signInBtn.addEventListener('click', handleLogout);
     }
   };
 
   const handleLogout = () => {
     window.DarkPerfumesData.logoutClient();
-    if (window.AuthState) window.AuthState.logout();
     const signInBtn = $('#signInBtn');
     if (signInBtn) {
-      signInBtn.textContent = (window.i18n && window.i18n[window.DarkPerfumesData.getLanguage()].signIn) || 'Sign In';
+      signInBtn.textContent = 'Sign In';
       signInBtn.classList.add('btn-primary');
       signInBtn.classList.remove('btn-outline');
       signInBtn.setAttribute('aria-label', 'Sign in to your account');
-      signInBtn.onclick = openSignInModal;
+      signInBtn.onclick = null;
+      signInBtn.addEventListener('click', () => openModal(modals.signIn));
     }
     showToast('You have been logged out', 'info');
   };
@@ -934,7 +775,6 @@
       };
 
       window.DarkPerfumesData.setCurrentClient(mockClient);
-      if (window.AuthState) window.AuthState.setUser(mockClient);
       showToast(`Logged in successfully with ${provider}!`, 'success');
       closeAllModals();
       updateAuthUI();
@@ -950,20 +790,17 @@
 
     container.innerHTML = products.map(product => `
       <article class="product-card" data-product-id="${product.id}">
-        <a href="products/${product.id}.html" class="product-image-link" aria-label="View ${product.name} details">
+        <a href="#" class="product-image-link" aria-label="View ${product.name} details">
           ${product.badge ? `<span class="product-badge">${product.badge}</span>` : ''}
           <img class="product-image" src="${product.image}" alt="${product.name} perfume bottle" loading="lazy">
         </a>
         <div class="product-info">
           <div class="product-details">
-            <h3 class="product-name"><a href="products/${product.id}.html" class="product-name-link">${product.name}</a></h3>
+            <h3 class="product-name">${product.name}</h3>
             <span class="product-price">${formatPrice(product.price)}</span>
           </div>
           <button type="button" class="product-buy-link" aria-label="Buy ${product.name}" data-product-id="${product.id}">
             <img src="images/online-shopping.png" alt="Buy online" class="buy-icon">
-          </button>
-          <button type="button" class="btn product-whatsapp-btn" data-product-id="${product.id}" aria-label="Order ${product.name} on WhatsApp">
-            ${WA_ICON}<span>${isArabicUI() ? 'اطلب على واتساب' : 'Order on WhatsApp'}</span>
           </button>
         </div>
       </article>
@@ -975,16 +812,6 @@
         e.preventDefault();
         const productId = btn.dataset.productId;
         openOrderModal(productId);
-      });
-    });
-
-    // WhatsApp order button per product
-    container.querySelectorAll('.product-whatsapp-btn').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const product = window.DarkPerfumesData.getProductById(btn.dataset.productId);
-        if (product) orderOneOnWhatsApp(product, 1);
       });
     });
 
@@ -1017,8 +844,9 @@
     if (page === 'products') {
       container.querySelectorAll('.product-card').forEach(card => {
         card.addEventListener('click', (e) => {
-          if (!e.target.closest('.product-buy-link') && !e.target.closest('.product-add-to-cart-btn') && !e.target.closest('.product-whatsapp-btn') && !e.target.closest('a')) {
-            window.location.href = 'products/' + card.dataset.productId + '.html';
+          if (!e.target.closest('.product-buy-link') && !e.target.closest('.product-add-to-cart-btn')) {
+            // Could navigate to a detail page in future
+            showToast(`Viewing ${e.currentTarget.querySelector('.product-name').textContent}`, 'info');
           }
         });
       });
@@ -1428,12 +1256,10 @@
       window.DarkPerfumesData.setLanguage(lang);
       document.documentElement.lang = lang === 'ar' ? 'ar' : 'en';
       document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-      langBtn.textContent = lang === 'ar' ? 'EN' : 'عربي';
+      langBtn.textContent = lang === 'ar' ? 'English' : 'عربي';
 
       // Update all elements with data-i18n
       $$('[data-i18n]').forEach(el => {
-        // keep the signed-in customer's name on the header button
-        if (el.id === 'signInBtn' && window.AuthState && window.AuthState.getUser()) return;
         const key = el.getAttribute('data-i18n');
         if (window.i18n[lang][key]) {
           el.textContent = window.i18n[lang][key];
@@ -1447,8 +1273,6 @@
           el.placeholder = window.i18n[lang][key];
         }
       });
-
-      updateAuthUI();
     };
 
     applyLanguage(currentLang);
