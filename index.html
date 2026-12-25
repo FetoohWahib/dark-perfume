@@ -450,6 +450,95 @@
             margin-bottom: 25px;
         }
 
+        /* ===== بحث وفلترة صفحة العطور ===== */
+        .shop-tools { display: flex; flex-direction: column; gap: 22px; align-items: center; margin-bottom: 40px; }
+        .shop-search {
+            width: 100%; max-width: 520px;
+            background: #0b0b0b;
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            border-radius: 40px;
+            padding: 15px 26px;
+            color: var(--text-main);
+            font-family: 'Cairo', sans-serif;
+            font-size: 1rem;
+            text-align: right;
+            transition: var(--transition);
+        }
+        .shop-search::placeholder { color: #6a6a6a; }
+        .shop-search:focus { outline: none; border-color: var(--gold-main); box-shadow: 0 0 20px rgba(212, 175, 55, 0.25); }
+        .shop-filters { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+        .chip {
+            background: transparent;
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            color: var(--gold);
+            padding: 9px 24px;
+            border-radius: 40px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .chip:hover { border-color: var(--gold-main); color: #fff; }
+        .chip.active {
+            background: linear-gradient(135deg, var(--gold-main), var(--gold-dark));
+            border-color: transparent;
+            color: #000;
+            font-weight: 700;
+            box-shadow: 0 8px 22px rgba(212, 175, 55, 0.28);
+        }
+        .shop-count { text-align: center; color: var(--text-muted); margin-bottom: 40px; font-size: 0.95rem; }
+        .shop-empty { text-align: center; color: var(--text-muted); padding: 60px 0; font-size: 1.1rem; }
+        .card-latin { display: block; font-family: 'Cairo', sans-serif; font-size: 0.85rem; color: var(--text-muted); letter-spacing: 1px; margin-top: -4px; margin-bottom: 18px; font-weight: 400; }
+        .card-clickable { cursor: pointer; }
+
+        /* ===== بطاقة تفاصيل العطر ===== */
+        .detail-overlay {
+            position: fixed; inset: 0;
+            background: rgba(0, 0, 0, 0.82);
+            backdrop-filter: blur(6px);
+            z-index: 2500;
+            display: flex; align-items: center; justify-content: center;
+            padding: 24px;
+            opacity: 0; pointer-events: none;
+            transition: opacity 0.35s ease;
+        }
+        .detail-overlay.open { opacity: 1; pointer-events: auto; }
+        .detail-card {
+            background: #0b0b0b;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 28px;
+            width: min(920px, 100%);
+            max-height: 88vh;
+            overflow-y: auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            position: relative;
+            box-shadow: 0 40px 80px rgba(0,0,0,0.9), 0 0 40px rgba(212,175,55,0.12);
+            transform: translateY(20px);
+            transition: transform 0.35s ease;
+        }
+        .detail-overlay.open .detail-card { transform: translateY(0); }
+        .detail-img { background: #111; }
+        .detail-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .detail-body { padding: 45px 40px; text-align: right; }
+        .detail-close { position: absolute; top: 18px; left: 24px; z-index: 2; }
+        .detail-cat { color: var(--gold-main); font-size: 0.85rem; letter-spacing: 3px; margin-bottom: 12px; }
+        .detail-title { font-family: 'Playfair Display', serif; font-size: 2.1rem; margin-bottom: 6px; }
+        .detail-latin { color: var(--text-muted); font-size: 0.95rem; letter-spacing: 1px; margin-bottom: 18px; }
+        .detail-price { color: var(--gold-main); font-size: 1.5rem; font-weight: 700; margin-bottom: 22px; }
+        .detail-desc { color: #cfcfcf; line-height: 1.9; margin-bottom: 20px; }
+        .detail-notes { border-top: 1px solid #1f1f1f; padding-top: 18px; color: var(--text-muted); font-size: 0.95rem; margin-bottom: 30px; }
+        .detail-notes span { color: var(--gold); }
+        .detail-actions { display: flex; flex-direction: column; gap: 14px; }
+        .detail-actions .btn-gold, .detail-actions .action-btn { width: 100%; }
+
+        @media (max-width: 760px) {
+            .detail-card { grid-template-columns: 1fr; }
+            .detail-img { height: 300px; }
+            .detail-body { padding: 30px 24px 35px; }
+            .detail-title { font-size: 1.6rem; }
+        }
+
         footer {
             background: #010101;
             border-top: 1px solid rgba(212, 175, 55, 0.2);
@@ -697,7 +786,16 @@
         <div class="section-container">
             <h2 class="section-title" data-i18n="allProductsTitle">جميع عطور Dark الفاخرة</h2>
             <p class="section-subtitle" data-i18n="allProductsSub">اكتشف تشكيلتنا الكاملة المصممة خصيصاً لك</p>
+
+            <div class="shop-tools">
+                <input id="shopSearch" class="shop-search" type="search" autocomplete="off"
+                       placeholder="ابحث عن عطر…" oninput="renderShop()" aria-label="بحث">
+                <div class="shop-filters" id="shopFilters"></div>
+            </div>
+
+            <p class="shop-count" id="shopCount"></p>
             <div class="grid" id="fullProductGrid"></div>
+            <p class="shop-empty" id="shopEmpty" style="display:none;">لا يوجد عطر مطابق لبحثك</p>
         </div>
     </div>
 
@@ -723,6 +821,25 @@
             <p data-i18n="copyright">© 2026 Dark Perfume. جميع الحقوق محفوظة.</p>
         </div>
     </footer>
+
+    <div class="detail-overlay" id="detailOverlay" onclick="if(event.target===this) closeProduct()">
+        <div class="detail-card" role="dialog" aria-modal="true">
+            <span class="close-btn detail-close" onclick="closeProduct()">×</span>
+            <div class="detail-img"><img id="detailImg" src="" alt=""></div>
+            <div class="detail-body">
+                <p class="detail-cat" id="detailCat"></p>
+                <h3 class="detail-title" id="detailTitle"></h3>
+                <p class="detail-latin" id="detailLatin"></p>
+                <p class="detail-price" id="detailPrice"></p>
+                <p class="detail-desc" id="detailDesc"></p>
+                <p class="detail-notes" id="detailNotes"></p>
+                <div class="detail-actions">
+                    <button class="btn-gold" id="detailAdd" onclick="addToCartById(currentProduct); closeProduct();"></button>
+                    <button class="action-btn" id="detailWa" onclick="orderSingle()"></button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <div class="modal" id="cartModal">
         <div class="modal-header">
@@ -816,6 +933,7 @@
     </script>
 
     <script src="auth-state.js?v=20261225n"></script>
+    <script src="perfumes-data.js?v=20261225o"></script>
     <script>
         const perfumeStage = document.getElementById('perfumeStage');
         const card3D = document.getElementById('perfumeCard3D');
@@ -915,6 +1033,12 @@
                 total: "الإجمالي النهائي:",
                 checkoutBtn: "إتمام الطلب عبر واتساب",
                 emptyCart: "السلة فارغة حالياً",
+                orderNow: "اطلب على واتساب",
+                searchPlaceholder: "ابحث عن عطر…",
+                noResults: "لا يوجد عطر مطابق لبحثك",
+                notesLabel: "النوتات:",
+                countOne: "عطر",
+                detailsBtn: "تفاصيل العطر",
                 footerBrand: "Dark Perfume",
                 footerAboutDesc: "حيث يلتقي الغموض بالفخامة. نقدم لك أرقى العطور المستوحاة لتلائم كل لحظاتك المميزة.",
                 quickLinks: "روابط سريعة",
@@ -948,6 +1072,12 @@
                 total: "Grand Total:",
                 checkoutBtn: "Complete Order via WhatsApp",
                 emptyCart: "Your cart is currently empty",
+                orderNow: "Order on WhatsApp",
+                searchPlaceholder: "Search for a perfume…",
+                noResults: "No perfume matches your search",
+                notesLabel: "Notes:",
+                countOne: "perfumes",
+                detailsBtn: "Perfume details",
                 footerBrand: "Dark Perfume",
                 footerAboutDesc: "Where mystery meets luxury. We offer you the finest inspired fragrances to suit all your special moments.",
                 quickLinks: "Quick Links",
@@ -961,16 +1091,10 @@
         let currentLang = 'ar';
         const SHIPPING_FEE = 50;
 
-        const products = [
-            { id: 1, name: 'Blue De Chanel', price: 1200, img: 'images/p1.jpg' },
-            { id: 2, name: 'Baccarat Rouge 540', price: 2800, img: 'images/p2.jpg' },
-            { id: 3, name: 'Stronger With You', price: 1100, img: 'images/p3.jpg' },
-            { id: 4, name: 'Tom Ford Tobacco Vanille', price: 3200, img: 'images/p4.jpg' },
-            { id: 5, name: 'Creed Aventus', price: 4500, img: 'images/p5.jpg' },
-            { id: 6, name: 'Dior Sauvage', price: 1400, img: 'images/p6.jpg' },
-            { id: 7, name: 'YSL Y Eau de Parfum', price: 1300, img: 'images/p7.jpg' },
-            { id: 8, name: 'Versace Eros', price: 1000, img: 'images/p8.jpg' }
-        ];
+        // كل بيانات العطور في ملف واحد: perfumes-data.js
+        const products = (window.PERFUMES || []).slice();
+        let shopFilter = 'all';
+        let currentProduct = null;
 
         let cart = JSON.parse(localStorage.getItem('dark_cart')) || [];
         let user = (window.AuthState && window.AuthState.getUser()) || null;
@@ -987,24 +1111,127 @@
         function renderProducts() {
             const featuredGrid = document.getElementById('featuredGrid');
             featuredGrid.innerHTML = products.slice(0, 3).map(p => productCardHTML(p)).join('');
-
-            const fullGrid = document.getElementById('fullProductGrid');
-            fullGrid.innerHTML = products.map(p => productCardHTML(p)).join('');
+            renderShop();
         }
 
         function productCardHTML(p) {
+            const title = currentLang === 'ar' ? p.name : (p.latin || p.name);
+            const latin = currentLang === 'ar' ? (p.latin || '') : p.name;
             return `
                 <div class="card">
-                    <div class="card-img-wrapper">
-                        <img src="${p.img}" class="card-img" alt="${p.name}">
+                    <div class="card-img-wrapper card-clickable" onclick="openProduct(${p.id})">
+                        <img src="${p.img}" class="card-img" alt="${title}">
                     </div>
-                    <h3 class="card-title">${p.name}</h3>
-                    <p class="card-price">${p.price} ج.م</p>
-                    <button class="btn-gold" style="padding: 12px 30px; font-size: 1rem;" onclick="addToCart('${p.name}', ${p.price}, '${p.img}')">
+                    <h3 class="card-title card-clickable" onclick="openProduct(${p.id})">${title}</h3>
+                    ${latin ? `<span class="card-latin">${latin}</span>` : ''}
+                    <p class="card-price">${p.price} ${currentLang === 'ar' ? 'ج.م' : 'EGP'}</p>
+                    <button class="btn-gold" style="padding: 12px 30px; font-size: 1rem;" onclick="event.stopPropagation(); addToCartById(${p.id})">
                         ${langData[currentLang].addBtn}
                     </button>
                 </div>
             `;
+        }
+
+        function catLabel(key) {
+            const c = (window.PERFUME_CATEGORIES || []).find(x => x.key === key);
+            return c ? (currentLang === 'ar' ? c.ar : c.en) : '';
+        }
+
+        function renderShop() {
+            const grid = document.getElementById('fullProductGrid');
+            if (!grid) return;
+            const filtersEl = document.getElementById('shopFilters');
+            const cats = window.PERFUME_CATEGORIES || [{ key: 'all', ar: 'الكل', en: 'All' }];
+
+            if (filtersEl) {
+                filtersEl.innerHTML = cats.map(c =>
+                    `<button class="chip${c.key === shopFilter ? ' active' : ''}" onclick="setShopFilter('${c.key}')">${currentLang === 'ar' ? c.ar : c.en}</button>`
+                ).join('');
+            }
+
+            const searchEl = document.getElementById('shopSearch');
+            const q = (searchEl && searchEl.value ? searchEl.value : '').trim().toLowerCase();
+            const list = products.filter(p => {
+                const inCat = shopFilter === 'all' || p.cat === shopFilter;
+                const hay = (p.name + ' ' + (p.latin || '')).toLowerCase();
+                return inCat && (!q || hay.indexOf(q) !== -1);
+            });
+
+            grid.innerHTML = list.map(p => productCardHTML(p)).join('');
+
+            const countEl = document.getElementById('shopCount');
+            if (countEl) countEl.textContent = list.length + ' ' + langData[currentLang].countOne;
+
+            const emptyEl = document.getElementById('shopEmpty');
+            if (emptyEl) {
+                emptyEl.textContent = langData[currentLang].noResults;
+                emptyEl.style.display = list.length ? 'none' : 'block';
+            }
+        }
+
+        function setShopFilter(key) {
+            shopFilter = key;
+            renderShop();
+        }
+
+        function openProduct(id) {
+            const p = products.find(x => x.id === id);
+            if (!p) return;
+            currentProduct = id;
+            document.getElementById('detailImg').src = p.img;
+            document.getElementById('detailImg').alt = p.name;
+            document.getElementById('detailCat').textContent = catLabel(p.cat);
+            document.getElementById('detailTitle').textContent = currentLang === 'ar' ? p.name : (p.latin || p.name);
+            document.getElementById('detailLatin').textContent = currentLang === 'ar' ? (p.latin || '') : p.name;
+            document.getElementById('detailPrice').textContent = p.price + ' ' + (currentLang === 'ar' ? 'ج.م' : 'EGP') + (p.size ? ' · ' + p.size : '');
+            document.getElementById('detailDesc').textContent = p.desc || '';
+            document.getElementById('detailNotes').innerHTML = '<span>' + langData[currentLang].notesLabel + '</span> ' + (p.notes || '');
+            document.getElementById('detailAdd').textContent = langData[currentLang].addBtn;
+            document.getElementById('detailWa').textContent = langData[currentLang].orderNow;
+            document.getElementById('detailOverlay').classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeProduct() {
+            document.getElementById('detailOverlay').classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        function addToCartById(id) {
+            const p = products.find(x => x.id === id);
+            if (!p) return;
+            addToCart(p.name, p.price, p.img);
+        }
+
+        async function orderSingle() {
+            const p = products.find(x => x.id === currentProduct);
+            if (!p) return;
+            if (!user) { closeProduct(); return toggleAuth(); }
+
+            const pending = window.open('', '_blank');
+            let orderNumber = null;
+            try {
+                if (window.AuthState && window.AuthState.sendOrder) {
+                    const reply = await window.AuthState.sendOrder({
+                        name: user.name,
+                        phone: user.phone,
+                        address: user.address,
+                        items: p.name + ' ×1',
+                        total: p.price + SHIPPING_FEE
+                    });
+                    if (reply && reply.ok && reply.orderNumber) orderNumber = reply.orderNumber;
+                }
+            } catch (e) { orderNumber = null; }
+
+            const finalTotal = p.price + SHIPPING_FEE;
+            const msg = (orderNumber ? 'رقم الطلب: ' + orderNumber + '\n' : '')
+                + `طلب جديد من: ${user.name}\nالهاتف: ${user.phone}\nالعنوان: ${user.address}\n\nالمنتجات:\n1- ${p.name} (${p.price} ج.م)\n\nالمجموع الفرعي: ${p.price} ج.م\nرسوم التوصيل: ${SHIPPING_FEE} ج.م\nالإجمالي النهائي: ${finalTotal} ج.م`;
+
+            const url = `https://wa.me/201029521561?text=${encodeURIComponent(msg)}`;
+            try {
+                if (pending && !pending.closed) { pending.location.href = url; }
+                else { window.open(url, '_blank'); }
+            } catch (e) { window.open(url, '_blank'); }
         }
 
         function showPage(pageId) {
@@ -1196,6 +1423,10 @@
             document.getElementById('loginBtn').innerText = user && user.name
                 ? user.name
                 : langData[currentLang].login;
+
+            const searchEl = document.getElementById('shopSearch');
+            if (searchEl) searchEl.placeholder = langData[currentLang].searchPlaceholder;
+            renderShop();
         }
 
         init();
