@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png?v=20261225j">
-  <link rel="icon" type="image/png" sizes="512x512" href="images/favicon-512.png?v=20261225j">
-  <link rel="apple-touch-icon" sizes="180x180" href="images/favicon-180.png?v=20261225j">
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png?v=20261225k">
+  <link rel="icon" type="image/png" sizes="512x512" href="images/favicon-512.png?v=20261225k">
+  <link rel="apple-touch-icon" sizes="180x180" href="images/favicon-180.png?v=20261225k">
     <title>دارك | عطور فاخرة أصلية في مصر - توصيل لكل المحافظات</title>
     <meta name="description" content="دارك Dark Perfume — عطور فاخرة أصلية بأحجام 30 و50 و100 مل، أسعار مناسبة، توصيل لكل محافظات مصر والدفع عند الاستلام.">
     <meta name="theme-color" content="#020202">
@@ -831,34 +831,36 @@
         .about-card li { margin-bottom: 8px; }
         .about-card strong { color: var(--gold); }
 
-        /* ===== زرار واتساب عايم ===== */
+        /* ===== زرار واتساب عايم (صغير، أخضر، في الركن) ===== */
         .wa-float {
-            position: fixed; left: 18px; bottom: 18px; z-index: 900;
-            display: flex; align-items: center; gap: 9px;
-            background: #25D366; color: #06301a; font-weight: 700;
-            font-family: 'Cairo', sans-serif; font-size: 0.95rem;
-            padding: 12px 17px; border-radius: 40px; text-decoration: none;
-            box-shadow: 0 12px 30px rgba(37, 211, 102, 0.35);
+            position: fixed; left: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 900;
+            display: flex; align-items: center; justify-content: center;
+            width: 44px; height: 44px; border-radius: 50%;
+            background: #25D366; color: #fff; text-decoration: none;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
             transition: var(--transition);
         }
-        .wa-float:hover { transform: translateY(-3px); }
-        .wa-float svg { width: 22px; height: 22px; fill: #06301a; }
+        .wa-float:hover { transform: translateY(-2px); }
+        .wa-float svg { width: 24px; height: 24px; fill: #fff; }
 
         /* ===== تبديل عرض الشبكة (موبايل) ===== */
         .grid-toggle {
-            display: none; align-items: center; gap: 7px;
+            display: none; align-items: center; justify-content: center;
+            flex: 0 0 auto;
+            width: 30px; height: 30px; padding: 0;
             background: transparent; border: 1px solid rgba(212, 175, 55, 0.35);
-            color: var(--gold); border-radius: 30px; padding: 6px 14px;
-            font-family: 'Cairo', sans-serif; font-size: 0.8rem; cursor: pointer;
+            color: var(--gold); border-radius: 9px; cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
         }
+        .grid-toggle svg { width: 15px; height: 15px; }
         .grid-toggle.active {
             background: linear-gradient(135deg, var(--gold-main), var(--gold-dark));
-            color: #000; border-color: transparent; font-weight: 700;
+            color: #000; border-color: transparent;
         }
 
         @media (max-width: 760px) {
-            .wa-float { left: 12px; bottom: 14px; padding: 11px 14px; font-size: 0.85rem; }
-            .wa-float svg { width: 19px; height: 19px; }
+            .wa-float { left: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); width: 42px; height: 42px; }
+            .wa-float svg { width: 22px; height: 22px; }
             .grid-toggle { display: inline-flex; }
             .grid.grid-2 { grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 0 2px; }
             .grid.grid-2 .card { padding-bottom: 16px; border-radius: 16px; }
@@ -883,7 +885,7 @@
     </style>
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
-    window.DARK_BUILD = '20261225j';
+    window.DARK_BUILD = '20261225k';
     (function () {
         var KEY = 'dark_build_reload';
         try {
@@ -982,10 +984,6 @@
                 <input id="shopSearch" class="shop-search" type="search" autocomplete="off"
                        placeholder="ابحث عن عطر…" oninput="renderShop()" aria-label="بحث">
                 <div class="shop-filters" id="shopFilters"></div>
-                <button class="grid-toggle" id="gridToggle" onclick="toggleShopGrid()" aria-label="تبديل عدد العطور في السطر">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>
-                    <span id="gridToggleLabel">عرض ٢ في السطر</span>
-                </button>
             </div>
 
             <p class="shop-count" id="shopCount"></p>
@@ -1021,8 +1019,7 @@
             <div class="about-card">
                 <h3>الشحن والتوصيل</h3>
                 <ul>
-                    <li>القاهرة والجيزة: من يوم إلى يومين عمل.</li>
-                    <li>باقي المحافظات: من يومين إلى ٤ أيام عمل.</li>
+                    <li>التوصيل من ٣ لـ ٤ أيام عمل لكل المحافظات.</li>
                     <li>رسوم التوصيل ٥٠ ج.م على كل الطلبات.</li>
                     <li>الدفع عند الاستلام.</li>
                 </ul>
@@ -1178,8 +1175,8 @@
         });
     </script>
 
-    <script src="auth-state.js?v=20261225j"></script>
-    <script src="perfumes-data.js?v=20261225j"></script>
+    <script src="auth-state.js?v=20261225k"></script>
+    <script src="perfumes-data.js?v=20261225k"></script>
     <script>
         const perfumeStage = document.getElementById('perfumeStage');
         const card3D = document.getElementById('perfumeCard3D');
@@ -1353,8 +1350,14 @@
         const products = (window.PERFUMES || []).slice();
         let shopCats = [];
         let shopGenders = [];
-        let shopGrid2 = false;
-        try { shopGrid2 = localStorage.getItem('dark_shop_grid') === '2'; } catch (e) { shopGrid2 = false; }
+        let shopGrid2 = null;
+        try {
+            const savedGrid = localStorage.getItem('dark_shop_grid');
+            if (savedGrid === '2') shopGrid2 = true;
+            else if (savedGrid === '1') shopGrid2 = false;
+        } catch (e) { shopGrid2 = null; }
+        // الافتراضي: عرض ٢ في السطر على الموبايل
+        if (shopGrid2 === null) shopGrid2 = (window.innerWidth || 1024) <= 760;
 
         function applyShopGrid() {
             const g = document.getElementById('fullProductGrid');
@@ -1510,7 +1513,8 @@
                 const genderChips = genders.map(g =>
                     `<button class="chip chip-gender${shopGenders.indexOf(g.key) !== -1 ? ' active' : ''}" onclick="setShopGender('${g.key}')">${currentLang === 'ar' ? g.ar : g.en}</button>`
                 ).join('');
-                filtersEl.innerHTML = `<div class="filter-row">${allChip}${genderChips}${catChips}</div>`;
+                const gridBtn = `<button class="grid-toggle${shopGrid2 ? ' active' : ''}" id="gridToggle" onclick="toggleShopGrid()" title="${currentLang === 'ar' ? 'عدد العطور في السطر' : 'Items per row'}" aria-label="${currentLang === 'ar' ? 'تبديل عدد العطور في السطر' : 'Toggle items per row'}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></button>`;
+                filtersEl.innerHTML = `<div class="filter-row">${gridBtn}${allChip}${genderChips}${catChips}</div>`;
                 const rowEl = filtersEl.querySelector('.filter-row');
                 if (rowEl) {
                     const markScrollable = function () {
@@ -2064,7 +2068,6 @@
 
     <a class="wa-float" href="https://wa.me/201029521561" target="_blank" rel="noopener" aria-label="تواصل معنا على واتساب">
         <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C9.4 3 4 8.4 4 15c0 2.3.7 4.5 1.9 6.3L4 29l7.9-1.9c1.7 1 3.7 1.5 5.7 1.5h.4c6.6 0 12-5.4 12-12S22.6 3 16 3zm0 21.8h-.3c-1.8 0-3.6-.5-5.1-1.4l-.4-.2-4.1 1 1.1-4-.3-.4C5.9 18.3 5.3 16.7 5.3 15 5.3 9.1 10.1 4.3 16 4.3S26.7 9.1 26.7 15 21.9 24.8 16 24.8zm6.2-7.3c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1c-.3-.2-1.3-.5-2.5-1.6-.9-.8-1.5-1.8-1.7-2.1s0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.5s0-.4 0-.5-.7-1.7-1-2.3c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4s-1 1-1 2.5 1 2.9 1.2 3.1c.2.2 2 3.1 4.9 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.6-.1 1.9-.8 2.1-1.5s.3-1.4.2-1.5c-.1-.2-.3-.3-.6-.4z"/></svg>
-        <span>واتساب</span>
     </a>
 </body>
 </html>
