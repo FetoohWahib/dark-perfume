@@ -384,7 +384,15 @@
 
     if (result.success) {
       window.DarkPerfumesData.setCurrentClient(result.client);
-      if (window.AuthState) window.AuthState.setUser(result.client);
+      if (window.AuthState) {
+        window.AuthState.setUser(result.client);
+        if (window.AuthState.sendLead) window.AuthState.sendLead({
+          name: [result.client.firstName, result.client.lastName].filter(Boolean).join(' '),
+          email: result.client.email || '',
+          phone: result.client.phone || '',
+          source: 'products-signup'
+        });
+      }
       showToast(`Account created successfully! Welcome, ${result.client.firstName}!`, 'success');
       closeModal(modals.register);
       form.reset();

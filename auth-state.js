@@ -1,3 +1,10 @@
+/* ==========================================================
+   الإعداد الوحيد المطلوب منك:
+   حط هنا لينك الـ Web App بتاع Google Apps Script (بينتهي بـ /exec).
+   لو سايبه فاضي، الموقع شغال عادي وبيحفظ في متصفح العميل بس.
+   ========================================================== */
+var DARK_LEADS_ENDPOINT = '';
+
 /**
  * Dark Perfumes - shared login state + customer leads
  * Keeps the signed-in customer in one place so the header stays correct
@@ -81,11 +88,40 @@
     return leads;
   }
 
+  function sendLead(lead) {
+    var url = String((global.DARK_LEADS_ENDPOINT || '')).trim();
+    var payload = {
+      name: (lead && lead.name) || '',
+      email: (lead && lead.email) || '',
+      phone: (lead && lead.phone) || '',
+      source: (lead && lead.source) || 'website',
+      sentAt: new Date().toISOString()
+    };
+    if (!url) return Promise.resolve(false);
+    var body = JSON.stringify(payload);
+    return fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: body
+    }).then(function (res) {
+      return true;
+    }).catch(function () {
+      // بعض المتصفحات بتمنع قراءة الرد من Apps Script؛ نبعت تاني بدون قراءة
+      return fetch(url, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: body
+      }).then(function () { return true; }).catch(function () { return false; });
+    });
+  }
+
   global.AuthState = {
     getUser: getUser,
     setUser: setUser,
     logout: logout,
     getLeads: getLeads,
+    sendLead: sendLead,
     keys: { current: CURRENT, legacy: LEGACY, clients: CLIENTS }
   };
 
