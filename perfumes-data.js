@@ -37,9 +37,27 @@ window.PERFUME_GENDERS = [
 ];
 
 // العطور اللي تظهر في الصفحة الرئيسية (بالترتيب) — غيّر الأرقام بس
-window.PERFUME_FEATURED = [1, 3, 2];
+window.PERFUME_FEATURED = [1, 3, 43];
 
 window.PERFUMES = [
+  {
+    id: 43,
+    gender: 'men',
+    available: true,
+    name: 'مضاوي',
+    latin: 'Madawi — Arabian Oud',
+    price: 11000,
+    sizes: {
+      30:  { price: 0, available: false },
+      50:  { price: 2800, available: true },
+      100: { price: 11000, available: true }
+    },
+    img: 'images/products/d43.jpg',
+    cat: 'oriental',
+    size: '100 مل',
+    notes: 'أناناس، زهرة البرتقال، باتشولي، مسك، عنبر',
+    desc: 'من العربية للعود: عبير ساحر من زهرة البرتقال المنعشة على قاعدة من الباتشولي الطبيعي وفخامة العنبر الدافئ، يتوجها مزيج نادر من الفواكه الاستوائية. عطر شرقي فواكهي خشبي للجنسين.'
+  },
   {
     id: 1,
     gender: 'men',
@@ -52,7 +70,7 @@ window.PERFUMES = [
       50:  { price: 850, available: true },
       100: { price: 1200, available: true }
     },
-    img: 'images/products/1.jpg',
+    img: 'images/products/d1.jpg',
     cat: 'wood',
     size: '100 مل',
     notes: 'برغموت، ليمون، خشب الأرز',
@@ -70,7 +88,7 @@ window.PERFUMES = [
       50:  { price: 2000, available: true },
       100: { price: 2800, available: true }
     },
-    img: 'images/products/2.jpg',
+    img: 'images/products/d2.jpg',
     cat: 'oriental',
     size: '100 مل',
     notes: 'زعفران، ياسمين، عنبر',
@@ -88,7 +106,7 @@ window.PERFUMES = [
       50:  { price: 800, available: true },
       100: { price: 1100, available: true }
     },
-    img: 'images/products/3.jpg',
+    img: 'images/products/d3.jpg',
     cat: 'sweet',
     size: '100 مل',
     notes: 'فانيليا، كستناء، توابل',
@@ -106,7 +124,7 @@ window.PERFUMES = [
       50:  { price: 2300, available: true },
       100: { price: 3200, available: true }
     },
-    img: 'images/products/4.jpg',
+    img: 'images/products/d4.jpg',
     cat: 'oriental',
     size: '100 مل',
     notes: 'تبغ، فانيليا، توابل',
@@ -124,7 +142,7 @@ window.PERFUMES = [
       50:  { price: 3250, available: true },
       100: { price: 4500, available: true }
     },
-    img: 'images/products/5.jpg',
+    img: 'images/products/d5.jpg',
     cat: 'wood',
     size: '100 مل',
     notes: 'أناناس، بتولا، مسك',
@@ -142,7 +160,7 @@ window.PERFUMES = [
       50:  { price: 1000, available: true },
       100: { price: 1400, available: true }
     },
-    img: 'images/products/6.jpg',
+    img: 'images/products/d6.jpg',
     cat: 'fresh',
     size: '100 مل',
     notes: 'برغموت، فلفل، أمبروكسان',
@@ -160,7 +178,7 @@ window.PERFUMES = [
       50:  { price: 950, available: true },
       100: { price: 1300, available: true }
     },
-    img: 'images/products/7.jpg',
+    img: 'images/products/d7.jpg',
     cat: 'wood',
     size: '100 مل',
     notes: 'تفاح، زنجبيل، خشب',
@@ -178,7 +196,7 @@ window.PERFUMES = [
       50:  { price: 700, available: true },
       100: { price: 1000, available: true }
     },
-    img: 'images/products/8.jpg',
+    img: 'images/products/d8.jpg',
     cat: 'oriental',
     size: '100 مل',
     notes: 'نعناع، تفاح أخضر، فانيليا',
@@ -196,7 +214,7 @@ window.PERFUMES = [
       50:  { price: 1100, available: true },
       100: { price: 1500, available: true }
     },
-    img: 'images/products/9.jpg',
+    img: 'images/products/d9.jpg',
     cat: 'fresh',
     size: '100 مل',
     notes: 'برغموت، نيرولي، مسك',
@@ -214,7 +232,7 @@ window.PERFUMES = [
       50:  { price: 1350, available: true },
       100: { price: 1900, available: true }
     },
-    img: 'images/products/10.jpg',
+    img: 'images/products/d10.jpg',
     cat: 'oriental',
     size: '100 مل',
     notes: 'ليمون، زهر البرتقال، تونكا',
@@ -232,7 +250,7 @@ window.PERFUMES = [
       50:  { price: 1850, available: true },
       100: { price: 2600, available: true }
     },
-    img: 'images/products/11.jpg',
+    img: 'images/products/d11.jpg',
     cat: 'wood',
     size: '100 مل',
     notes: 'لافندر، إيريس، خشب الأرز',
@@ -250,7 +268,7 @@ window.PERFUMES = [
       50:  { price: 1200, available: true },
       100: { price: 1700, available: true }
     },
-    img: 'images/products/12.jpg',
+    img: 'images/products/d12.jpg',
     cat: 'oriental',
     size: '100 مل',
     notes: 'روم، تبغ، جلد',
@@ -268,7 +286,7 @@ window.PERFUMES = [
       50:  { price: 1150, available: true },
       100: { price: 1600, available: true }
     },
-    img: 'images/products/13.jpg',
+    img: 'images/products/d13.jpg',
     cat: 'oriental',
     size: '100 مل',
     notes: 'لافندر، ليمون، باتشولي',
@@ -286,7 +304,7 @@ window.PERFUMES = [
       50:  { price: 1300, available: true },
       100: { price: 1800, available: true }
     },
-    img: 'images/products/14.jpg',
+    img: 'images/products/d14.jpg',
     cat: 'fresh',
     size: '100 مل',
     notes: 'برغموت، لافندر، أمبر',
@@ -304,7 +322,7 @@ window.PERFUMES = [
       50:  { price: 2750, available: true },
       100: { price: 3800, available: true }
     },
-    img: 'images/products/15.jpg',
+    img: 'images/products/d15.jpg',
     cat: 'wood',
     size: '100 مل',
     notes: 'عود، خشب الصندل، توابل',
@@ -322,7 +340,7 @@ window.PERFUMES = [
       50:  { price: 1600, available: true },
       100: { price: 2200, available: true }
     },
-    img: 'images/products/16.jpg',
+    img: 'images/products/d16.jpg',
     cat: 'wood',
     size: '100 مل',
     notes: 'لوز، تبغ، باتشولي',
@@ -340,7 +358,7 @@ window.PERFUMES = [
       50:  { price: 950, available: true },
       100: { price: 1300, available: true }
     },
-    img: 'images/products/17.jpg',
+    img: 'images/products/d17.jpg',
     cat: 'wood',
     size: '100 مل',
     notes: 'برغموت، فيتيفر، باتشولي',
@@ -358,7 +376,7 @@ window.PERFUMES = [
       50:  { price: 1100, available: true },
       100: { price: 1500, available: true }
     },
-    img: 'images/products/18.jpg',
+    img: 'images/products/d18.jpg',
     cat: 'wood',
     size: '100 مل',
     notes: 'جريب فروت، خشب الأرز، مسك',
@@ -376,7 +394,7 @@ window.PERFUMES = [
       50:  { price: 1000, available: true },
       100: { price: 1400, available: true }
     },
-    img: 'images/products/19.jpg',
+    img: 'images/products/d19.jpg',
     cat: 'wood',
     size: '100 مل',
     notes: 'تفاح، قرفة، خشب الصندل',
@@ -394,7 +412,7 @@ window.PERFUMES = [
       50:  { price: 850, available: true },
       100: { price: 1200, available: true }
     },
-    img: 'images/products/20.jpg',
+    img: 'images/products/d20.jpg',
     cat: 'wood',
     size: '100 مل',
     notes: 'فيتيفر، خشب، مسك',
@@ -412,7 +430,7 @@ window.PERFUMES = [
       50:  { price: 600, available: true },
       100: { price: 800, available: true }
     },
-    img: 'images/products/21.jpg',
+    img: 'images/products/d21.jpg',
     cat: 'fresh',
     size: '100 مل',
     notes: 'برغموت، ياسمين، خشب',
@@ -430,7 +448,7 @@ window.PERFUMES = [
       50:  { price: 650, available: true },
       100: { price: 900, available: true }
     },
-    img: 'images/products/22.jpg',
+    img: 'images/products/d22.jpg',
     cat: 'fresh',
     size: '100 مل',
     notes: 'طماطم ورقية، حمضيات، خشب',
@@ -448,7 +466,7 @@ window.PERFUMES = [
       50:  { price: 1750, available: true },
       100: { price: 2400, available: true }
     },
-    img: 'images/products/23.jpg',
+    img: 'images/products/d23.jpg',
     cat: 'fresh',
     size: '100 مل',
     notes: 'ليمون، زنجبيل، خشب الأرز',
@@ -466,7 +484,7 @@ window.PERFUMES = [
       50:  { price: 1450, available: true },
       100: { price: 2000, available: true }
     },
-    img: 'images/products/24.jpg',
+    img: 'images/products/d24.jpg',
     cat: 'oriental',
     size: '100 مل',
     notes: 'جلد، توابل، خشب',
@@ -484,7 +502,7 @@ window.PERFUMES = [
       50:  { price: 2500, available: true },
       100: { price: 3500, available: true }
     },
-    img: 'images/products/25.jpg',
+    img: 'images/products/d25.jpg',
     cat: 'sweet',
     size: '100 مل',
     notes: 'ياسمين، ورد، خشب الصندل',
@@ -502,7 +520,7 @@ window.PERFUMES = [
       50:  { price: 2000, available: true },
       100: { price: 2800, available: true }
     },
-    img: 'images/products/26.jpg',
+    img: 'images/products/d26.jpg',
     cat: 'sweet',
     size: '100 مل',
     notes: 'ورد، بيوني، مسك',
@@ -520,7 +538,7 @@ window.PERFUMES = [
       50:  { price: 2150, available: true },
       100: { price: 3000, available: true }
     },
-    img: 'images/products/27.jpg',
+    img: 'images/products/d27.jpg',
     cat: 'sweet',
     size: '100 مل',
     notes: 'ياسمين، ورد، فواكه',
@@ -538,7 +556,7 @@ window.PERFUMES = [
       50:  { price: 2400, available: true },
       100: { price: 3300, available: true }
     },
-    img: 'images/products/28.jpg',
+    img: 'images/products/d28.jpg',
     cat: 'oriental',
     size: '100 مل',
     notes: 'برتقال، ورد، باتشولي',
@@ -556,7 +574,7 @@ window.PERFUMES = [
       50:  { price: 1750, available: true },
       100: { price: 2400, available: true }
     },
-    img: 'images/products/29.jpg',
+    img: 'images/products/d29.jpg',
     cat: 'sweet',
     size: '100 مل',
     notes: 'إيريس، برالين، فانيليا',
@@ -574,7 +592,7 @@ window.PERFUMES = [
       50:  { price: 1300, available: true },
       100: { price: 1800, available: true }
     },
-    img: 'images/products/30.jpg',
+    img: 'images/products/d30.jpg',
     cat: 'fresh',
     size: '100 مل',
     notes: 'فراولة برية، بنفسج، مسك',
@@ -592,7 +610,7 @@ window.PERFUMES = [
       50:  { price: 1100, available: true },
       100: { price: 1500, available: true }
     },
-    img: 'images/products/31.jpg',
+    img: 'images/products/d31.jpg',
     cat: 'fresh',
     size: '100 مل',
     notes: 'بشنب، فواكه، خشب',
@@ -610,7 +628,7 @@ window.PERFUMES = [
       50:  { price: 1850, available: true },
       100: { price: 2600, available: true }
     },
-    img: 'images/products/32.jpg',
+    img: 'images/products/d32.jpg',
     cat: 'sweet',
     size: '100 مل',
     notes: 'لوز، قهوة، تونكا',
@@ -628,7 +646,7 @@ window.PERFUMES = [
       50:  { price: 1950, available: true },
       100: { price: 2700, available: true }
     },
-    img: 'images/products/33.jpg',
+    img: 'images/products/d33.jpg',
     cat: 'sweet',
     size: '100 مل',
     notes: 'فراولة، ورد، باتشولي',
@@ -646,7 +664,7 @@ window.PERFUMES = [
       50:  { price: 1800, available: true },
       100: { price: 2500, available: true }
     },
-    img: 'images/products/34.jpg',
+    img: 'images/products/d34.jpg',
     cat: 'sweet',
     size: '100 مل',
     notes: 'توبروز، ياسمين، مسك',
@@ -664,7 +682,7 @@ window.PERFUMES = [
       50:  { price: 1200, available: true },
       100: { price: 1700, available: true }
     },
-    img: 'images/products/35.jpg',
+    img: 'images/products/d35.jpg',
     cat: 'fresh',
     size: '100 مل',
     notes: 'ليمون، تفاح، خشب الأرز',
@@ -682,7 +700,7 @@ window.PERFUMES = [
       50:  { price: 1600, available: true },
       100: { price: 2200, available: true }
     },
-    img: 'images/products/36.jpg',
+    img: 'images/products/d36.jpg',
     cat: 'sweet',
     size: '100 مل',
     notes: 'كراميل، مسك، فانيليا',
@@ -700,7 +718,7 @@ window.PERFUMES = [
       50:  { price: 1650, available: true },
       100: { price: 2300, available: true }
     },
-    img: 'images/products/37.jpg',
+    img: 'images/products/d37.jpg',
     cat: 'oriental',
     size: '100 مل',
     notes: 'كشمش أسود، ورد، فانيليا',
@@ -718,7 +736,7 @@ window.PERFUMES = [
       50:  { price: 1500, available: true },
       100: { price: 2100, available: true }
     },
-    img: 'images/products/38.jpg',
+    img: 'images/products/d38.jpg',
     cat: 'oriental',
     size: '100 مل',
     notes: 'مسك، زهر البرتقال، باتشولي',
@@ -736,7 +754,7 @@ window.PERFUMES = [
       50:  { price: 2100, available: true },
       100: { price: 2900, available: true }
     },
-    img: 'images/products/39.jpg',
+    img: 'images/products/d39.jpg',
     cat: 'fresh',
     size: '100 مل',
     notes: 'جريب فروت، ياسمين، مسك',
@@ -754,7 +772,7 @@ window.PERFUMES = [
       50:  { price: 2450, available: true },
       100: { price: 3400, available: true }
     },
-    img: 'images/products/40.jpg',
+    img: 'images/products/d40.jpg',
     cat: 'oriental',
     size: '100 مل',
     notes: 'أورشيد أسود، توابل، شوكولاتة',
@@ -772,7 +790,7 @@ window.PERFUMES = [
       50:  { price: 2800, available: true },
       100: { price: 3900, available: true }
     },
-    img: 'images/products/41.jpg',
+    img: 'images/products/d41.jpg',
     cat: 'oriental',
     size: '100 مل',
     notes: 'قرفة، لافندر، عسل',
@@ -790,7 +808,7 @@ window.PERFUMES = [
       50:  { price: 1450, available: true },
       100: { price: 2000, available: true }
     },
-    img: 'images/products/42.jpg',
+    img: 'images/products/d42.jpg',
     cat: 'sweet',
     size: '100 مل',
     notes: 'جاردينيا، كمثرى، براون سكر',

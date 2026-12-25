@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png?v=20261225x">
-  <link rel="icon" type="image/png" sizes="512x512" href="images/favicon-512.png?v=20261225x">
-  <link rel="apple-touch-icon" sizes="180x180" href="images/favicon-180.png?v=20261225x">
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png?v=20261225y">
+  <link rel="icon" type="image/png" sizes="512x512" href="images/favicon-512.png?v=20261225y">
+  <link rel="apple-touch-icon" sizes="180x180" href="images/favicon-180.png?v=20261225y">
     <title>دارك | عطور فاخرة أصلية في مصر — أسعار مناسبة ودفع عند الاستلام</title>
     <meta name="description" content="دارك Dark Perfume — عطور أصلية من أشهر الماركات العالمية بأحجام 30 و50 و100 مل، بأسعار مناسبة. توصيل سريع والدفع عند الاستلام، واطلب على واتساب.">
     <meta name="theme-color" content="#020202">
@@ -358,11 +358,11 @@
         .perfume-img-wrap::before {
             content: '';
             position: absolute;
-            width: 115%;
-            height: 115%;
+            width: 88%;
+            height: 92%;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(212,175,55,0.30) 0%, rgba(212,175,55,0.10) 42%, rgba(212,175,55,0) 70%);
-            filter: blur(6px);
+            background: radial-gradient(ellipse at center, rgba(212,175,55,0.22) 0%, rgba(212,175,55,0.07) 45%, rgba(212,175,55,0) 72%);
+            filter: blur(18px);
             animation: glowPulse 5.5s ease-in-out infinite;
             pointer-events: none;
             z-index: -1;
@@ -373,20 +373,6 @@
             50%      { opacity: 1;    transform: scale(1.06); }
         }
 
-        /* شعاع ضوء بيمر على الزجاجة */
-        .perfume-img-wrap::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(115deg, rgba(255,255,255,0) 38%, rgba(255,248,220,0.30) 50%, rgba(255,255,255,0) 62%);
-            background-size: 260% 260%;
-            mix-blend-mode: screen;
-            animation: shineSweep 6.5s ease-in-out infinite;
-            pointer-events: none;
-        }
-
-        @keyframes shineSweep {
-            0%, 100% { background-position: 140% 0; opacity: 0; }
             18%      { opacity: 0.9; }
             55%      { background-position: -40% 0; opacity: 0; }
         }
@@ -394,7 +380,7 @@
         .perfume-card-3d {
             position: relative;
             width: 470px;
-            height: 580px;
+            height: 640px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -414,8 +400,8 @@
         }
 
         .perfume-img {
-            max-width: 460px;
-            max-height: 570px;
+            max-width: 450px;
+            max-height: 620px;
             width: 100%;
             object-fit: contain;
             filter: drop-shadow(0 50px 70px rgba(0,0,0,1)) drop-shadow(0 0 45px rgba(212, 175, 55, 0.5));
@@ -843,8 +829,8 @@
                 gap: 25px;
             }
             .hero-title { font-size: 2.3rem; }
-            .perfume-card-3d { width: 300px; height: 372px; }
-            .perfume-img { max-width: 292px; max-height: 362px; transform: translateZ(30px) scale(1); }
+            .perfume-card-3d { width: 310px; height: 430px; }
+            .perfume-img { max-width: 300px; max-height: 412px; transform: translateZ(30px) scale(1); }
             .grid {
                 grid-template-columns: repeat(2, 1fr);
                 gap: 15px;
@@ -974,7 +960,7 @@
     </style>
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
-    window.DARK_BUILD = '20261225x';
+    window.DARK_BUILD = '20261225y';
     (function () {
         var KEY = 'dark_build_reload';
         try {
@@ -1039,7 +1025,7 @@
                         <div class="perfume-float">
                             <div class="perfume-card-3d" id="perfumeCard3D">
                                 <div class="perfume-img-wrap">
-                                    <img src="images/6-hero.webp?v=20261225x" alt="Dark Perfume" class="perfume-img" fetchpriority="high" decoding="async">
+                                    <img src="images/6-hero-v2.webp?v=20261225y" alt="Dark Perfume" class="perfume-img" fetchpriority="high" decoding="async">
                                 </div>
                             </div>
                         </div>
@@ -1274,8 +1260,8 @@
         });
     </script>
 
-    <script src="auth-state.js?v=20261225x"></script>
-    <script src="perfumes-data.js?v=20261225x"></script>
+    <script src="auth-state.js?v=20261225y"></script>
+    <script src="perfumes-data.js?v=20261225y"></script>
     <script>
         const perfumeStage = document.getElementById('perfumeStage');
         const card3D = document.getElementById('perfumeCard3D');
