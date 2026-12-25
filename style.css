@@ -2526,3 +2526,29 @@ option {
   text-decoration: none;
 }
 .product-name-link:hover { color: var(--color-accent-gold); }
+
+/* ========================================
+   Site footer (shared by all pages)
+   ======================================== */
+.site-footer {
+  background: var(--color-bg-dark);
+  border-top: 1px solid rgba(222, 211, 185, 0.18);
+  padding: var(--space-2xl) 0 var(--space-xl);
+  margin-top: var(--space-3xl);
+}
+.footer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-xl);
+}
+.footer-logo { height: 48px; width: auto; margin-bottom: var(--space-md); }
+.footer-text { color: var(--color-text-muted); line-height: 1.9; margin: 0; font-size: 15px; }
+.footer-title { color: var(--color-text-secondary); font-size: 1rem; margin: 0 0 var(--space-md); }
+.footer-link { display: block; color: var(--color-text-muted); text-decoration: none; margin-bottom: 10px; font-size: 15px; }
+.footer-link:hover { color: var(--color-accent-gold); }
+.footer-copy { text-align: center; color: rgba(255, 255, 255, 0.4); font-size: 13px; margin: var(--space-xl) 0 0; }
+
+@media (max-width: 640px) {
+  .site-footer { padding: var(--space-xl) 0 var(--space-lg); margin-top: var(--space-2xl); }
+  .footer-grid { gap: var(--space-lg); }
+}
