@@ -1124,21 +1124,37 @@
             toggleAuth();
         }
 
-        function checkout() {
+        async function checkout() {
             if(cart.length === 0) return alert(currentLang === 'ar' ? 'السلة فارغة' : 'Cart is empty');
             if(!user) return toggleAuth();
+
+            const pending = window.open('', '_blank');
+            let orderNumber = null;
+            try {
+                if (window.AuthState && window.AuthState.sendOrder) {
+                    const reply = await window.AuthState.sendOrder({
+                        name: user.name,
+                        phone: user.phone,
+                        address: user.address,
+                        items: cart.map(function (item) { return item.name + ' ×1'; }).join(' | '),
+                        total: cart.reduce(function (sum, item) { return sum + item.price; }, 0) + SHIPPING_FEE
+                    });
+                    if (reply && reply.ok && reply.orderNumber) orderNumber = reply.orderNumber;
+                }
+            } catch (e) { orderNumber = null; }
 
             const subtotal = cart.reduce((sum, item) => sum + item.price, 0);
             const total = subtotal + SHIPPING_FEE;
 
-            let finalMsg = `طلب جديد من: ${user.name}\nالهاتف: ${user.phone}\nالعنوان: ${user.address}\n\nالمنتجات:\n`;
+            let finalMsg = (orderNumber ? 'رقم الطلب: ' + orderNumber + '\n' : '')
+                + `طلب جديد من: ${user.name}\nالهاتف: ${user.phone}\nالعنوان: ${user.address}\n\nالمنتجات:\n`;
             cart.forEach((item, i) => {
                 finalMsg += `${i+1}- ${item.name} (${item.price} ج.م)\n`;
             });
             finalMsg += `\nالمجموع الفرعي: ${subtotal} ج.م\nرسوم التوصيل: ${SHIPPING_FEE} ج.م\nالإجمالي النهائي: ${total} ج.م`;
 
             const url = `https://wa.me/201029521561?text=${encodeURIComponent(finalMsg)}`;
-            window.open(url, '_blank');
+            if (pending && !pending.closed) { pending.location.href = url; } else { window.open(url, '_blank'); }
             cart = [];
             localStorage.setItem('dark_cart', JSON.stringify(cart));
             updateCartUI();

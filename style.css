@@ -31,7 +31,7 @@
   --color-search-result-hover: rgba(255, 255, 255, 0.05);
 
   /* Typography */
-  --font-primary: "Work Sans", "Cairo", sans-serif;
+  --font-primary: "Work Sans", sans-serif;
 
   /* Spacing */
   --space-xs: 0.25rem;   /* 4px */
@@ -486,7 +486,7 @@ ul {
 
 .search-icon {
   position: absolute;
-  inset-inline-start: var(--space-md);
+  left: var(--space-md);
   color: var(--color-text-muted);
   pointer-events: none;
   z-index: 1;
@@ -496,9 +496,7 @@ ul {
 
 .search-input {
   width: 100%;
-  padding-block: var(--space-md);
-  padding-inline-start: 48px;
-  padding-inline-end: var(--space-lg);
+  padding: var(--space-md) var(--space-lg) var(--space-md) 48px;
   border: none;
   border-radius: var(--radius-full);
   background-color: rgba(255, 255, 255, 0.1);
@@ -1513,7 +1511,6 @@ option {
 
   .header-nav {
     order: 3;
-    flex: 1 0 100%;
     width: 100%;
     justify-content: center;
     margin-top: var(--space-sm);
@@ -1528,7 +1525,6 @@ option {
   .header-text a {
     padding: var(--space-xs) var(--space-sm);
     font-size: 0.85rem;
-    white-space: nowrap;
   }
 
   .header-actions {
@@ -1664,14 +1660,12 @@ option {
   }
 
   .search-input {
-    padding-block: var(--space-sm);
-    padding-inline-start: 44px;
-    padding-inline-end: var(--space-md);
+    padding: var(--space-sm) var(--space-md) var(--space-sm) 44px;
     font-size: 0.95rem;
   }
 
   .search-icon {
-    inset-inline-start: var(--space-sm);
+    left: var(--space-sm);
     width: 18px;
     height: 18px;
   }
@@ -2365,9 +2359,7 @@ option {
 
 .products-search-input {
   width: 100%;
-  padding-block: var(--space-md);
-  padding-inline-start: 48px;
-  padding-inline-end: var(--space-lg);
+  padding: var(--space-md) var(--space-lg) var(--space-md) 48px;
   border: none;
   border-radius: var(--radius-full);
   background-color: rgba(255, 255, 255, 0.1);

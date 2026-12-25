@@ -127,9 +127,8 @@
   // Sign In Button (Home Page)
   // ========================================
   const signInBtn = $('#signInBtn');
-  const openSignInModal = () => openModal(modals.signIn);
   if (signInBtn) {
-    signInBtn.onclick = openSignInModal;
+    signInBtn.addEventListener('click', () => openModal(modals.signIn));
   }
 
   // ========================================
@@ -180,7 +179,7 @@
     password: (value) => value.length >= 8,
     strongPassword: (value) => /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*]).{8,}$/.test(value),
     required: (value) => value.trim().length > 0,
-    phone: (value) => !value || (/^[\+]?[\d\s\-\(\)]+$/.test(value) && value.replace(/\D/g, '').length >= 10),
+    phone: (value) => !value || /^[\+]?[\d\s\-\(\)]{10,}$/.test(value),
     name: (value) => value.trim().length >= 2
   };
 
@@ -190,7 +189,6 @@
     strongPassword: 'Password must contain uppercase, lowercase, number & symbol',
     required: 'This field is required',
     phone: 'Please enter a valid phone number',
-    phoneDigits: 'أرقام فقط — من غير حروف أو رموز في رقم الموبايل',
     name: 'Name must be at least 2 characters',
     confirmPassword: 'Passwords do not match',
     city: 'Please select a city',
@@ -236,10 +234,6 @@
         isValid = false;
         errorMessage = errorMessages.confirmPassword;
       }
-    }
-    else if (name === 'phone' && value && /[^\d\s\-\+\(\)]/.test(value)) {
-      isValid = false;
-      errorMessage = errorMessages.phoneDigits;
     }
     else if (name === 'phone' && value && !validators.phone(value)) {
       isValid = false;
@@ -344,7 +338,6 @@
 
     if (result.success) {
       window.DarkPerfumesData.setCurrentClient(result.client);
-      if (window.AuthState) window.AuthState.setUser(result.client);
       showToast(`Welcome back, ${result.client.firstName}!`, 'success');
       closeModal(modals.signIn);
       form.reset();
@@ -377,40 +370,46 @@
 
     const formData = new FormData(form);
     const clientData = {
-      firstName: (formData.get('firstName') || '').trim(),
-      lastName: (formData.get('lastName') || '').trim(),
-      email: (formData.get('email') || '').trim(),
-      phone: (formData.get('phone') || '').trim(),
-      address: (formData.get('address') || '').trim(),
+      firstName: formData.get('firstName'),
+      lastName: formData.get('lastName'),
+      email: formData.get('email'),
+      phone: formData.get('phone'),
+      address: formData.get('address'),
       password: formData.get('password'),
       newsletter: formData.get('newsletter') === 'on'
     };
 
-    const fullName = [clientData.firstName, clientData.lastName].filter(Boolean).join(' ');
+    // الموبايل أرقام بس
+    if (clientData.phone && /[^\d\s\-\+\(\)]/.test(clientData.phone)) {
+      showToast('رقم الموبايل لازم يكون أرقام فقط من غير حروف', 'error');
+      submitBtn.disabled = false;
+      submitBtn.textContent = originalText;
+      return;
+    }
 
-    // السيرفر هو اللي بيقرر لو الرقم مسجل قبل كده (حتى من جهاز تاني)
-    let leadResponse = null;
+    // نسجّل البيانات في الشيت (ومنع التكرار من السيرفر)
+    let leadReply = null;
     if (window.AuthState && window.AuthState.sendLead) {
-      leadResponse = await window.AuthState.sendLead({
+      const fullName = [clientData.firstName, clientData.lastName].filter(Boolean).join(' ');
+      leadReply = await window.AuthState.sendLead({
         name: fullName,
         email: clientData.email,
         phone: clientData.phone,
         address: clientData.address,
-        source: 'products-signup'
+        source: 'products'
       });
     }
 
-    if (leadResponse && leadResponse.duplicate) {
-      // عنده حساب بالفعل: ندخله على القديم ببيانات الشيت
-      const existing = {
-        name: leadResponse.name || fullName,
-        email: leadResponse.email || clientData.email,
-        phone: leadResponse.phone || clientData.phone,
-        address: leadResponse.address || clientData.address
+    if (leadReply && leadReply.duplicate) {
+      const dupClient = {
+        firstName: (leadReply.name || clientData.firstName || '').split(' ')[0],
+        lastName: (leadReply.name || '').split(' ').slice(1).join(' '),
+        email: leadReply.email || clientData.email,
+        phone: leadReply.phone || clientData.phone,
+        address: leadReply.address || clientData.address
       };
-      window.DarkPerfumesData.setCurrentClient(existing);
-      if (window.AuthState) window.AuthState.setUser(existing);
-      showToast('عندك حساب بالفعل بنفس الرقم — سجلنا دخولك عليه', 'info');
+      window.DarkPerfumesData.setCurrentClient(Object.assign({ id: 'lead-' + Date.now() }, dupClient));
+      showToast('عندك حساب بالفعل بنفس الرقم — سجلنا دخولك عليه', 'success');
       closeModal(modals.register);
       form.reset();
       updateAuthUI();
@@ -423,18 +422,7 @@
 
     if (result.success) {
       window.DarkPerfumesData.setCurrentClient(result.client);
-      if (window.AuthState) window.AuthState.setUser(result.client);
       showToast(`Account created successfully! Welcome, ${result.client.firstName}!`, 'success');
-      closeModal(modals.register);
-      form.reset();
-      updateAuthUI();
-    } else if (result.duplicate && result.client) {
-      // نفس رقم الموبايل مسجل قبل كده: ندخله على حسابه القديم من غير صف جديد
-      const safe = { ...result.client };
-      delete safe.password;
-      window.DarkPerfumesData.setCurrentClient(safe);
-      if (window.AuthState) window.AuthState.setUser(safe);
-      showToast('عندك حساب بالفعل بنفس الرقم — سجلنا دخولك عليه', 'info');
       closeModal(modals.register);
       form.reset();
       updateAuthUI();
@@ -777,37 +765,30 @@
   // Auth UI Update
   // ========================================
   const updateAuthUI = () => {
-    const shared = window.AuthState ? window.AuthState.getUser() : null;
-    const client = shared || window.DarkPerfumesData.getCurrentClient();
+    const client = window.DarkPerfumesData.getCurrentClient();
     const signInBtn = $('#signInBtn');
-    if (!signInBtn) return;
 
-    if (client && (client.name || client.firstName)) {
-      const label = client.name || client.firstName;
-      signInBtn.textContent = label;
+    if (client && signInBtn) {
+      signInBtn.textContent = client.firstName;
       signInBtn.classList.add('btn-outline');
       signInBtn.classList.remove('btn-primary');
-      signInBtn.setAttribute('aria-label', `Logged in as ${label}`);
-      signInBtn.onclick = handleLogout;
-    } else {
-      signInBtn.textContent = (window.i18n && window.i18n[window.DarkPerfumesData.getLanguage()].signIn) || 'Sign In';
-      signInBtn.classList.add('btn-primary');
-      signInBtn.classList.remove('btn-outline');
-      signInBtn.setAttribute('aria-label', 'Sign in to your account');
-      signInBtn.onclick = openSignInModal;
+      signInBtn.setAttribute('aria-label', `Logged in as ${client.firstName}`);
+      // Remove click handler and add logout
+      signInBtn.onclick = null;
+      signInBtn.addEventListener('click', handleLogout);
     }
   };
 
   const handleLogout = () => {
     window.DarkPerfumesData.logoutClient();
-    if (window.AuthState) window.AuthState.logout();
     const signInBtn = $('#signInBtn');
     if (signInBtn) {
-      signInBtn.textContent = (window.i18n && window.i18n[window.DarkPerfumesData.getLanguage()].signIn) || 'Sign In';
+      signInBtn.textContent = 'Sign In';
       signInBtn.classList.add('btn-primary');
       signInBtn.classList.remove('btn-outline');
       signInBtn.setAttribute('aria-label', 'Sign in to your account');
-      signInBtn.onclick = openSignInModal;
+      signInBtn.onclick = null;
+      signInBtn.addEventListener('click', () => openModal(modals.signIn));
     }
     showToast('You have been logged out', 'info');
   };
@@ -834,7 +815,6 @@
       };
 
       window.DarkPerfumesData.setCurrentClient(mockClient);
-      if (window.AuthState) window.AuthState.setUser(mockClient);
       showToast(`Logged in successfully with ${provider}!`, 'success');
       closeAllModals();
       updateAuthUI();
@@ -1316,12 +1296,10 @@
       window.DarkPerfumesData.setLanguage(lang);
       document.documentElement.lang = lang === 'ar' ? 'ar' : 'en';
       document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-      langBtn.textContent = lang === 'ar' ? 'EN' : 'عربي';
+      langBtn.textContent = lang === 'ar' ? 'English' : 'عربي';
 
       // Update all elements with data-i18n
       $$('[data-i18n]').forEach(el => {
-        // keep the signed-in customer's name on the header button
-        if (el.id === 'signInBtn' && window.AuthState && window.AuthState.getUser()) return;
         const key = el.getAttribute('data-i18n');
         if (window.i18n[lang][key]) {
           el.textContent = window.i18n[lang][key];
@@ -1335,8 +1313,6 @@
           el.placeholder = window.i18n[lang][key];
         }
       });
-
-      updateAuthUI();
     };
 
     applyLanguage(currentLang);
