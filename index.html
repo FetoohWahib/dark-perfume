@@ -982,9 +982,11 @@
             flex: none;
         }
         #productsSection {
-            position: relative;
-            padding-top: 118px;
-            background: linear-gradient(180deg, rgba(212,175,55,.075), rgba(212,175,55,0) 300px);
+            position: relative; z-index: 5;
+            margin-top: -40svh; margin-top: -40vh;
+            padding-top: 60px;
+            background: linear-gradient(180deg, rgba(212,175,55,.075), rgba(212,175,55,0) 300px), var(--bg-color, #020202);
+            box-shadow: 0 -26px 60px rgba(0,0,0,.85);
         }
         @media (max-width: 992px) {
             .hero { padding-bottom: 96px; }
@@ -1044,7 +1046,7 @@
         html[dir="ltr"] .mobile-menu a.active { padding-right: 0; padding-left: 8px; }
     
         /* ===== scene flip: two static scenes, motion only at the transition ===== */
-        #heroPin { position: relative; height: 160vh; height: 160svh; }
+        #heroPin { position: relative; height: 155vh; height: 155svh; }
         #heroStage { position: sticky; top: 0; height: 100vh; height: 100svh; }
         .hero { position: absolute !important; top: 0; left: 0; right: 0; height: 100vh !important; height: 100svh !important;
                 min-height: 0 !important; will-change: opacity; }
@@ -1102,7 +1104,7 @@
         #heroSection .hero-text {
             position: absolute; left: 0; right: 0; bottom: clamp(10px, 2.5vh, 28px);
             width: 100%; max-width: 560px; margin: 0 auto; padding: 0 clamp(14px, 4vw, 40px);
-            text-align: center; z-index: 3; opacity: .55;
+            text-align: center; z-index: 3; opacity: .82;
             transform-origin: 50% 100%;
         }
         #heroSection .hero-title { font-size: clamp(.98rem, 1.5vw, 1.25rem) !important; margin-bottom: 4px; line-height: 1.4; }
@@ -1130,12 +1132,12 @@
         }
         @media (max-width: 992px) {
             /* موبايل: مسافة أقصر للمشاهد = سحب واحد بيقلب المشهد */
-            #heroPin { height: 140vh; height: 140svh; }
+            #heroPin { height: 150vh; height: 150svh; }
             #heroSection .hero-visual, #heroScene2 .hero-visual { top: 18vh; height: 56vh; max-height: 56vh; }
-            #heroSection .hero-title { font-size: 1.02rem !important; }
-            #heroSection .hero-desc { font-size: .7rem !important; }
+            #heroSection .hero-title { font-size: 1.1rem !important; }
+            #heroSection .hero-desc { font-size: .74rem !important; }
             #heroScene2 .hero-text { top: 84px; }
-            #heroScene2 .hero-title { font-size: clamp(2rem, 9vw, 2.7rem) !important; }
+            #heroScene2 .hero-title { font-size: clamp(1.75rem, 7.6vw, 2.25rem) !important; }
             #heroScene2 .hero-desc { font-size: .9rem !important; }
             #heroSection .perfume-img, #heroScene2 .perfume-img {
                 max-width: 92vw !important;
@@ -1155,7 +1157,7 @@
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
     document.documentElement.classList.add('js');
-    window.DARK_BUILD = '20261225bn';
+    window.DARK_BUILD = '20261225bo';
     (function () {
         var KEY = 'dark_build_reload';
         try {
@@ -2589,7 +2591,7 @@
     /* المشهد مثبّت بـ position:sticky — مفيش أي كتابة transform كل فريم */
 
     /* one transition between the two still scenes */
-    var t = smooth(rng(cur, 0.0, (window.innerWidth <= 992 ? 0.40 : 0.34)));
+    var t = smooth(rng(cur, 0.0, (window.innerWidth <= 992 ? 0.34 : 0.30)));
     s1.style.opacity = (1 - t).toFixed(3);
     s2.style.opacity = t.toFixed(3);
     s1.style.visibility = t > 0.995 ? 'hidden' : 'visible';
@@ -2604,16 +2606,7 @@
       s2t.style.transform = 'scale(' + (0.90 + 0.10*t2).toFixed(3) + ')';
     }
 
-    /* نفس تأثير الانتقال: قسم العطور يظهر بتلاشي ورفعة صغيرة زي المشهد التاني */
-    if(prods){
-      var ptop = prodsTop - y;
-      var f = smooth(rng(ptop, vh*0.90, vh*0.38));
-      if(f !== prods._f){
-        prods.style.opacity = f.toFixed(3); prods._f = f;
-        /* نفس انتقال المشهد التاني: المشهد يتلاشى وقسم العطور يطلع مكانه */
-        stage.style.opacity = (1 - f).toFixed(3);
-      }
-    }
+    /* قسم العطور بيطلع كسلايد فوق المشهد المثبّت — مفيش تلاشي فاضي */
 
     running = false;
   }
