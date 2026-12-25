@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png?v=20261225h">
-  <link rel="icon" type="image/png" sizes="512x512" href="images/favicon-512.png?v=20261225h">
-  <link rel="apple-touch-icon" sizes="180x180" href="images/favicon-180.png?v=20261225h">
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png?v=20261225k">
+  <link rel="icon" type="image/png" sizes="512x512" href="images/favicon-512.png?v=20261225k">
+  <link rel="apple-touch-icon" sizes="180x180" href="images/favicon-180.png?v=20261225k">
     <title>Dark Perfume - عالم العطور الفاخرة</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -436,6 +436,14 @@
             transform: scale(1.12) rotate(2deg);
         }
 
+        .card-link {
+            display: block;
+            text-decoration: none;
+            color: inherit;
+            cursor: pointer;
+        }
+        .card-link:hover .card-title { color: var(--gold); }
+
         .card-title {
             margin: 25px 0 10px;
             font-size: 1.5rem;
@@ -815,7 +823,7 @@
         });
     </script>
 
-    <script src="auth-state.js?v=20261225h"></script>
+    <script src="auth-state.js?v=20261225k"></script>
     <script>
         const perfumeStage = document.getElementById('perfumeStage');
         const card3D = document.getElementById('perfumeCard3D');
@@ -962,14 +970,14 @@
         const SHIPPING_FEE = 50;
 
         const products = [
-            { id: 1, name: 'Blue De Chanel', price: 1200, img: 'images/p1.jpg' },
-            { id: 2, name: 'Baccarat Rouge 540', price: 2800, img: 'images/p2.jpg' },
-            { id: 3, name: 'Stronger With You', price: 1100, img: 'images/p3.jpg' },
-            { id: 4, name: 'Tom Ford Tobacco Vanille', price: 3200, img: 'images/p4.jpg' },
-            { id: 5, name: 'Creed Aventus', price: 4500, img: 'images/p5.jpg' },
-            { id: 6, name: 'Dior Sauvage', price: 1400, img: 'images/p6.jpg' },
-            { id: 7, name: 'YSL Y Eau de Parfum', price: 1300, img: 'images/p7.jpg' },
-            { id: 8, name: 'Versace Eros', price: 1000, img: 'images/p8.jpg' }
+            { id: 1, slug: 'blue-de-chanel', name: 'Blue De Chanel', price: 1200, img: 'images/p1.jpg' },
+            { id: 2, slug: 'baccarat-rouge-540', name: 'Baccarat Rouge 540', price: 2800, img: 'images/p2.jpg' },
+            { id: 3, slug: 'stronger-with-you', name: 'Stronger With You', price: 1100, img: 'images/p3.jpg' },
+            { id: 4, slug: 'tom-ford-tobacco-vanille', name: 'Tom Ford Tobacco Vanille', price: 3200, img: 'images/p4.jpg' },
+            { id: 5, slug: 'creed-aventus', name: 'Creed Aventus', price: 4500, img: 'images/p5.jpg' },
+            { id: 6, slug: 'dior-sauvage', name: 'Dior Sauvage', price: 1400, img: 'images/p6.jpg' },
+            { id: 7, slug: 'ysl-y-edp', name: 'YSL Y Eau de Parfum', price: 1300, img: 'images/p7.jpg' },
+            { id: 8, slug: 'versace-eros', name: 'Versace Eros', price: 1000, img: 'images/p8.jpg' }
         ];
 
         let cart = JSON.parse(localStorage.getItem('dark_cart')) || [];
@@ -995,11 +1003,13 @@
         function productCardHTML(p) {
             return `
                 <div class="card">
-                    <div class="card-img-wrapper">
-                        <img src="${p.img}" class="card-img" alt="${p.name}">
-                    </div>
-                    <h3 class="card-title">${p.name}</h3>
-                    <p class="card-price">${p.price} ج.م</p>
+                    <a class="card-link" href="products/${p.slug}.html" aria-label="${p.name}">
+                        <div class="card-img-wrapper">
+                            <img src="${p.img}" class="card-img" alt="${p.name}">
+                        </div>
+                        <h3 class="card-title">${p.name}</h3>
+                        <p class="card-price">${p.price} ج.م</p>
+                    </a>
                     <button class="btn-gold" style="padding: 12px 30px; font-size: 1rem;" onclick="addToCart('${p.name}', ${p.price}, '${p.img}')">
                         ${langData[currentLang].addBtn}
                     </button>
