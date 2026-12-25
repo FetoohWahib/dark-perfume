@@ -1087,14 +1087,38 @@
 
         html[dir="ltr"] .about-card ul { padding-left: 20px; padding-right: 0; }
         html[dir="ltr"] .footer-col a:hover { padding-right: 0; padding-left: 8px; }
-        /* موبايل + إنجليزي بس: السطر الصغير أصغر ومش بيتلاصق مع الكارت اللي تحته */
+        /* موبايل + إنجليزي بس: عنوان المشهد الأول والسطر تحته أصغر وواضحين، وعنوان «Best Sellers» كامل */
         @media (max-width: 768px) {
+            html[dir="ltr"] #heroSection .hero-title {
+                top: 86px;
+                font-size: clamp(1.25rem, 5.6vw, 1.6rem) !important;
+                line-height: 1.15;
+            }
+            html[dir="ltr"] #heroSection .hero-desc {
+                top: 140px;
+                font-size: .75rem !important;
+                line-height: 1.4;
+                padding: 0 6vw;
+                max-width: 100%;
+            }
+            html[dir="ltr"] #productsSection .section-title {
+                font-size: clamp(1.7rem, 7vw, 2.1rem);
+                line-height: 1.2;
+            }
+        }
+
+        /* موبايل + إنجليزي بس: العنوان والسطر اللي تحته في النص وبعيدين عن الكروت، والكروت زي ما هي شمال */
+        @media (max-width: 768px) {
+            html[dir="ltr"] #aboutPage .section-title,
+            html[dir="ltr"] #aboutPage .section-subtitle { text-align: center; }
+            html[dir="ltr"] #aboutPage .section-title { margin-bottom: 10px; }
             html[dir="ltr"] #aboutPage .section-subtitle {
-                font-size: .8rem;
-                letter-spacing: .5px;
-                line-height: 1.5;
-                padding: 0 12px;
-                margin-bottom: 22px;
+                font-size: 1rem;
+                letter-spacing: .8px;
+                line-height: 1.6;
+                color: var(--gold);
+                padding: 0 10px;
+                margin-bottom: 40px;
                 white-space: normal;
                 overflow-wrap: anywhere;
             }
@@ -1331,7 +1355,7 @@
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
     document.documentElement.classList.add('js');
-    window.DARK_BUILD = '20261225co';
+    window.DARK_BUILD = '20261225cp';
     (function () {
         var KEY = 'dark_build_reload';
         try {
