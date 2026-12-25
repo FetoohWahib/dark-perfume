@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png?v=20261225p">
-  <link rel="icon" type="image/png" sizes="512x512" href="images/favicon-512.png?v=20261225p">
-  <link rel="apple-touch-icon" sizes="180x180" href="images/favicon-180.png?v=20261225p">
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png?v=20261225q">
+  <link rel="icon" type="image/png" sizes="512x512" href="images/favicon-512.png?v=20261225q">
+  <link rel="apple-touch-icon" sizes="180x180" href="images/favicon-180.png?v=20261225q">
     <title>دارك | عطور فاخرة أصلية في مصر - توصيل لكل المحافظات</title>
     <meta name="description" content="دارك Dark Perfume — عطور فاخرة أصلية بأحجام 30 و50 و100 مل، أسعار مناسبة، توصيل لكل محافظات مصر والدفع عند الاستلام.">
     <meta name="theme-color" content="#020202">
@@ -224,8 +224,8 @@
             box-shadow: 0 0 40px rgba(0,0,0,0.9);
         }
 
-        [dir="rtl"] .mobile-menu { right: auto; left: 0; transform: translateX(-100%); border-right: 1px solid rgba(212, 175, 55, 0.3); }
-        [dir="ltr"] .mobile-menu { left: auto; right: 0; transform: translateX(100%); border-left: 1px solid rgba(212, 175, 55, 0.3); }
+        [dir="rtl"] .mobile-menu { left: auto; right: 0; transform: translateX(100%); border-left: 1px solid rgba(212, 175, 55, 0.3); }
+        [dir="ltr"] .mobile-menu { right: auto; left: 0; transform: translateX(-100%); border-right: 1px solid rgba(212, 175, 55, 0.3); }
 
         .mobile-menu.open {
             transform: translateX(0);
@@ -915,10 +915,16 @@
         html[dir="ltr"] .modal-header { direction: ltr; }
         html[dir="ltr"] .cart-item { direction: ltr; }
         html[dir="ltr"] .about-card { direction: ltr; }
+        /* القائمة في الإنجليزي: من الشمال والنص شمال */
+        html[dir="ltr"] .mobile-menu { direction: ltr; }
+        html[dir="ltr"] .mobile-menu a,
+        html[dir="ltr"] .mobile-menu button { text-align: left; }
+        html[dir="ltr"] .mobile-menu a:hover,
+        html[dir="ltr"] .mobile-menu a.active { padding-right: 0; padding-left: 8px; }
     </style>
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
-    window.DARK_BUILD = '20261225p';
+    window.DARK_BUILD = '20261225q';
     (function () {
         var KEY = 'dark_build_reload';
         try {
@@ -983,7 +989,7 @@
                         <div class="perfume-float">
                             <div class="perfume-card-3d" id="perfumeCard3D">
                                 <div class="perfume-img-wrap">
-                                    <img src="images/6-hero.webp?v=20261225p" alt="Dark Perfume" class="perfume-img" width="900" height="900" fetchpriority="high" decoding="async">
+                                    <img src="images/6-hero.webp?v=20261225q" alt="Dark Perfume" class="perfume-img" width="900" height="900" fetchpriority="high" decoding="async">
                                 </div>
                             </div>
                         </div>
@@ -1218,8 +1224,8 @@
         });
     </script>
 
-    <script src="auth-state.js?v=20261225p"></script>
-    <script src="perfumes-data.js?v=20261225p"></script>
+    <script src="auth-state.js?v=20261225q"></script>
+    <script src="perfumes-data.js?v=20261225q"></script>
     <script>
         const perfumeStage = document.getElementById('perfumeStage');
         const card3D = document.getElementById('perfumeCard3D');
