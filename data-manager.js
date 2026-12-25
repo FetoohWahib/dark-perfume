@@ -504,7 +504,16 @@ ${order.shippingInfo.notes ? `📝 *ملاحظات:* ${order.shippingInfo.notes}
     return encodeURIComponent(message);
   };
 
-  const sendOrderToWhatsApp = (order, phoneNumber = '201096707713') => {
+  // رقم واتساب المتجر — نفس الرقم اللي في فوتر الموقع (01029521561)
+  const WHATSAPP_ORDER_NUMBER = '201029521561';
+
+  // فتح واتساب برسالة جاهزة (من غير فورم)
+  const openOrderWhatsApp = (message) => {
+    const url = `https://wa.me/${WHATSAPP_ORDER_NUMBER}?text=${encodeURIComponent(message)}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+  };
+
+  const sendOrderToWhatsApp = (order, phoneNumber = WHATSAPP_ORDER_NUMBER) => {
     const message = generateWhatsAppMessage(order);
     const url = `https://wa.me/${phoneNumber}?text=${message}`;
     window.open(url, '_blank', 'noopener,noreferrer');
@@ -580,6 +589,8 @@ ${order.shippingInfo.notes ? `📝 *ملاحظات:* ${order.shippingInfo.notes}
     // WhatsApp
     generateWhatsAppMessage,
     sendOrderToWhatsApp,
+    openOrderWhatsApp,
+    WHATSAPP_ORDER_NUMBER,
 
     // Backup
     exportAllData,

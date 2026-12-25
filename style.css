@@ -2476,3 +2476,46 @@ option {
     background: #f5f5f5;
   }
 }
+
+/* ========================================
+   WhatsApp Order Buttons
+   ======================================== */
+.product-whatsapp-btn,
+.cart-whatsapp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #25d366;
+  border: 1px solid #25d366;
+  color: #08160d;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.product-whatsapp-btn svg,
+.cart-whatsapp-btn svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+.product-whatsapp-btn:hover,
+.cart-whatsapp-btn:hover {
+  background: #1fbe5b;
+  border-color: #1fbe5b;
+  color: #08160d;
+}
+
+.product-whatsapp-btn {
+  margin-top: var(--space-sm);
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 14px;
+}
+
+.cart-whatsapp-btn {
+  margin-top: 10px;
+  padding: 14px 16px;
+  font-size: 16px;
+}

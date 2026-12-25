@@ -17,6 +17,55 @@
       new Intl.NumberFormat('ar-EG', { style: 'currency', currency: 'EGP', minimumFractionDigits: 0 }).format(price);
   };
 
+  // ========================================
+  // WhatsApp Order (direct, no form)
+  // ========================================
+  const PRODUCT_PAGE_URL = 'https://fetoohwahib.github.io/dark-perfume/products.html';
+  const isArabicUI = () => (window.DarkPerfumesData ? window.DarkPerfumesData.getLanguage() : 'ar') !== 'en';
+
+  const WA_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2-1-.3-.1-.5-.2-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.2-1.2-.5-2.3-1.4-.8-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6.1-.1.3-.4.5-.6.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.2-.7-1.6-.9-2.2-.2-.5-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.2.2 2 3.1 4.9 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.3-.6-.4z"/><path d="M12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.5 1.3 4.9L2 22l5.2-1.3c1.4.8 3 1.3 4.8 1.3 5.5 0 10-4.5 10-10S17.5 2 12 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3.1.8.8-3-.2-.3C4 15 3.6 13.5 3.6 12 3.6 7.4 7.4 3.6 12 3.6s8.4 3.8 8.4 8.4-3.8 8.2-8.4 8.2z"/></svg>';
+
+  const openWhatsApp = (message) => {
+    if (window.DarkPerfumesData && window.DarkPerfumesData.openOrderWhatsApp) {
+      window.DarkPerfumesData.openOrderWhatsApp(message);
+      return;
+    }
+    window.open(`https://wa.me/201029521561?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
+  };
+
+  const orderOneOnWhatsApp = (product, quantity = 1) => {
+    if (!product) return;
+    const total = product.price * quantity;
+    const message = [
+      'مرحبًا دارك بيرفيوم 🌙',
+      'عايز أطلب: ' + product.name,
+      'السعر: ' + formatPrice(product.price),
+      'الكمية: ' + quantity,
+      'الإجمالي: ' + formatPrice(total),
+      'اللينك: ' + PRODUCT_PAGE_URL
+    ].join('\n');
+    openWhatsApp(message);
+  };
+
+  const orderCartOnWhatsApp = () => {
+    const cart = window.DarkPerfumesData.getCart();
+    if (!cart.items || cart.items.length === 0) {
+      showToast(isArabicUI() ? 'السلة فاضية' : 'Your cart is empty', 'info');
+      return;
+    }
+    const lines = cart.items.map((item, i) =>
+      `${i + 1}. ${item.name} (${item.size}) × ${item.quantity} — ${formatPrice(item.price * item.quantity)}`
+    );
+    const message = [
+      'مرحبًا دارك بيرفيوم 🌙',
+      'عايز أطلب:',
+      ...lines,
+      'الإجمالي: ' + formatPrice(window.DarkPerfumesData.getCartTotal()),
+      'اللينك: ' + PRODUCT_PAGE_URL
+    ].join('\n');
+    openWhatsApp(message);
+  };
+
   const showToast = (message, type = 'info', duration = 4000) => {
     const container = $('.toast-container') || createToastContainer();
     const toast = document.createElement('div');
@@ -645,6 +694,12 @@
         openCartOrderModal(cart);
       };
     }
+
+    // Order the whole cart straight on WhatsApp
+    const cartWhatsAppBtn = $('#cartWhatsAppBtn');
+    if (cartWhatsAppBtn) {
+      cartWhatsAppBtn.onclick = () => orderCartOnWhatsApp();
+    }
   };
 
   // ========================================
@@ -862,6 +917,9 @@
           <button type="button" class="product-buy-link" aria-label="Buy ${product.name}" data-product-id="${product.id}">
             <img src="images/online-shopping.png" alt="Buy online" class="buy-icon">
           </button>
+          <button type="button" class="btn product-whatsapp-btn" data-product-id="${product.id}" aria-label="Order ${product.name} on WhatsApp">
+            ${WA_ICON}<span>${isArabicUI() ? 'اطلب على واتساب' : 'Order on WhatsApp'}</span>
+          </button>
         </div>
       </article>
     `).join('');
@@ -872,6 +930,16 @@
         e.preventDefault();
         const productId = btn.dataset.productId;
         openOrderModal(productId);
+      });
+    });
+
+    // WhatsApp order button per product
+    container.querySelectorAll('.product-whatsapp-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const product = window.DarkPerfumesData.getProductById(btn.dataset.productId);
+        if (product) orderOneOnWhatsApp(product, 1);
       });
     });
 
@@ -904,7 +972,7 @@
     if (page === 'products') {
       container.querySelectorAll('.product-card').forEach(card => {
         card.addEventListener('click', (e) => {
-          if (!e.target.closest('.product-buy-link') && !e.target.closest('.product-add-to-cart-btn')) {
+          if (!e.target.closest('.product-buy-link') && !e.target.closest('.product-add-to-cart-btn') && !e.target.closest('.product-whatsapp-btn')) {
             // Could navigate to a detail page in future
             showToast(`Viewing ${e.currentTarget.querySelector('.product-name').textContent}`, 'info');
           }
