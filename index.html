@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png?v=20261225ah">
-  <link rel="icon" type="image/png" sizes="512x512" href="images/favicon-512.png?v=20261225ah">
-  <link rel="apple-touch-icon" sizes="180x180" href="images/favicon-180.png?v=20261225ah">
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png?v=20261225ai">
+  <link rel="icon" type="image/png" sizes="512x512" href="images/favicon-512.png?v=20261225ai">
+  <link rel="apple-touch-icon" sizes="180x180" href="images/favicon-180.png?v=20261225ai">
     <title>دارك | عطور فاخرة أصلية في مصر — أسعار مناسبة ودفع عند الاستلام</title>
     <meta name="description" content="دارك Dark Perfume — عطور أصلية من أشهر الماركات العالمية بأحجام 30 و50 و100 مل، بأسعار مناسبة. توصيل سريع والدفع عند الاستلام، واطلب على واتساب.">
     <meta name="theme-color" content="#020202">
@@ -699,7 +699,7 @@
                 background: #0c0c0c;
                 border-bottom: 1px solid rgba(212,175,55,0.35);
             }
-            .detail-img img { object-fit: contain; padding: 2px 0; }
+            .detail-img img { object-fit: cover; padding: 0; }
             .detail-body { padding: 12px 18px 16px; }
             .detail-cat { margin-bottom: 3px; font-size: 0.68rem; letter-spacing: 2px; }
             .detail-title { font-size: 1.28rem; margin-bottom: 3px; }
@@ -859,7 +859,7 @@
             .mobile-menu { display: flex; }
             .lang-btn { display: none; }
             .hero-content-wrapper {
-                flex-direction: column-reverse;
+                flex-direction: column;
                 justify-content: center;
                 text-align: center;
                 padding-top: 50px;
@@ -998,7 +998,7 @@
     </style>
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
-    window.DARK_BUILD = '20261225ah';
+    window.DARK_BUILD = '20261225ai';
     (function () {
         var KEY = 'dark_build_reload';
         try {
@@ -1063,7 +1063,7 @@
                         <div class="perfume-float">
                             <div class="perfume-card-3d" id="perfumeCard3D">
                                 <div class="perfume-img-wrap">
-                                    <img src="images/6-hero-v2.webp?v=20261225ah" alt="Dark Perfume" class="perfume-img" fetchpriority="high" decoding="async">
+                                    <img src="images/6-hero-v2.webp?v=20261225ai" alt="Dark Perfume" class="perfume-img" fetchpriority="high" decoding="async">
                                 </div>
                             </div>
                         </div>
@@ -1298,8 +1298,8 @@
         });
     </script>
 
-    <script src="auth-state.js?v=20261225ah"></script>
-    <script src="perfumes-data.js?v=20261225ah"></script>
+    <script src="auth-state.js?v=20261225ai"></script>
+    <script src="perfumes-data.js?v=20261225ai"></script>
     <script>
         const perfumeStage = document.getElementById('perfumeStage');
         const card3D = document.getElementById('perfumeCard3D');
@@ -1779,7 +1779,10 @@
             const p = products.find(x => x.id === id);
             if (!p) return;
             currentProduct = id;
-            document.getElementById('detailImg').src = p.img;
+            const di = document.getElementById('detailImg');
+            const wide = p.img.replace('/products/d', '/wide/w');
+            di.onerror = () => { di.onerror = null; di.src = p.img; };
+            di.src = wide;
             document.querySelector('.detail-img').style.backgroundImage = `url('${p.img}')`;
             document.getElementById('detailImg').alt = p.name;
             document.getElementById('detailCat').textContent = catLabel(p.cat);
