@@ -748,7 +748,7 @@
         @media (max-width: 992px) {
             .fx-grain { mix-blend-mode: normal; animation: none; opacity: .05; }
             header { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-            .perfume-img-wrap::before { filter: none; }
+            .perfume-img-wrap::before { filter: blur(10px); }
         }
         html { scroll-behavior: smooth; }
         #heroSection .hero-title, #heroSection .hero-desc { will-change: opacity, transform; }
@@ -1402,7 +1402,7 @@
             }
             #heroSection .perfume-img {
                 max-width: 122vw !important;
-                filter: none !important;
+                filter: drop-shadow(0 18px 30px rgba(0,0,0,.9)) !important;
             }
             #heroScene2 .perfume-img {
                 max-width: 80vw !important;
@@ -1418,7 +1418,7 @@
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
     document.documentElement.classList.add('js');
-    window.DARK_BUILD = '20261225df';
+    window.DARK_BUILD = '20261225de';
     (function () {
         var KEY = 'dark_build_reload';
         try {
@@ -1715,7 +1715,6 @@
         var lastDraw = 0;
         function draw(now) {
             /* موبايل: 30 فريم في التانية بدل 60 — كفاية للنجوم وبيوفر كتير */
-            if (window.innerWidth <= 992 && window.__starHold) { raf = requestAnimationFrame(draw); return; }
             if (window.innerWidth <= 992 && now - lastDraw < 32) { raf = requestAnimationFrame(draw); return; }
             lastDraw = now;
             var t = (now - t0) / 1000;
@@ -3019,11 +3018,8 @@
     apply(p);
     running = false;
   }
-  var __ly = null, __lt = 0, __tail = 0, __starT = 0;
+  var __ly = null, __lt = 0, __tail = 0;
   function onScroll(){
-    window.__starHold = true;
-    clearTimeout(__starT);
-    __starT = setTimeout(function(){ window.__starHold = false; }, 200);
     if(!running){ running = true; requestAnimationFrame(frame); }
     /* بلور حركة خفيف وقت السكرول السريع — ديسكتوب بس */
     var y = window.pageYOffset || 0, t = performance.now();
