@@ -112,17 +112,18 @@ var DARK_LEADS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwxrV5pUAQIHL
       name: (lead && lead.name) || '',
       email: (lead && lead.email) || '',
       phone: (lead && lead.phone) || '',
+      address: (lead && lead.address) || '',
       source: (lead && lead.source) || 'website',
       sentAt: new Date().toISOString()
     };
-    if (!url) return Promise.resolve(false);
+    if (!url) return Promise.resolve(null);
     var body = JSON.stringify(payload);
     return fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: body
     }).then(function (res) {
-      return true;
+      return res.json().catch(function () { return null; });
     }).catch(function () {
       // بعض المتصفحات بتمنع قراءة الرد من Apps Script؛ نبعت تاني بدون قراءة
       return fetch(url, {
@@ -130,7 +131,7 @@ var DARK_LEADS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwxrV5pUAQIHL
         mode: 'no-cors',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: body
-      }).then(function () { return true; }).catch(function () { return false; });
+      }).then(function () { return null; }).catch(function () { return null; });
     });
   }
 

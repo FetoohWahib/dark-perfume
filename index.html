@@ -812,7 +812,7 @@
         });
     </script>
 
-    <script src="auth-state.js?v=20261225f"></script>
+    <script src="auth-state.js?v=20261225g"></script>
     <script>
         const perfumeStage = document.getElementById('perfumeStage');
         const card3D = document.getElementById('perfumeCard3D');
@@ -1085,7 +1085,7 @@
             toggleAuth();
         }
 
-        function login() {
+        async function login() {
             const name = document.getElementById('userName').value.trim();
             const phone = document.getElementById('userPhone').value.trim();
             const emailEl = document.getElementById('registerEmail');
@@ -1094,16 +1094,29 @@
             if(!name || !phone || !address) return alert(currentLang === 'ar' ? 'برجاء إدخال الاسم، رقم الهاتف، وعنوان التوصيل' : 'Please enter name, phone, and address');
             if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return alert(currentLang === 'ar' ? 'البريد الإلكتروني غير صحيح' : 'Please enter a valid email address');
             if(/[^\d\s\-\+\(\)]/.test(phone)) return alert(currentLang === 'ar' ? 'رقم الموبايل لازم يكون أرقام فقط من غير حروف' : 'Phone number must contain digits only');
-            const alreadyKnown = window.AuthState && window.AuthState.findLeadByPhone
-                ? window.AuthState.findLeadByPhone(phone)
-                : null;
-            user = window.AuthState
-                ? window.AuthState.setUser({ name: name, phone: phone, address: address, email: email })
-                : { name: name, phone: phone, address: address, email: email };
-            // نفس الرقم مسجل قبل كده؟ نحدّث بياناته هنا ومش بنبعت صف جديد
-            if (!alreadyKnown && window.AuthState && window.AuthState.sendLead) {
-                window.AuthState.sendLead({ name: name, phone: phone, email: email, source: 'index-checkout' });
+
+            // السيرفر بيقولنا لو الرقم ده مسجل قبل كده (حتى من جهاز تاني)
+            let reply = null;
+            if (window.AuthState && window.AuthState.sendLead) {
+                reply = await window.AuthState.sendLead({ name: name, phone: phone, email: email, address: address, source: 'index-checkout' });
             }
+
+            if (reply && reply.duplicate) {
+                user = window.AuthState
+                    ? window.AuthState.setUser({
+                        name: reply.name || name,
+                        phone: reply.phone || phone,
+                        email: reply.email || email,
+                        address: reply.address || address
+                    })
+                    : { name: name, phone: phone, address: address, email: email };
+                alert(currentLang === 'ar' ? 'عندك حساب بالفعل بنفس الرقم — سجلنا دخولك عليه' : 'You already have an account with this number — we signed you in');
+            } else {
+                user = window.AuthState
+                    ? window.AuthState.setUser({ name: name, phone: phone, address: address, email: email })
+                    : { name: name, phone: phone, address: address, email: email };
+            }
+
             document.getElementById('loginBtn').innerText = user.name || name;
             toggleAuth();
         }

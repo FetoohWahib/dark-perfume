@@ -377,8 +377,8 @@
 
     const formData = new FormData(form);
     const clientData = {
-      firstName: formData.get('firstName'),
-      lastName: formData.get('lastName'),
+      firstName: (formData.get('firstName') || '').trim(),
+      lastName: (formData.get('lastName') || '').trim(),
       email: (formData.get('email') || '').trim(),
       phone: (formData.get('phone') || '').trim(),
       address: (formData.get('address') || '').trim(),
@@ -386,19 +386,44 @@
       newsletter: formData.get('newsletter') === 'on'
     };
 
+    const fullName = [clientData.firstName, clientData.lastName].filter(Boolean).join(' ');
+
+    // السيرفر هو اللي بيقرر لو الرقم مسجل قبل كده (حتى من جهاز تاني)
+    let leadResponse = null;
+    if (window.AuthState && window.AuthState.sendLead) {
+      leadResponse = await window.AuthState.sendLead({
+        name: fullName,
+        email: clientData.email,
+        phone: clientData.phone,
+        address: clientData.address,
+        source: 'products-signup'
+      });
+    }
+
+    if (leadResponse && leadResponse.duplicate) {
+      // عنده حساب بالفعل: ندخله على القديم ببيانات الشيت
+      const existing = {
+        name: leadResponse.name || fullName,
+        email: leadResponse.email || clientData.email,
+        phone: leadResponse.phone || clientData.phone,
+        address: leadResponse.address || clientData.address
+      };
+      window.DarkPerfumesData.setCurrentClient(existing);
+      if (window.AuthState) window.AuthState.setUser(existing);
+      showToast('عندك حساب بالفعل بنفس الرقم — سجلنا دخولك عليه', 'info');
+      closeModal(modals.register);
+      form.reset();
+      updateAuthUI();
+      submitBtn.disabled = false;
+      submitBtn.textContent = originalText;
+      return;
+    }
+
     const result = await window.DarkPerfumesData.registerClient(clientData);
 
     if (result.success) {
       window.DarkPerfumesData.setCurrentClient(result.client);
-      if (window.AuthState) {
-        window.AuthState.setUser(result.client);
-        if (window.AuthState.sendLead) window.AuthState.sendLead({
-          name: [result.client.firstName, result.client.lastName].filter(Boolean).join(' '),
-          email: result.client.email || '',
-          phone: result.client.phone || '',
-          source: 'products-signup'
-        });
-      }
+      if (window.AuthState) window.AuthState.setUser(result.client);
       showToast(`Account created successfully! Welcome, ${result.client.firstName}!`, 'success');
       closeModal(modals.register);
       form.reset();
