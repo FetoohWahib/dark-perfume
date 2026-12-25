@@ -486,8 +486,17 @@
             border: 1px solid rgba(212,175,55,0.45);
             border-radius: 24px 24px 0 0;
             box-shadow: inset 0 0 26px rgba(212,175,55,0.16), 0 0 18px rgba(212,175,55,0.10);
-            animation: goldFrame 5s ease-in-out infinite;
         }
+        .card-img-wrapper::after {
+            content: ''; position: absolute; inset: -1px; pointer-events: none; z-index: 0;
+            border: 1px solid rgba(240,205,90,0.85);
+            border-radius: 24px 24px 0 0;
+            box-shadow: inset 0 0 34px rgba(212,175,55,0.26), 0 0 26px rgba(212,175,55,0.28);
+            opacity: .45;
+            animation: goldFrameFade 5s ease-in-out infinite;
+            will-change: opacity;
+        }
+        .card-img { position: relative; z-index: 1; }
 
         /* gold halo behind the bottle */
         .card-img-wrapper::before {
@@ -501,9 +510,9 @@
 
 
 
-        @keyframes goldFrame {
-            0%, 100% { border-color: rgba(212,175,55,0.38); box-shadow: inset 0 0 22px rgba(212,175,55,0.12), 0 0 14px rgba(212,175,55,0.08); }
-            50%      { border-color: rgba(240,205,90,0.85); box-shadow: inset 0 0 34px rgba(212,175,55,0.26), 0 0 26px rgba(212,175,55,0.28); }
+        @keyframes goldFrameFade {
+            0%, 100% { opacity: .45; }
+            50%      { opacity: 1; }
         }
 
         .card-img {
@@ -1418,7 +1427,7 @@
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
     document.documentElement.classList.add('js');
-    window.DARK_BUILD = '20261225dh';
+    window.DARK_BUILD = '20261225di';
     (function () {
         var KEY = 'dark_build_reload';
         try {
