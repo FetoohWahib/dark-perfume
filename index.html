@@ -1087,7 +1087,7 @@
         /* الزجاجة: نفس المكان ونفس الحجم في المشهدين */
         #heroSection .hero-visual, #heroScene2 .hero-visual {
             position: absolute !important; left: 0; right: 0;
-            top: 24vh; height: 56vh; max-height: 56vh; width: 100%;
+            top: 20vh; height: 62vh; max-height: 62vh; width: 100%;
             display: flex; align-items: center; justify-content: center;
             margin: 0; padding: 0; opacity: 1;
         }
@@ -1100,22 +1100,29 @@
         }
         /* المشهد الأول: كلام صغير تحت الزجاجة */
         #heroSection .hero-text {
-            position: absolute; left: 0; right: 0; bottom: clamp(14px, 3vh, 34px);
-            width: 100%; max-width: 640px; margin: 0 auto; padding: 0 clamp(14px, 4vw, 40px);
-            text-align: center; z-index: 3;
+            position: absolute; left: 0; right: 0; bottom: clamp(10px, 2.5vh, 28px);
+            width: 100%; max-width: 560px; margin: 0 auto; padding: 0 clamp(14px, 4vw, 40px);
+            text-align: center; z-index: 3; opacity: .55;
+            transform-origin: 50% 100%;
         }
-        #heroSection .hero-title { font-size: clamp(1.15rem, 1.9vw, 1.55rem) !important; margin-bottom: 6px; line-height: 1.4; }
-        #heroSection .hero-desc { font-size: clamp(.75rem, .95vw, .9rem) !important; margin-bottom: 10px; line-height: 1.65; }
-        #heroSection .btn-gold { font-size: .82rem; padding: 9px 24px; }
+        #heroSection .hero-title { font-size: clamp(.98rem, 1.5vw, 1.25rem) !important; margin-bottom: 4px; line-height: 1.4; }
+        #heroSection .hero-desc { font-size: clamp(.68rem, .85vw, .78rem) !important; margin-bottom: 8px; line-height: 1.6; }
+        #heroSection .btn-gold { font-size: .72rem; padding: 7px 20px; opacity: .85; }
         /* المشهد التاني: كلام كبير فوق الزجاجة */
         #heroScene2 .hero-text {
-            position: absolute; left: 0; right: 0; top: clamp(84px, 11vh, 120px);
-            width: 100%; max-width: 860px; margin: 0 auto; padding: 0 clamp(14px, 4vw, 40px);
-            text-align: center; z-index: 3; background: none; border-radius: 0;
-            text-shadow: 0 8px 30px rgba(0,0,0,.95);
+            position: absolute; left: 0; right: 0; top: clamp(80px, 9vh, 110px);
+            width: 100%; max-width: 1040px; margin: 0 auto; padding: 0 clamp(12px, 4vw, 40px);
+            text-align: center; z-index: 4; background: none; border-radius: 0;
+            transform-origin: 50% 0;
         }
-        #heroScene2 .hero-title { font-size: clamp(2rem, 4.4vw, 3.7rem) !important; margin-bottom: 8px; line-height: 1.22; }
-        #heroScene2 .hero-desc { font-size: clamp(.9rem, 1.2vw, 1.1rem) !important; margin-bottom: 0; }
+        #heroScene2 .hero-title {
+            font-size: clamp(2.6rem, 6vw, 4.8rem) !important; margin-bottom: 6px; line-height: 1.12;
+            text-shadow: 0 0 18px rgba(212,175,55,.55), 0 0 46px rgba(212,175,55,.35), 0 8px 28px rgba(0,0,0,.95);
+        }
+        #heroScene2 .hero-desc {
+            font-size: clamp(.9rem, 1.25vw, 1.15rem) !important; margin-bottom: 0;
+            text-shadow: 0 0 14px rgba(0,0,0,.95), 0 0 26px rgba(212,175,55,.35);
+        }
         #heroScene2::after { background: none; }
         @media (min-width: 993px) {
             /* زرار تصفح المجموعة اتشال من المشهد التاني على الديسكتوب */
@@ -1124,12 +1131,12 @@
         @media (max-width: 992px) {
             /* موبايل: مسافة أقصر للمشاهد = سحب واحد بيقلب المشهد */
             #heroPin { height: 140vh; height: 140svh; }
-            #heroSection .hero-visual, #heroScene2 .hero-visual { top: 24vh; height: 50vh; max-height: 50vh; }
-            #heroSection .hero-title { font-size: 1.2rem !important; }
-            #heroSection .hero-desc { font-size: .78rem !important; }
-            #heroScene2 .hero-text { top: 96px; }
-            #heroScene2 .hero-title { font-size: 2.2rem !important; }
-            #heroScene2 .hero-desc { font-size: .92rem !important; }
+            #heroSection .hero-visual, #heroScene2 .hero-visual { top: 18vh; height: 56vh; max-height: 56vh; }
+            #heroSection .hero-title { font-size: 1.02rem !important; }
+            #heroSection .hero-desc { font-size: .7rem !important; }
+            #heroScene2 .hero-text { top: 84px; }
+            #heroScene2 .hero-title { font-size: clamp(2rem, 9vw, 2.7rem) !important; }
+            #heroScene2 .hero-desc { font-size: .9rem !important; }
             #heroSection .perfume-img, #heroScene2 .perfume-img {
                 max-width: 92vw !important;
                 filter: drop-shadow(0 18px 30px rgba(0,0,0,.9)) !important;
@@ -1148,7 +1155,7 @@
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
     document.documentElement.classList.add('js');
-    window.DARK_BUILD = '20261225bm';
+    window.DARK_BUILD = '20261225bn';
     (function () {
         var KEY = 'dark_build_reload';
         try {
@@ -2548,6 +2555,8 @@
   var s1   = document.getElementById('heroSection');
   var s2   = document.getElementById('heroScene2');
   var prods= document.getElementById('productsSection');
+  var s1t  = s1.querySelector('.hero-text'), s2t = s2.querySelector('.hero-text');
+  var vis  = [s1.querySelector('.hero-visual'), s2.querySelector('.hero-visual')];
   var prodsTop = 0;
   if(!pin || !stage || !s1 || !s2 || reduce) return;
 
@@ -2585,13 +2594,25 @@
     s2.style.opacity = t.toFixed(3);
     s1.style.visibility = t > 0.995 ? 'hidden' : 'visible';
     s2.style.visibility = t < 0.005 ? 'hidden' : 'visible';
-    /* تلاشي بس — مفيش أي إزاحة أو تكبير للزجاجة وقت الانتقال */
+    /* الزجاجة تنزل مع السكرول، والكلام الصغير يكبر مرة واحدة */
+    var dy = (vh * 0.045 * t).toFixed(1);
+    if(vis[0]) vis[0].style.transform = 'translate3d(0,' + dy + 'px,0)';
+    if(vis[1]) vis[1].style.transform = 'translate3d(0,' + dy + 'px,0)';
+    if(s1t) s1t.style.transform = 'scale(' + (1 + 0.16*t).toFixed(3) + ')';
+    if(s2t){
+      var t2 = smooth(rng(t, 0.55, 1));
+      s2t.style.transform = 'scale(' + (0.90 + 0.10*t2).toFixed(3) + ')';
+    }
 
     /* نفس تأثير الانتقال: قسم العطور يظهر بتلاشي ورفعة صغيرة زي المشهد التاني */
     if(prods){
       var ptop = prodsTop - y;
       var f = smooth(rng(ptop, vh*0.90, vh*0.38));
-      if(f !== prods._f){ prods.style.opacity = f.toFixed(3); prods._f = f; }
+      if(f !== prods._f){
+        prods.style.opacity = f.toFixed(3); prods._f = f;
+        /* نفس انتقال المشهد التاني: المشهد يتلاشى وقسم العطور يطلع مكانه */
+        stage.style.opacity = (1 - f).toFixed(3);
+      }
     }
 
     running = false;
