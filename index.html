@@ -685,7 +685,7 @@
         .detail-body { padding: 45px 40px; text-align: right; }
         .detail-close { position: absolute; top: 18px; left: 24px; z-index: 2; }
         .detail-cat { color: var(--gold-main); font-size: 0.85rem; letter-spacing: 3px; margin-bottom: 12px; }
-        .detail-title { font-family: 'Playfair Display', serif; font-size: 2.1rem; margin-bottom: 6px; }
+        .detail-title { font-family: 'Cairo', sans-serif; font-weight: 900; font-size: 2.1rem; margin-bottom: 6px; line-height: 1.25; }
         .detail-latin { color: var(--text-muted); font-size: 0.95rem; letter-spacing: 1px; margin-bottom: 18px; }
         .detail-price { color: var(--gold-main); font-size: 1.5rem; font-weight: 700; margin-bottom: 22px; }
         .detail-desc { color: #cfcfcf; line-height: 1.9; margin-bottom: 20px; }
@@ -693,6 +693,44 @@
         .detail-notes span { color: var(--gold); }
         .detail-actions { display: flex; flex-direction: column; gap: 14px; }
         .detail-actions .btn-gold, .detail-actions .action-btn { width: 100%; }
+        /* حبيبات فيلم خفيفة = إحساس سينمائي */
+        .fx-grain {
+            position: fixed; inset: -10%; pointer-events: none; z-index: 2400;
+            opacity: .055; mix-blend-mode: overlay;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='0.55'/></svg>");
+            background-size: 160px 160px;
+            animation: grainShift 2.4s steps(4) infinite;
+        }
+        @keyframes grainShift {
+            0%   { transform: translate3d(0, 0, 0); }
+            25%  { transform: translate3d(-1.5%, 1%, 0); }
+            50%  { transform: translate3d(1%, -1.5%, 0); }
+            75%  { transform: translate3d(-1%, -1%, 0); }
+            100% { transform: translate3d(0, 0, 0); }
+        }
+        @media (prefers-reduced-motion: reduce) { .fx-grain { animation: none; } }
+        html { scroll-behavior: smooth; }
+        #heroSection .hero-title, #heroSection .hero-desc { will-change: opacity, transform; }
+        .detail-body .detail-size-row { justify-content: flex-start; padding: 0; margin-bottom: 14px; }
+        .detail-body .detail-qty { margin-bottom: 22px; }
+
+        /* لابتوب قصير: البطاقة بتصغّر على ارتفاع الشاشة بدل سكرول داخلي */
+        @media (min-width: 761px) {
+            .detail-card { width: min(880px, 100%); max-height: 92vh; }
+            .detail-body { padding: clamp(14px, 2.8vh, 40px) clamp(22px, 3vw, 40px); }
+            .detail-cat { font-size: clamp(.7rem, 1.45vh, .85rem); margin-bottom: clamp(3px, .8vh, 10px); }
+            .detail-title { font-family: 'Cairo', sans-serif; font-weight: 900; font-size: clamp(1.2rem, 2.5vh, 2.05rem); margin-bottom: clamp(2px, .5vh, 6px); line-height: 1.25; }
+            .detail-latin { font-size: clamp(.76rem, 1.35vh, .95rem); margin-bottom: clamp(5px, 1.3vh, 16px); }
+            .detail-price { font-size: clamp(.98rem, 2.1vh, 1.45rem); margin-bottom: clamp(5px, 1.5vh, 20px); }
+            .detail-desc { font-size: clamp(.78rem, 1.45vh, .98rem); line-height: 1.65; margin-bottom: clamp(5px, 1.3vh, 18px); }
+            .detail-notes { padding-top: clamp(5px, 1.1vh, 16px); margin-bottom: clamp(7px, 1.7vh, 26px); font-size: clamp(.74rem, 1.3vh, .92rem); }
+            .detail-actions { gap: clamp(6px, 1vh, 12px); }
+            .detail-actions .btn-gold, .detail-actions .action-btn { padding: clamp(8px, 1.35vh, 14px) 20px; font-size: clamp(.84rem, 1.55vh, 1rem); }
+            .detail-body .detail-size-row { margin-bottom: clamp(6px, 1.1vh, 12px); }
+            .detail-body .detail-qty { margin-bottom: clamp(8px, 1.5vh, 20px); }
+            .detail-img { max-height: 92vh; }
+            .detail-card { overscroll-behavior: contain; }
+        }
 
         @media (max-width: 760px) {
             .detail-overlay { padding: 12px; }
@@ -1105,13 +1143,13 @@
             margin: 0; padding: 0; opacity: 1; transform-origin: 50% 50%;
         }
         /* الزجاجة ثابتة في مكانها وحجمها طول الوقت */
-        #heroSection .hero-visual { top: 12vh; height: 176vh; max-height: 176vh; z-index: 3; }
+        #heroSection .hero-visual { top: 16vh; height: 132vh; max-height: 132vh; z-index: 3; will-change: transform; backface-visibility: hidden; }
         #heroScene2 .hero-visual { z-index: 1; }
         #heroSection .perfume-stage, #heroSection .perfume-float,
         #heroScene2 .perfume-stage, #heroScene2 .perfume-float { height: 100%; }
         #heroSection .perfume-card-3d, #heroScene2 .perfume-card-3d { width: auto !important; height: 100% !important; }
         #heroSection .perfume-img, #heroScene2 .perfume-img {
-            max-height: 100% !important; max-width: min(130vw, 1200px) !important;
+            max-height: 100% !important; max-width: min(105vw, 980px) !important;
             width: auto; transform: none !important;
         }
         /* الكلام: العنوان فوق الزجاجة، والسطر تحت الزجاجة — بيظهروا مع السكرول */
@@ -1146,7 +1184,7 @@
         #heroSection .perfume-card-3d.is-zoomed,
         #heroScene2 .perfume-card-3d.is-zoomed { transform: scale(1.02) !important; }
         #heroSection .hero-title {
-            position: absolute; left: 0; right: 0; top: 11.5vh; margin: 0; padding: 0 4vw;
+            position: absolute; left: 0; right: 0; top: 15.5vh; margin: 0; padding: 0 4vw;
             font-size: clamp(1.85rem, 3.6vw, 3.05rem) !important; line-height: 1.2;
             color: #ffffff; font-weight: 800; letter-spacing: .2px;
             text-shadow: 0 2px 8px #000, 0 0 22px rgba(0,0,0,.95), 0 0 44px rgba(0,0,0,.75);
@@ -1160,7 +1198,7 @@
         }
         html[lang="ar"] #heroSection .hero-desc { font-family: 'Cairo', sans-serif; font-weight: 500; }
         #heroSection .hero-desc {
-            position: absolute; left: 0; right: 0; top: 21vh; margin: 0 auto; padding: 0 6vw;
+            position: absolute; left: 0; right: 0; top: 25vh; margin: 0 auto; padding: 0 6vw;
             max-width: 900px;
             font-size: clamp(1.02rem, 1.25vw, 1.2rem) !important; line-height: 1.9;
             color: rgba(255,255,255,.94); font-weight: 500; letter-spacing: .2px;
@@ -1231,20 +1269,20 @@
         @media (max-width: 992px) {
             /* موبايل: مسافة أقصر للمشاهد = سحب واحد بيقلب المشهد */
             #heroPin { height: 185vh; height: 185svh; }
-            #heroSection .hero-visual { top: 5vh; height: 130vh; max-height: 130vh; }
+            #heroSection .hero-visual { top: 9vh; height: 104vh; max-height: 104vh; }
             #heroSection .hero-title { font-size: 1.1rem !important; }
             #heroSection .hero-desc { font-size: .74rem !important; }
             /* موبايل: زرار تصفح المجموعة مش بيظهر خالص */
             #heroSection .hero-cta { display: none !important; }
-            #heroSection .hero-title { top: 9.5vh; font-size: clamp(1.45rem, 6.6vw, 1.9rem) !important; }
-            #heroSection .hero-desc { top: 14.6vh; font-size: .9rem !important; padding: 0 8.5vw; line-height: 1.85; }
+            #heroSection .hero-title { top: 13vh; font-size: clamp(1.45rem, 6.6vw, 1.9rem) !important; }
+            #heroSection .hero-desc { top: 18vh; font-size: .9rem !important; padding: 0 8.5vw; line-height: 1.85; }
             #heroScene2 .hero-title span { color: #ffe7a6 !important; }
             #heroScene2 .hero-desc {
                 font-size: .92rem !important; line-height: 1.65 !important; color: #ffffff !important; font-weight: 600 !important;
                 text-shadow: 0 2px 5px rgba(0,0,0,1), 0 0 14px rgba(0,0,0,1), 0 0 26px rgba(0,0,0,.95) !important;
             }
             #heroSection .perfume-img {
-                max-width: 150vw !important;
+                max-width: 122vw !important;
                 filter: drop-shadow(0 18px 30px rgba(0,0,0,.9)) !important;
             }
             #heroScene2 .perfume-img {
@@ -1265,7 +1303,7 @@
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
     document.documentElement.classList.add('js');
-    window.DARK_BUILD = '20261225by';
+    window.DARK_BUILD = '20261225bz';
     (function () {
         var KEY = 'dark_build_reload';
         try {
@@ -1470,8 +1508,8 @@
                 <span class="badge-out detail-badge" id="detailOut" style="display:none; position:static; display:none;"></span>
                 <p class="detail-latin" id="detailLatin"></p>
                 <p class="detail-price" id="detailPrice"></p>
-                <div class="size-row detail-size-row" id="detailSizes" style="justify-content:flex-start; padding:0; margin-bottom:14px;"></div>
-                <div class="qty-stepper" style="margin-bottom:22px;">
+                <div class="size-row detail-size-row" id="detailSizes"></div>
+                <div class="qty-stepper detail-qty">
                     <button class="qty-btn" onclick="detailQty(-1)">−</button>
                     <span id="detailQty">1</span>
                     <button class="qty-btn" onclick="detailQty(1)">+</button>
@@ -2677,6 +2715,15 @@
 
 /* ===== hero scroll engine: bottle stays fixed, only the text and the button change ===== */
 (function(){
+  /* طبقة الحبيبات السينمائية */
+  (function(){
+    if(document.querySelector('.fx-grain')) return;
+    var g = document.createElement('div');
+    g.className = 'fx-grain';
+    g.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(g);
+  })();
+
   var pin  = document.getElementById('heroPin');
   var s1   = document.getElementById('heroSection');
   var prods= document.getElementById('productsSection');
@@ -2731,8 +2778,8 @@
       baseCenter = vis.offsetTop + vis.offsetHeight / 2;
       var im = vis.querySelector('.perfume-img');
       imgH = (im && im.offsetHeight) ? im.offsetHeight : vis.offsetHeight;
-      sEnd = (0.55 * vh) / imgH;
-      tyEnd = (0.53 * vh) - baseCenter;
+      sEnd = (0.60 * vh) / imgH;
+      tyEnd = (0.575 * vh) - baseCenter;
     }
   }
 
@@ -2745,14 +2792,14 @@
     }
     /* المشهد الأول: زجاجة ضخمة مقطوعة. المشهد التاني: بترجع لحجمها الطبيعي */
     if(vis){
-      var sh = smooth(rng(p, 0.04, 0.30));
+      var sh = smooth(rng(p, 0.015, 0.24));
       var sc = 1 - (1 - sEnd) * sh;
       var ty = tyEnd * sh;
       vis.style.transform = 'translate3d(0,' + ty.toFixed(1) + 'px,0) scale(' + sc.toFixed(3) + ')';
     }
     /* الكلام بيظهر مرة واحدة بأنيميشن متدرّج، ويرجع يتخبى لو رجع لفوق */
-    if(p > 0.20 && !revealed){ revealed = true; s1.classList.add('reveal-on'); }
-    else if(p < 0.14 && revealed){ revealed = false; s1.classList.remove('reveal-on'); }
+    if(p > 0.012 && !revealed){ revealed = true; s1.classList.add('reveal-on'); }
+    else if(p < 0.004 && revealed){ revealed = false; s1.classList.remove('reveal-on'); }
   }
 
   function frame(){
