@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Work+Sans:ital,wght@0,100..900;1,100..900&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261225b">
-  <script src="i18n.js?v=20261225b"></script>
+  <link rel="stylesheet" href="style.css?v=20261225c">
+  <script src="i18n.js?v=20261225c"></script>
 </head>
 <body class="work-sans">
 
@@ -248,9 +248,15 @@
           </div>
 
           <div class="form-group">
-            <label for="phone" class="form-label">Phone Number (Optional)</label>
-            <input type="tel" id="phone" name="phone" class="form-input" placeholder="+20 1XX XXX XXXX" autocomplete="tel" aria-describedby="phoneError">
+            <label for="phone" class="form-label">Phone Number *</label>
+            <input type="tel" id="phone" name="phone" class="form-input" placeholder="+20 1XX XXX XXXX" required autocomplete="tel" aria-describedby="phoneError">
             <span class="form-error" id="phoneError" aria-live="polite"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="registerAddress" class="form-label">Delivery Address *</label>
+            <textarea id="registerAddress" name="address" class="form-input form-textarea" placeholder="Building, Street, Area" required rows="2" aria-describedby="registerAddressError"></textarea>
+            <span class="form-error" id="registerAddressError" aria-live="polite"></span>
           </div>
 
           <div class="form-group">
@@ -483,8 +489,8 @@
     </div>
   </dialog>
 
-  <script src="auth-state.js?v=20261225b"></script>
-  <script src="data-manager.js?v=20261225b"></script>
-  <script src="script.js?v=20261225b"></script>
+  <script src="auth-state.js?v=20261225c"></script>
+  <script src="data-manager.js?v=20261225c"></script>
+  <script src="script.js?v=20261225c"></script>
 </body>
 </html>

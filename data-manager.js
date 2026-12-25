@@ -245,6 +245,15 @@
 
   const getClientById = (id) => getClients().find(c => c.id === id);
 
+  const getClientByPhone = (phone) => {
+    const needle = String(phone || '').replace(/\D/g, '');
+    if (!needle) return undefined;
+    return getClients().find(c => {
+      const digits = String(c.phone || '').replace(/\D/g, '');
+      return digits && (digits === needle || digits.slice(-9) === needle.slice(-9));
+    });
+  };
+
   const getClientByEmail = (email) => {
     const needle = String(email || '').trim().toLowerCase();
     if (!needle) return undefined;
@@ -288,7 +297,11 @@
   const registerClient = async (clientData) => {
     const email = (clientData.email || '').trim().toLowerCase();
     if (email && getClientByEmail(email)) {
-      return { success: false, error: 'هذا البريد الإلكتروني مسجل بالفعل' };
+      return { success: false, duplicate: true, client: getClientByEmail(email), error: 'هذا البريد الإلكتروني مسجل بالفعل' };
+    }
+    const samePhone = getClientByPhone(clientData.phone);
+    if (samePhone) {
+      return { success: false, duplicate: true, client: samePhone, error: 'هذا الرقم مسجل بالفعل' };
     }
 
     const client = {
@@ -297,6 +310,7 @@
       lastName: clientData.lastName.trim(),
       email: email,
       phone: clientData.phone?.trim() || '',
+      address: (clientData.address || '').trim(),
       password: await hashPassword(clientData.password),
       newsletter: clientData.newsletter || false,
       createdAt: new Date().toISOString(),

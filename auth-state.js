@@ -69,6 +69,24 @@ var DARK_LEADS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwxrV5pUAQIHL
     } catch (e) {}
   }
 
+  function normalizePhone(phone) {
+    var digits = String(phone || '').replace(/\D/g, '');
+    if (digits.indexOf('20') === 0 && digits.length >= 12) digits = '0' + digits.slice(2);
+    return digits;
+  }
+
+  function findLeadByPhone(phone) {
+    var needle = normalizePhone(phone);
+    if (!needle) return null;
+    var list = read(CLIENTS, []);
+    for (var i = 0; i < list.length; i++) {
+      if (normalizePhone(list[i].phone) === needle) return normalize(list[i]);
+    }
+    var current = normalize(read(CURRENT, null)) || normalize(read(LEGACY, null));
+    if (current && normalizePhone(current.phone) === needle) return current;
+    return null;
+  }
+
   function getLeads() {
     var seen = {};
     var leads = [];
@@ -121,6 +139,8 @@ var DARK_LEADS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwxrV5pUAQIHL
     setUser: setUser,
     logout: logout,
     getLeads: getLeads,
+    findLeadByPhone: findLeadByPhone,
+    normalizePhone: normalizePhone,
     sendLead: sendLead,
     keys: { current: CURRENT, legacy: LEGACY, clients: CLIENTS }
   };

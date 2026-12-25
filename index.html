@@ -812,7 +812,7 @@
         });
     </script>
 
-    <script src="auth-state.js?v=20261225b"></script>
+    <script src="auth-state.js?v=20261225c"></script>
     <script>
         const perfumeStage = document.getElementById('perfumeStage');
         const card3D = document.getElementById('perfumeCard3D');
@@ -1093,10 +1093,14 @@
             const address = document.getElementById('userAddress').value.trim();
             if(!name || !phone || !address) return alert(currentLang === 'ar' ? 'برجاء إدخال الاسم، رقم الهاتف، وعنوان التوصيل' : 'Please enter name, phone, and address');
             if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return alert(currentLang === 'ar' ? 'البريد الإلكتروني غير صحيح' : 'Please enter a valid email address');
+            const alreadyKnown = window.AuthState && window.AuthState.findLeadByPhone
+                ? window.AuthState.findLeadByPhone(phone)
+                : null;
             user = window.AuthState
                 ? window.AuthState.setUser({ name: name, phone: phone, address: address, email: email })
                 : { name: name, phone: phone, address: address, email: email };
-            if (window.AuthState && window.AuthState.sendLead) {
+            // نفس الرقم مسجل قبل كده؟ نحدّث بياناته هنا ومش بنبعت صف جديد
+            if (!alreadyKnown && window.AuthState && window.AuthState.sendLead) {
                 window.AuthState.sendLead({ name: name, phone: phone, email: email, source: 'index-checkout' });
             }
             document.getElementById('loginBtn').innerText = user.name || name;

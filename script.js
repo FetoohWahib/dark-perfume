@@ -376,6 +376,7 @@
       lastName: formData.get('lastName'),
       email: (formData.get('email') || '').trim(),
       phone: (formData.get('phone') || '').trim(),
+      address: (formData.get('address') || '').trim(),
       password: formData.get('password'),
       newsletter: formData.get('newsletter') === 'on'
     };
@@ -394,6 +395,16 @@
         });
       }
       showToast(`Account created successfully! Welcome, ${result.client.firstName}!`, 'success');
+      closeModal(modals.register);
+      form.reset();
+      updateAuthUI();
+    } else if (result.duplicate && result.client) {
+      // نفس رقم الموبايل مسجل قبل كده: ندخله على حسابه القديم من غير صف جديد
+      const safe = { ...result.client };
+      delete safe.password;
+      window.DarkPerfumesData.setCurrentClient(safe);
+      if (window.AuthState) window.AuthState.setUser(safe);
+      showToast('عندك حساب بالفعل بنفس الرقم — سجلنا دخولك عليه', 'info');
       closeModal(modals.register);
       form.reset();
       updateAuthUI();
