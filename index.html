@@ -1046,11 +1046,11 @@
         html[dir="ltr"] .mobile-menu a.active { padding-right: 0; padding-left: 8px; }
     
         /* ===== scene flip: two static scenes, motion only at the transition ===== */
-        #heroPin { position: relative; height: 155vh; height: 155svh; }
+        #heroPin { position: relative; height: 180vh; height: 180svh; }
         #heroStage { position: sticky; top: 0; height: 100vh; height: 100svh; will-change: transform; }
         .hero { position: absolute !important; top: 0; left: 0; right: 0; height: 100vh !important; height: 100svh !important;
                 min-height: 0 !important; will-change: opacity; }
-        #heroScene2 { opacity: 0; visibility: hidden; }
+        #heroScene2 { opacity: 0; visibility: hidden; display: none !important; }
         .hero2 .hero-content-wrapper { display: flex !important; flex-direction: column !important;
                 justify-content: center !important; align-items: center !important; text-align: center;
                 gap: 0; position: absolute; inset: 0; width: 100%; height: 100%;
@@ -1079,7 +1079,18 @@
         }
         /* ===== v6: زجاجة واحدة بنفس المكان في المشهدين — مفيش تكبير ولا حركة وقت الانتقال ===== */
         #heroSection, #heroScene2 { overflow: hidden; }
-        #heroSection .perfume-float, #heroScene2 .perfume-float { animation: none !important; }
+        /* حركة هادية للزجاجة: لفّة خفيفة حوالين نفسها + طفو بسيط */
+        @keyframes bottleTurn { 0%,100% { transform: perspective(1600px) rotateY(-4.5deg) rotate(-.4deg); }
+                                50%     { transform: perspective(1600px) rotateY(4.5deg) rotate(.4deg); } }
+        @keyframes bottleFloat { 0%,100% { transform: translate3d(0,0,0); } 50% { transform: translate3d(0,-9px,0); } }
+        #heroSection .perfume-float, #heroScene2 .perfume-float { animation: bottleFloat 11s ease-in-out infinite !important; }
+        #heroSection .perfume-img-wrap, #heroScene2 .perfume-img-wrap {
+            animation: bottleTurn 22s ease-in-out infinite; transform-style: preserve-3d; will-change: transform;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #heroSection .perfume-float, #heroScene2 .perfume-float,
+            #heroSection .perfume-img-wrap, #heroScene2 .perfume-img-wrap { animation: none !important; }
+        }
         #heroSection .perfume-img-wrap::before, #heroSection .perfume-img-wrap::after,
         #heroScene2 .perfume-img-wrap::before, #heroScene2 .perfume-img-wrap::after { animation: none !important; }
         #heroSection .hero-content-wrapper, #heroScene2 .hero-content-wrapper {
@@ -1093,8 +1104,8 @@
             display: flex; align-items: center; justify-content: center;
             margin: 0; padding: 0; opacity: 1; transform-origin: 50% 50%;
         }
-        /* المشهد الأول: زجاجة كبيرة قوي — بتغطي الكلام اللي وراها */
-        #heroSection .hero-visual { top: 13vh; height: 76vh; max-height: 76vh; z-index: 3; }
+        /* الزجاجة ثابتة في مكانها وحجمها طول الوقت */
+        #heroSection .hero-visual { top: 21vh; height: 66vh; max-height: 66vh; z-index: 3; }
         #heroScene2 .hero-visual { z-index: 1; }
         #heroSection .perfume-stage, #heroSection .perfume-float,
         #heroScene2 .perfume-stage, #heroScene2 .perfume-float { height: 100%; }
@@ -1103,16 +1114,15 @@
             max-height: 100% !important; max-width: min(90vw, 720px) !important;
             width: auto; transform: none !important;
         }
-        /* المشهد الأول: الكلام ورا الزجاجة (الزجاجة الكبيرة بتغطيه) */
+        /* الكلام: العنوان فوق الزجاجة، والسطر تحت الزجاجة — بيظهروا مع السكرول */
         #heroSection .hero-text {
-            position: absolute; left: 0; right: 0; top: 44vh; bottom: auto;
-            width: 100%; max-width: 620px; margin: 0 auto; padding: 0 clamp(14px, 4vw, 40px);
-            text-align: center; z-index: 1; opacity: .9;
-            transform-origin: 50% 50%;
+            position: absolute; inset: 0; left: 0; right: 0; top: 0; bottom: 0;
+            width: 100%; max-width: none; margin: 0; padding: 0;
+            text-align: center; z-index: 1; opacity: 1;
         }
-        /* زرار تصفح المجموعة برة الكلام وفوق الزجاجة عشان يفضل ظاهر ومتضغط */
+        /* زرار تصفح المجموعة في نفس مكان السطر، بيختفي لما الكلام يظهر */
         #heroSection .hero-cta {
-            position: absolute; left: 0; right: 0; bottom: clamp(14px, 3vh, 34px);
+            position: absolute; left: 0; right: 0; bottom: 4.5vh;
             z-index: 6; text-align: center;
         }
         #heroSection .perfume-card-3d, #heroScene2 .perfume-card-3d {
@@ -1135,8 +1145,56 @@
         }
         #heroSection .perfume-card-3d.is-zoomed,
         #heroScene2 .perfume-card-3d.is-zoomed { transform: scale(1.02) !important; }
-        #heroSection .hero-title { font-size: clamp(1.05rem, 1.9vw, 1.6rem) !important; margin-bottom: 6px; line-height: 1.4; }
-        #heroSection .hero-desc { font-size: clamp(.72rem, .95vw, .9rem) !important; margin-bottom: 0; line-height: 1.7; }
+        #heroSection .hero-title {
+            position: absolute; left: 0; right: 0; top: 9.8vh; margin: 0; padding: 0 4vw;
+            font-size: clamp(1.85rem, 3.6vw, 3.05rem) !important; line-height: 1.2;
+            color: #ffffff; font-weight: 800; letter-spacing: .2px;
+            text-shadow: 0 2px 8px #000, 0 0 22px rgba(0,0,0,.95), 0 0 44px rgba(0,0,0,.75);
+        }
+        #heroSection .hero-title .hw { color: #ffffff; font-style: normal; }
+        #heroSection .hero-title .hw > span { font-style: normal; color: #ffdf8a; }
+        /* خط عربي فخم للعنوان */
+        html[lang="ar"] #heroSection .hero-title {
+            font-family: 'Cairo', 'Inter', sans-serif; font-weight: 900;
+            line-height: 1.42; letter-spacing: 0; padding-top: .06em;
+        }
+        html[lang="ar"] #heroSection .hero-desc { font-family: 'Cairo', sans-serif; font-weight: 500; }
+        #heroSection .hero-desc {
+            position: absolute; left: 0; right: 0; bottom: 5.5vh; margin: 0 auto; padding: 0 6vw;
+            max-width: 900px;
+            font-size: clamp(1rem, 1.2vw, 1.18rem) !important; line-height: 1.9;
+            color: rgba(255,255,255,.94); font-weight: 500; letter-spacing: .2px;
+            text-shadow: 0 1px 3px #000, 0 0 18px rgba(0,0,0,.95);
+        }
+        /* ===== الظهور المتدرّج: الكلام بيطلع من ورا الزجاجة كلمة كلمة ===== */
+        #heroSection .hero-title .hw {
+            display: inline-block; opacity: 0; will-change: transform, opacity, filter;
+            transform: translate3d(0, 150px, 0) scale(.93); filter: blur(7px);
+        }
+        #heroSection .hero-desc { opacity: 0; transform: translate3d(0, -26px, 0); }
+        @keyframes wordIn {
+            0%   { opacity: 0; transform: translate3d(0, 150px, 0) scale(.93); filter: blur(7px); }
+            38%  { opacity: 1; }
+            100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
+        }
+        @keyframes descIn {
+            0%   { opacity: 0; transform: translate3d(0, -26px, 0); filter: blur(7px); }
+            100% { opacity: 1; transform: translate3d(0, 0, 0); filter: blur(0); }
+        }
+        #heroSection.reveal-on .hero-title .hw {
+            animation: wordIn 1.15s cubic-bezier(.16,1,.3,1) both;
+            animation-delay: calc(var(--i) * .17s + .06s);
+        }
+        #heroSection.reveal-on .hero-desc {
+            animation: descIn 1.15s cubic-bezier(.16,1,.3,1) both;
+            animation-delay: calc(var(--n, 3) * .17s + .55s);
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #heroSection .hero-title .hw, #heroSection .hero-desc {
+                animation: none !important; opacity: 0; transform: none; filter: none;
+            }
+            #heroSection.reveal-on .hero-title .hw, #heroSection.reveal-on .hero-desc { opacity: 1; }
+        }
         #heroSection .hero-cta .btn-gold { font-size: .72rem; padding: 8px 22px; opacity: .9; }
         /* المشهد التاني: كلام كبير فوق الزجاجة */
         #heroScene2 .hero-text {
@@ -1172,24 +1230,21 @@
         }
         @media (max-width: 992px) {
             /* موبايل: مسافة أقصر للمشاهد = سحب واحد بيقلب المشهد */
-            #heroPin { height: 150vh; height: 150svh; }
-            #heroScene2 .hero-visual { top: 18vh; height: 56vh; max-height: 56vh; }
-            #heroSection .hero-visual { top: 10vh; height: 72vh; max-height: 72vh; }
+            #heroPin { height: 185vh; height: 185svh; }
+            #heroSection .hero-visual { top: 18vh; height: 66vh; max-height: 66vh; }
             #heroSection .hero-title { font-size: 1.1rem !important; }
             #heroSection .hero-desc { font-size: .74rem !important; }
-            /* موبايل: كلام المشهد الأول اتشال — الكلام يظهر في المشهد التاني بس */
-            #heroSection .hero-title, #heroSection .hero-desc { display: none !important; }
-            #heroSection .hero-text { opacity: 1; bottom: clamp(18px, 4vh, 42px); }
-            #heroSection .btn-gold { font-size: .8rem; padding: 10px 26px; opacity: .95; }
-            #heroScene2 .hero-text { top: 46vh; }
-            #heroScene2 .hero-title { font-size: clamp(1.62rem, 7vw, 2.05rem) !important; letter-spacing: .2px; }
+            /* موبايل: زرار تصفح المجموعة مش بيظهر خالص */
+            #heroSection .hero-cta { display: none !important; }
+            #heroSection .hero-title { top: 8.6vh; font-size: clamp(1.45rem, 6.6vw, 1.9rem) !important; }
+            #heroSection .hero-desc { bottom: 9vh; font-size: .9rem !important; padding: 0 10vw; line-height: 1.85; }
             #heroScene2 .hero-title span { color: #ffe7a6 !important; }
             #heroScene2 .hero-desc {
-                font-size: 1rem !important; line-height: 1.7 !important; color: #ffffff !important; font-weight: 600 !important;
+                font-size: .92rem !important; line-height: 1.65 !important; color: #ffffff !important; font-weight: 600 !important;
                 text-shadow: 0 2px 5px rgba(0,0,0,1), 0 0 14px rgba(0,0,0,1), 0 0 26px rgba(0,0,0,.95) !important;
             }
             #heroSection .perfume-img {
-                max-width: 97vw !important;
+                max-width: 86vw !important;
                 filter: drop-shadow(0 18px 30px rgba(0,0,0,.9)) !important;
             }
             #heroScene2 .perfume-img {
@@ -1210,7 +1265,7 @@
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
     document.documentElement.classList.add('js');
-    window.DARK_BUILD = '20261225br';
+    window.DARK_BUILD = '20261225bv';
     (function () {
         var KEY = 'dark_build_reload';
         try {
@@ -2622,81 +2677,81 @@
   }, true);
 })();
 
-/* ===== scene flip engine: still scenes, movement only during the transition ===== */
+/* ===== hero scroll engine: bottle stays fixed, only the text and the button change ===== */
 (function(){
-  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var pin  = document.getElementById('heroPin');
-  var stage= document.getElementById('heroStage');
   var s1   = document.getElementById('heroSection');
-  var s2   = document.getElementById('heroScene2');
   var prods= document.getElementById('productsSection');
-  var s1t  = s1.querySelector('.hero-text'), s2t = s2.querySelector('.hero-text');
-  var vis  = [s1.querySelector('.hero-visual'), s2.querySelector('.hero-visual')];
-  var prodsTop = 0;
-  if(!pin || !stage || !s1 || !s2 || reduce) return;
+  if(!pin || !s1) return;
+  var s2 = document.getElementById('heroScene2');
+  if(s2){ s2.style.display = 'none'; }
+  var title = s1.querySelector('.hero-title');
+  var desc  = s1.querySelector('.hero-desc');
+  var cta   = s1.querySelector('.hero-cta');
+  var revealed = false;
 
-  var vh=0, pinTop=0, pinSpan=1, target=0, cur=0, running=false, idle=false, shrinkEnd=0.816;
+  /* تقسيم العنوان لكلمات عشان كل كلمة تظهر لوحدها */
+  function splitTitle(){
+    if(!title || title.querySelector('.hw')) return;
+    var parts = title.innerHTML.split(/\s+/).filter(Boolean);
+    if(!parts.length) return;
+    var out = [], i;
+    for(i = 0; i < parts.length; i++){
+      out.push('<span class="hw" style="--i:' + i + '">' + parts[i] + '</span>');
+    }
+    title.innerHTML = out.join(' ');
+    if(desc) desc.style.setProperty('--n', parts.length);
+  }
+  splitTitle();
+  if(title && window.MutationObserver){
+    new MutationObserver(function(){ if(!title.querySelector('.hw')) splitTitle(); }).observe(title, {childList:true});
+  }
+  var _applyLang = window.applyLanguage;
+  if(typeof _applyLang === 'function'){
+    window.applyLanguage = function(){
+      var r = _applyLang.apply(this, arguments);
+      splitTitle();
+      if(desc) desc.style.setProperty('--n', (title && title.querySelectorAll('.hw').length) || 3);
+      return r;
+    };
+  }
 
+  var vh=0, pinTop=0, pinSpan=1, cur=0, running=false, prodsTop=0;
   function clamp(v,a,b){return v<a?a:v>b?b:v;}
   function smooth(t){t=clamp(t,0,1);return t*t*(3-2*t);}
   function rng(p,a,b){return clamp((p-a)/(b-a),0,1);}
 
   function metrics(){
-    vh = (stage && stage.offsetHeight) || window.innerHeight || document.documentElement.clientHeight;
+    vh = window.innerHeight || document.documentElement.clientHeight;
     pinTop = pin.offsetTop;
     pinSpan = Math.max(1, pin.offsetHeight - vh);
     if(prods) prodsTop = prods.offsetTop;
-    /* نسبة تصغير زجاجة المشهد الأول لحد حجمها الطبيعي في المشهد التاني */
-    shrinkEnd = (window.innerWidth <= 992) ? 0.82 : (62/76);
+  }
+
+  function apply(p){
+    var out = smooth(rng(p, 0.01, 0.17));
+    if(cta){
+      cta.style.opacity = (1 - out).toFixed(3);
+      cta.style.transform = 'translate3d(0,' + (out*8).toFixed(1) + 'px,0) scale(' + (1 - out*0.05).toFixed(3) + ')';
+      cta.style.pointerEvents = out > 0.55 ? 'none' : 'auto';
+    }
+    /* الكلام بيظهر مرة واحدة بأنيميشن متدرّج، ويرجع يتخبى لو رجع لفوق */
+    if(p > 0.20 && !revealed){ revealed = true; s1.classList.add('reveal-on'); }
+    else if(p < 0.14 && revealed){ revealed = false; s1.classList.remove('reveal-on'); }
   }
 
   function frame(){
     var y = window.pageYOffset || document.documentElement.scrollTop || 0;
-
-    /* nothing to do while the scene stack is off screen */
-    if(y < pinTop - vh || y > pinTop + pinSpan + vh){
-      idle = true; running = false; return;
-    }
-    idle=false;
-
+    if(y < pinTop - vh || y > pinTop + pinSpan + vh){ running = false; return; }
     var p = clamp((y - pinTop) / pinSpan, 0, 1);
-    target = p;
-    cur = p; /* 1:1 with the finger: no smoothing, no drag */
-
-    /* حركة لفوق مع النزول ولتحت مع الطلوع (parallax خفيف على طبقة واحدة) */
-    var shift = -(clamp(y - pinTop, 0, pinSpan)) * 0.30;
-    stage.style.transform = 'translate3d(0,' + shift.toFixed(1) + 'px,0)';
-
-    /* one transition between the two still scenes */
-    var t = smooth(rng(cur, 0.0, (window.innerWidth <= 992 ? 0.34 : 0.30)));
-    s1.style.opacity = (1 - t).toFixed(3);
-    s2.style.opacity = t.toFixed(3);
-    s1.style.visibility = t > 0.995 ? 'hidden' : 'visible';
-    s2.style.visibility = t < 0.005 ? 'hidden' : 'visible';
-    /* الزجاجة تنزل مع السكرول، والكلام الصغير يكبر مرة واحدة */
-    var dy = (vh * 0.045 * t).toFixed(1);
-    var sc = (1 - (1 - shrinkEnd) * t).toFixed(3);
-    if(vis[0]) vis[0].style.transform = 'translate3d(0,' + dy + 'px,0) scale(' + sc + ')';
-    if(vis[1]) vis[1].style.transform = 'translate3d(0,' + dy + 'px,0)';
-    if(s1t) s1t.style.transform = 'scale(' + (1 + 0.16*t).toFixed(3) + ')';
-    if(s2t){
-      var t2 = smooth(rng(t, 0.55, 1));
-      s2t.style.transform = 'translate3d(0,' + ((1 - t2) * -80).toFixed(1) + 'px,0) scale(' + (0.88 + 0.12*t2).toFixed(3) + ')';
-      s2t.style.opacity = t2.toFixed(3);
-    }
-
-    /* قسم العطور بيطلع كسلايد فوق المشهد المثبّت — مفيش تلاشي فاضي */
-
+    cur = p;
+    apply(p);
     running = false;
   }
-
-  function onScroll(){
-    if(!running){ running = true; requestAnimationFrame(frame); }
-  }
-
+  function onScroll(){ if(!running){ running = true; requestAnimationFrame(frame); } }
   window.addEventListener('scroll', onScroll, {passive:true});
   window.addEventListener('resize', function(){ metrics(); onScroll(); });
-  metrics(); onScroll();
+  metrics(); apply(0);
 
   window.scrollToProducts = function(){
     var target = prods ? (prodsTop - 40) : (pinTop + pinSpan + 2);
