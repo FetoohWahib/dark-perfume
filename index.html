@@ -1086,13 +1086,18 @@
             .wa-float { left: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); min-height: 46px; padding: 10px 16px; font-size: 0.9rem; }
             .wa-float svg { width: 20px; height: 20px; }
             .grid-toggle { display: inline-flex; }
-            .grid.grid-2 { grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 0 2px; }
+            .grid.grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 0 2px; }
+            /* وضع الكارت الواحد: عمود واحد مهما كان عرض الشاشة أو حجم الخط */
+            .grid:not(.grid-2) { grid-template-columns: 1fr; }
             .grid.grid-2 .card { padding-bottom: 16px; border-radius: 16px; }
             /* match the frame corner to the card corner in 2-col mode (16px) - frame only, card untouched */
             .grid.grid-2 .card-img-wrapper,
             .grid.grid-2 .card-img-clip,
             .grid.grid-2 .card-frame { border-radius: 16px 16px 0 0; }
             .grid.grid-2 .card-img-wrapper { height: 150px; }
+            /* الصورة تملأ الإطار بالعرض في وضع الكارتين — مفيش شرايح على الجنبين */
+            .grid.grid-2 .card-img { object-fit: cover; transform: scale(1); }
+            .grid.grid-2 .card:hover .card-img { transform: scale(1.09) rotate(2deg); }
             .grid.grid-2 .card-title { font-size: 0.82rem; }
             .grid.grid-2 .card-latin { font-size: 0.66rem; margin-bottom: 8px; }
             .grid.grid-2 .card-price { font-size: 0.8rem; margin-bottom: 10px; }
@@ -1452,7 +1457,7 @@
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
     document.documentElement.classList.add('js');
-    window.DARK_BUILD = '20261225ds';
+    window.DARK_BUILD = '20261225dt';
     (function () {
         var KEY = 'dark_build_reload';
         try {
