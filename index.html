@@ -761,7 +761,7 @@
             header { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
             .perfume-img-wrap::before { filter: blur(10px); }
         }
-        html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h, 61px) + 14px); }
+        html { scroll-behavior: smooth; }
         #heroSection .hero-title, #heroSection .hero-desc { will-change: opacity, transform; }
 
         /* موشن بلور خفيف وقت السكرول السريع — ديسكتوب بس، وبيرجع صفر أول ما السكرول يهدى */
@@ -1001,21 +1001,40 @@
                 gap: 15px;
                 padding: 0 5px;
             }
-            .card-img-wrapper { height: 200px; }
+            .card-img-wrapper { height: 300px; }
             .card-title { font-size: 1rem; }
             .card-price { font-size: 0.95rem; }
             .modal { width: 100%; height: 100%; border-radius: 0; }
         }
 
-        /* الموبايل: عطور الصفحة الرئيسية كارت واحد في السطر، فوق بعض
-           (نفس ارتفاع صورة الكارت بتاع صفحة المنتجات بالظبط — كارت واحد لكل الصفحات) */
+        /* الموبايل: عطور الصفحة الرئيسية كارت واحد في السطر، فوق بعض */
         @media (max-width: 992px) {
             #featuredGrid { grid-template-columns: 1fr; }
+            #featuredGrid .card-img-wrapper { height: 300px; }
+        }
+
+        /* الموبايل: مقاسات كارت المنتج بالبكسل الثابت — متتغيرش لو المستخدم كبّر أو صغّر خط المتصفح/النظام */
+        @media (max-width: 992px) {
+            .card-title { font-size: 16px; }
+            .card-price { font-size: 15.2px; }
+            .card-latin { font-size: 13.6px; }
+            .size-hint { font-size: 12.8px; }
+            .size-pill { font-size: 13.6px; }
+            .badge-out { font-size: 11.5px; }
+            .card .btn-gold { font-size: 16px !important; }
+        }
+        @media (max-width: 760px) {
+            .grid.grid-2 .card-title { font-size: 13.1px; }
+            .grid.grid-2 .card-latin { font-size: 10.6px; }
+            .grid.grid-2 .card-price { font-size: 12.8px; }
+            .grid.grid-2 .size-pill { font-size: 10.2px; }
+            .grid.grid-2 .badge-out { font-size: 9.6px; }
+            .grid.grid-2 .btn-gold { font-size: 12.2px !important; }
         }
 
         @media (max-width: 420px) {
             .grid { grid-template-columns: 1fr; }
-            .card-img-wrapper { height: 260px; }
+            .card-img-wrapper { height: 300px; }
         }
 
 
@@ -1429,7 +1448,7 @@
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
     document.documentElement.classList.add('js');
-    window.DARK_BUILD = '20261225dl';
+    window.DARK_BUILD = '20261225dn';
     (function () {
         var KEY = 'dark_build_reload';
         try {
