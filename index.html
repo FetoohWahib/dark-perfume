@@ -1086,7 +1086,8 @@
             .wa-float { left: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); min-height: 46px; padding: 10px 16px; font-size: 0.9rem; }
             .wa-float svg { width: 20px; height: 20px; }
             .grid-toggle { display: inline-flex; }
-            .grid.grid-2 { grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 0 2px; }
+            /* مسافة واضحة بين الكارتين في الصف — عشان الزوايا المدورة والحدود تبان منفصلة */
+            .grid.grid-2 { grid-template-columns: repeat(2, 1fr); gap: 18px; padding: 0 2px; }
             .grid.grid-2 .card { padding-bottom: 16px; border-radius: 16px; }
             .grid.grid-2 .card-img-wrapper { height: 150px; }
             .grid.grid-2 .card-title { font-size: 0.82rem; }
@@ -1448,7 +1449,7 @@
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
     document.documentElement.classList.add('js');
-    window.DARK_BUILD = '20261225dn';
+    window.DARK_BUILD = '20261225dp';
     (function () {
         var KEY = 'dark_build_reload';
         try {
