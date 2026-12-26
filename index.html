@@ -761,7 +761,7 @@
             header { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
             .perfume-img-wrap::before { filter: blur(10px); }
         }
-        html { scroll-behavior: smooth; }
+        html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h, 61px) + 14px); }
         #heroSection .hero-title, #heroSection .hero-desc { will-change: opacity, transform; }
 
         /* موشن بلور خفيف وقت السكرول السريع — ديسكتوب بس، وبيرجع صفر أول ما السكرول يهدى */
@@ -1007,10 +1007,10 @@
             .modal { width: 100%; height: 100%; border-radius: 0; }
         }
 
-        /* الموبايل: عطور الصفحة الرئيسية كارت واحد في السطر، فوق بعض */
+        /* الموبايل: عطور الصفحة الرئيسية كارت واحد في السطر، فوق بعض
+           (نفس ارتفاع صورة الكارت بتاع صفحة المنتجات بالظبط — كارت واحد لكل الصفحات) */
         @media (max-width: 992px) {
             #featuredGrid { grid-template-columns: 1fr; }
-            #featuredGrid .card-img-wrapper { height: 300px; }
         }
 
         @media (max-width: 420px) {
@@ -1429,7 +1429,7 @@
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
     document.documentElement.classList.add('js');
-    window.DARK_BUILD = '20261225dk';
+    window.DARK_BUILD = '20261225dl';
     (function () {
         var KEY = 'dark_build_reload';
         try {
