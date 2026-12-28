@@ -1661,6 +1661,12 @@
         } catch (e) {}
     })();
     </script>
+<style id="hdr-order-fix">
+/* الهيدر: زرار الوضع دايمًا لجوه (جنب اللوجو)، والسلة دايمًا على الطرف — في العربي والإنجليزي */
+html[dir="ltr"] .header-actions .cart-trigger{ order:0 !important; }
+html[dir="ltr"] .header-actions #themeToggle{ order:1 !important; }
+html[dir="ltr"] .header-actions .action-btn{ order:2 !important; }
+</style>
 </head>
 <body>
 
