@@ -27,14 +27,8 @@
     <meta name="twitter:description" content="عطور عالمية أصلية بأحجام 30 و50 و100 مل — أسعار مناسبة، توصيل سريع، والدفع عند الاستلام.">
     <meta name="twitter:image" content="https://fetoohwahib.github.io/dark-perfume/images/og-cover.jpg">
     <script>
-      /* الريفريش يبدأ من أول الصفحة (قبل أي سكرول) مش من مكان السكرول القديم */
-      if ('scrollRestoration' in history) { history.scrollRestoration = 'manual'; }
-      (function(){
-        function toTop(){ if(!location.hash){ window.scrollTo({top:0, left:0, behavior:'instant'}); } }
-        toTop();
-        window.addEventListener('load', toTop);
-        window.addEventListener('pageshow', function(e){ if(e.persisted) toTop(); });
-      })();
+      /* الريفريش بيرجّع العميل لنفس مكان السكرول اللي كان فيه (مش لأول الصفحة) */
+      if ('scrollRestoration' in history) { history.scrollRestoration = 'auto'; }
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
