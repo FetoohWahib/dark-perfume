@@ -3587,6 +3587,26 @@ html[data-theme="light"] #cartModal .item-remove{ color:#b3261e !important; }
       sync();
     })();
     </script>
+
+    <!-- المحتوى ما يعدّيش تحت الهيدر: مسافة سكرول بقيمة ارتفاع الهيدر نفسه -->
+    <style id="scroll-pad">
+      html{scroll-padding-top:var(--hdr-h,64px)}
+      section[id],div[id].page-view,h1,h2,h3{scroll-margin-top:var(--hdr-h,64px)}
+    </style>
+    <script>
+    (function(){
+      var hdr = document.getElementById('mainHeader');
+      if (!hdr) return;
+      function set(){
+        var h = Math.round(hdr.getBoundingClientRect().height);
+        if (h > 0) document.documentElement.style.setProperty('--hdr-h', h + 'px');
+      }
+      set();
+      window.addEventListener('resize', set);
+      window.addEventListener('load', set);
+      if (window.MutationObserver) { new MutationObserver(set).observe(hdr, { attributes: true }); }
+    })();
+    </script>
 </body>
 
 </html>
