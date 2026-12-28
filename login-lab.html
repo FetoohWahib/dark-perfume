@@ -1628,6 +1628,10 @@
         .auth-msg.ok { background: rgba(212,175,55,.12); border: 1px solid rgba(212,175,55,.45); color: #f0d27a; }
         .auth-switch { text-align: center; margin: 14px 0 0; font-size: .9rem; color: var(--text-muted); cursor: pointer; }
         .auth-switch span { color: var(--gold-main); }
+/* ===== login lab fixes ===== */
+        .auth-modal { align-items: flex-start; overflow-y: auto; padding-top: 59px; }
+        .auth-container input { text-align: right; }
+        .auth-container input[type="tel"] { direction: ltr; text-align: right; }
 </style>
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
@@ -1883,7 +1887,7 @@
             </div>
             <div id="authLoginBox" style="display:none">
                 <input type="tel" id="loginPhone" placeholder="رقم الهاتف" inputmode="numeric" pattern="[0-9+\-\s]*" autocomplete="tel">
-                <input type="tel" id="loginPin" placeholder="الكود (٤ أرقام)" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="one-time-code">
+                <input type="tel" id="loginPin" placeholder="كود الدخول (٤ أرقام)" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="one-time-code">
                 <button class="btn-gold" style="width: 100%;" onclick="pinLogin()">دخول</button>
                 <p class="auth-switch" onclick="switchAuthMode('signup')">لسه جديد؟ <span>سجّل بياناتك</span></p>
             </div>
