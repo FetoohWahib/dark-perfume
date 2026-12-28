@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<script>(function(){try{var t=localStorage.getItem('dark-theme');if(t!=='light'&&t!=='dark'){t='dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<script>(function(){var t='dark';try{localStorage.removeItem('dark-theme');var mq=window.matchMedia;if(mq){var d=mq('(prefers-color-scheme: dark)').matches,l=mq('(prefers-color-scheme: light)').matches;if(l&&!d)t='light';}}catch(e){}document.documentElement.setAttribute('data-theme',t);})();</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png?v=20261225bc">
@@ -3335,7 +3335,7 @@
 
         function flip(to){
             root.setAttribute('data-theme', to);
-            try { localStorage.setItem('dark-theme', to); } catch(e){}
+            try { localStorage.removeItem('dark-theme'); } catch(e){}
             sync();
         }
 
