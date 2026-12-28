@@ -1508,11 +1508,11 @@
         html.theme-anim .action-btn, html.theme-anim .mobile-menu, html.theme-anim .cart-drawer,
         html.theme-anim .qty-stepper span, html.theme-anim .cart-count, html.theme-anim .footer-content a,
         html.theme-anim #webgl-container {
-            transition: background-color .55s cubic-bezier(.16,1,.3,1),
-                        color .55s cubic-bezier(.16,1,.3,1),
-                        border-color .55s cubic-bezier(.16,1,.3,1),
-                        box-shadow .55s cubic-bezier(.16,1,.3,1),
-                        opacity .55s cubic-bezier(.16,1,.3,1) !important;
+            transition: background-color .4s linear,
+                        color .4s linear,
+                        border-color .4s linear,
+                        box-shadow .4s linear,
+                        opacity .4s linear !important;
         }
 
         .theme-toggle {
@@ -1621,6 +1621,18 @@
 /* ===== liquid wipe v2 ===== */
         #eclipseCanvas { z-index: 800 !important; transition: none !important; }
         .theme-toggle.tt-active { animation: ttPulse .42s cubic-bezier(.16,1,.3,1); }
+/* ===== theme reveal v3 ===== */
+        #themeUnder, #themeOver {
+            position: fixed; inset: 0; pointer-events: none; display: none; z-index: -3;
+        }
+        #themeOver { z-index: -2; }
+        html.theme-anim #themeUnder, html.theme-anim #themeOver { display: block; }
+        html.theme-anim, html.theme-anim body, html.theme-anim .hero, html.theme-anim .page-view {
+            background-color: transparent !important;
+            background-image: none !important;
+        }
+        html.theme-anim #webgl-container { opacity: 0 !important; }
+        #eclipseCanvas { z-index: 900 !important; transition: none !important; }
 </style>
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
@@ -3329,94 +3341,144 @@
             document.body.appendChild(wipe);
         }
 
+        function ensureLayers(){
+            if(!document.getElementById('themeUnder')){
+                var a=document.createElement('div'); a.id='themeUnder'; a.setAttribute('aria-hidden','true'); document.body.appendChild(a);
+            }
+            if(!document.getElementById('themeOver')){
+                var b=document.createElement('div'); b.id='themeOver'; b.setAttribute('aria-hidden','true'); document.body.appendChild(b);
+            }
+        }
+
         function playEclipse(to){
             var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             root.classList.add('theme-anim');
             if (reduce) { flip(to); setTimeout(function(){ root.classList.remove('theme-anim'); busy = false; }, 60); return; }
 
             var W = window.innerWidth, H = window.innerHeight;
-            var q = W < 620 ? 0.4 : 0.5;                 /* رسم على 40% من المقاس ثم تكبير بالـCSS */
+            var q = W < 620 ? 0.5 : 0.6;
             var cw = Math.max(1, Math.round(W * q)), ch = Math.max(1, Math.round(H * q));
             if (canvas.width !== cw) canvas.width = cw;
             if (canvas.height !== ch) canvas.height = ch;
             var kx = cw / W, ky = ch / H;
 
             var rc = btn.getBoundingClientRect();
-            var cx = (rc.left + rc.width / 2) * kx, cy = (rc.top + rc.height / 2) * ky;
-            var far = Math.sqrt(Math.pow(Math.max(cx, cw - cx), 2) + Math.pow(Math.max(cy, ch - cy), 2));
-            var D = far + 40;
-            var Dcore = far;
+            var cxCss = rc.left + rc.width / 2, cyCss = rc.top + rc.height / 2;
+            var cx = cxCss * kx, cy = cyCss * ky;
+            var ddx = Math.max(cxCss, W - cxCss), ddy = Math.max(cyCss, H - cyCss);
+            var farCss = Math.sqrt(ddx * ddx + ddy * ddy);
+            var D = farCss + 60;
             var light = (to === 'light');
-            var P = 56, M = 10;
-            var cosA = new Array(P), sinA = new Array(P), step = 6.283185 / P;
-            for (var k = 0; k < P; k++){ cosA[k] = Math.cos(k * step); sinA[k] = Math.sin(k * step); }
-            var drops = [];
-            for (var j = 0; j < M; j++){
-                drops.push({ a: j / M * 6.283185 + Math.random() * 0.55, off: 0.35 + Math.random() * 1.15,
-                    sz: 2.6 + Math.random() * 2.6, sp: 0.8 + Math.random() * 1.1, ph: Math.random() * 6.283 });
-            }
 
+            var LIGHT_BG = 'radial-gradient(circle at 50% 45%, #fdf8ef 0%, #f1e7d8 62%, #ece0cd 100%)';
+            var DARK_BG  = 'radial-gradient(circle at 50% 50%, #151515 0%, #020202 75%)';
+            ensureLayers();
+            var under = document.getElementById('themeUnder');
+            var over  = document.getElementById('themeOver');
+            under.style.backgroundColor = light ? '#f4ece0' : '#020202';
+            over.style.backgroundColor  = light ? '#020202' : '#f4ece0';
+            under.style.backgroundImage = light ? LIGHT_BG : DARK_BG;
+            over.style.backgroundImage  = light ? DARK_BG : LIGHT_BG;
+            under.style.backgroundSize = over.style.backgroundSize = '100% 100vh';
+            under.style.backgroundRepeat = over.style.backgroundRepeat = 'no-repeat';
+            over.style.maskImage = over.style.webkitMaskImage = '';
+
+            flip(to);                       /* الثيم الجديد يبدأ فورًا؛ النصوص والحدود بتتحول بـ400ms */
             canvas.style.opacity = '1';
             ctx.setTransform(1, 0, 0, 1, 0, 0);
-            window.__starHold = true;              /* نوقف نجوم الخلفية أثناء الحركة */
+            window.__starHold = true;
             btn.classList.add('tt-active');
+
             var dur = 400 * (window.__wipeScale || 1);
-            var t0 = performance.now(), flipped = false;
+            var t0 = performance.now();
+            var ph1 = Math.random() * 6.283, ph2 = Math.random() * 6.283;
+            var beads = [];
+            for (var j = 0; j < 13; j++) beads.push({ a: Math.random() * 6.283, s: 2.6 + Math.random() * 5.4,
+                sp: 0.6 + Math.random() * 0.9, ph: Math.random() * 6.283 });
 
             function frame(now){
                 var t = (now - t0) / dur; if (t > 1) t = 1;
                 var e = t * t * (3 - 2 * t);
                 var R = light ? e * D : (1 - e) * D;
-                var h1 = now * 0.006, h2 = now * 0.0095, h3 = -now * 0.0075;
-                ctx.clearRect(0, 0, cw, ch);
 
-                if (R > 0.6){
-                    ctx.fillStyle = '#f4ece0';
+                var mask = light
+                    ? 'radial-gradient(circle at ' + cxCss + 'px ' + cyCss + 'px, transparent 0px, transparent ' + R + 'px, #000 ' + (R + 1) + 'px)'
+                    : 'radial-gradient(circle at ' + cxCss + 'px ' + cyCss + 'px, #000 0px, #000 ' + R + 'px, transparent ' + (R + 1) + 'px)';
+                over.style.webkitMaskImage = mask;
+                over.style.maskImage = mask;
+
+                ctx.clearRect(0, 0, cw, ch);
+                var Rc = R * kx;
+                if (Rc > 1){
+                    var P = 72, step = 6.283185 / P;
+                    var h1 = now * 0.0022 + ph1, h2 = now * 0.0031 + ph2;
+                    function rimPath(){
+                        ctx.beginPath();
+                        for (var k = 0; k < P; k++){
+                            var a = k * step;
+                            var wob = 1 + 0.013 * Math.sin(3 * a + h1) + 0.009 * Math.sin(5 * a + h2);
+                            var rr = Rc * wob;
+                            var x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
+                            if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                        }
+                        ctx.closePath();
+                    }
+                    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+                    /* glass edge v2: هالة + جسم زجاجي + خط لمعة + ظل داخلي */
+                    /* glass edge v3 */
+                    var passes = [[150, 'rgba(255,255,255,0.06)'], [96, 'rgba(255,252,240,0.11)'],
+                                  [56, 'rgba(255,250,232,0.20)'], [30, 'rgba(255,248,224,0.34)'],
+                                  [14, 'rgba(255,255,255,0.55)'], [5, 'rgba(255,255,255,0.78)'],
+                                  [2.2, 'rgba(255,255,255,0.98)']];
+                    for (var p2 = 0; p2 < passes.length; p2++){
+                        rimPath();
+                        ctx.lineWidth = passes[p2][0] * q;
+                        ctx.strokeStyle = passes[p2][1];
+                        ctx.stroke();
+                    }
+                    /* لمعة زجاجية بتلف على الحافة */
+                    rimPath();
+                    ctx.lineWidth = 7 * q;
+                    ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+                    ctx.setLineDash([Rc * 0.42, Rc * 6]);
+                    ctx.lineDashOffset = -((now * 0.0009) % 1) * Rc * 6.5;
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    /* ظل داخلي خفيف = إحساس سماكة الزجاج */
                     ctx.beginPath();
-                    for (var k = 0; k < P; k++){
-                        var ang = k * step;
-                        var wob = 1 + 0.065 * Math.sin(3 * ang + h1) + 0.04 * Math.sin(5 * ang + h2) + 0.024 * Math.sin(7 * ang + h3);
-                        var rr = R * wob;
-                        var x = cx + cosA[k] * rr, y = cy + sinA[k] * rr;
-                        if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                    for (var k2 = 0; k2 < 72; k2++){
+                        var a2 = k2 * (6.283185 / 72);
+                        var rr3 = Rc * 0.985 * (1 + 0.013 * Math.sin(3 * a2 + h1) + 0.009 * Math.sin(5 * a2 + h2));
+                        var x2 = cx + Math.cos(a2) * rr3, y2 = cy + Math.sin(a2) * rr3;
+                        if (k2 === 0) ctx.moveTo(x2, y2); else ctx.lineTo(x2, y2);
                     }
                     ctx.closePath();
-                    ctx.fill();
-                }
-
-                if (R > 1){
-                    for (var j = 0; j < M; j++){
-                        var p = drops[j];
-                        var pulse = 0.5 + 0.5 * Math.sin(p.ph + now * 0.008 * p.sp);
-                        var gap = p.off * (6 + R * 0.16);
-                        var ang2 = p.a + now * 0.0006 * p.sp;
-                        var x2 = cx + Math.cos(ang2) * (R + gap);
-                        var y2 = cy + Math.sin(ang2) * (R + gap);
-                        var sz = p.sz * (0.75 + 0.45 * pulse);
-                        var al = (0.55 + 0.4 * pulse) * (light ? (1 - 0.45 * e) : (1 - 0.35 * e));
-                        if (al < 0.05) continue;
-                        var ca = Math.cos(ang2), sa = Math.sin(ang2);
-                        ctx.setTransform(ca, sa, -sa, ca, x2, y2);
+                    ctx.lineWidth = 10 * q;
+                    ctx.strokeStyle = 'rgba(0,0,0,0.10)';
+                    ctx.stroke();
+                    for (var j2 = 0; j2 < beads.length; j2++){
+                        var b = beads[j2];
+                        var pulse = 0.5 + 0.5 * Math.sin(b.ph + now * 0.006 * b.sp);
+                        var ang = b.a + now * 0.0004 * b.sp;
+                        var rr2 = Rc * (1 + 0.02 * Math.sin(3 * ang + h1));
+                        var bx = cx + Math.cos(ang) * rr2, by = cy + Math.sin(ang) * rr2;
                         ctx.beginPath();
-                        ctx.ellipse(0, 0, sz * 1.75, sz * 0.8, 0, 0, 6.283185);
-                        ctx.fillStyle = 'rgba(244,236,224,' + al.toFixed(2) + ')';
+                        ctx.arc(bx, by, b.s * q * (0.8 + 0.5 * pulse), 0, 6.283185);
+                        ctx.fillStyle = 'rgba(255,255,255,' + (0.22 + 0.45 * pulse).toFixed(2) + ')';
                         ctx.fill();
                     }
-                    ctx.setTransform(1, 0, 0, 1, 0, 0);
                 }
-
-                if (!flipped && light && R >= Dcore){ flipped = true; flip('light'); }
-                if (!light && !flipped){ flipped = true; flip('dark'); }
 
                 if (t < 1){ requestAnimationFrame(frame); }
                 else {
+                    over.style.webkitMaskImage = over.style.maskImage = '';
                     canvas.style.opacity = '0';
                     setTimeout(function(){
                         btn.classList.remove('tt-active');
                         root.classList.remove('theme-anim');
                         window.__starHold = false;
                         busy = false;
-                    }, 160);
+                    }, 120);
                 }
             }
             requestAnimationFrame(frame);
