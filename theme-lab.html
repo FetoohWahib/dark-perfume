@@ -1638,6 +1638,8 @@
         }
         html.theme-anim #webgl-container { opacity: 0 !important; }
         #eclipseCanvas { z-index: 900 !important; transition: none !important; }
+/* vortex eclipse v2 */
+        #eclipseCanvas { z-index: 900 !important; transition: none !important; }
 </style>
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
@@ -3355,13 +3357,25 @@
             }
         }
 
+        function ensureLayers(){
+            if(!document.getElementById('themeUnder')){
+                var a=document.createElement('div'); a.id='themeUnder'; a.setAttribute('aria-hidden','true'); document.body.appendChild(a);
+            }
+            if(!document.getElementById('themeOver')){
+                var b=document.createElement('div'); b.id='themeOver'; b.setAttribute('aria-hidden','true'); document.body.appendChild(b);
+            }
+        }
+
+        function ease(x){ return x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x); }
+        function seg(t, a, b){ return ease((t - a) / (b - a)); }
+
         function playEclipse(to){
             var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             root.classList.add('theme-anim');
             if (reduce) { flip(to); setTimeout(function(){ root.classList.remove('theme-anim'); busy = false; }, 60); return; }
 
             var W = window.innerWidth, H = window.innerHeight;
-            var q = W < 620 ? 0.5 : 0.6;
+            var q = 0.4;
             var cw = Math.max(1, Math.round(W * q)), ch = Math.max(1, Math.round(H * q));
             if (canvas.width !== cw) canvas.width = cw;
             if (canvas.height !== ch) canvas.height = ch;
@@ -3371,8 +3385,7 @@
             var cxCss = rc.left + rc.width / 2, cyCss = rc.top + rc.height / 2;
             var cx = cxCss * kx, cy = cyCss * ky;
             var ddx = Math.max(cxCss, W - cxCss), ddy = Math.max(cyCss, H - cyCss);
-            var farCss = Math.sqrt(ddx * ddx + ddy * ddy);
-            var D = farCss + 60;
+            var D = Math.sqrt(ddx * ddx + ddy * ddy) + 40;
             var light = (to === 'light');
 
             var LIGHT_BG = 'radial-gradient(circle at 50% 45%, #fdf8ef 0%, #f1e7d8 62%, #ece0cd 100%)';
@@ -3388,90 +3401,106 @@
             under.style.backgroundRepeat = over.style.backgroundRepeat = 'no-repeat';
             over.style.maskImage = over.style.webkitMaskImage = '';
 
-            flip(to);                       /* الثيم الجديد يبدأ فورًا؛ النصوص والحدود بتتحول بـ400ms */
+            flip(to);
             canvas.style.opacity = '1';
             ctx.setTransform(1, 0, 0, 1, 0, 0);
             window.__starHold = true;
             btn.classList.add('tt-active');
 
-            var dur = 400 * (window.__wipeScale || 1);
+            /* دوامة: ٥٢ جزيء بس */
+            var N = 60, parts = [];
+            for (var i = 0; i < N; i++){
+                parts.push({
+                    a0: Math.random() * 6.283185,
+                    r0: 0.12 + Math.random() * 0.88,
+                    sp: 0.55 + Math.random() * 0.9,
+                    len: 0.5 + Math.random() * 1.6,
+                    sz: 0.7 + Math.random() * 1.5,
+                    ph: Math.random() * 6.283
+                });
+            }
+            var GOLD=[255,214,122], COPPER=[255,140,72], VIOLET=[178,110,255], BLUE=[120,172,255];
+            function mix(a, b, k){ return [a[0]+(b[0]-a[0])*k, a[1]+(b[1]-a[1])*k, a[2]+(b[2]-a[2])*k]; }
+            function colorAt(cool, a){
+                var c = cool < 0.5 ? mix(GOLD, COPPER, cool / 0.5) : mix(COPPER, VIOLET, (cool - 0.5) / 0.35 > 1 ? 1 : (cool - 0.5) / 0.35);
+                if (cool > 0.85) c = mix(VIOLET, BLUE, (cool - 0.85) / 0.15);
+                return 'rgba(' + (c[0]|0) + ',' + (c[1]|0) + ',' + (c[2]|0) + ',' + a.toFixed(3) + ')';
+            }
+
+            var DUR = 1800 * (window.__wipeScale || 1);
             var t0 = performance.now();
-            var ph1 = Math.random() * 6.283, ph2 = Math.random() * 6.283;
-            var beads = [];
-            for (var j = 0; j < 13; j++) beads.push({ a: Math.random() * 6.283, s: 2.6 + Math.random() * 5.4,
-                sp: 0.6 + Math.random() * 0.9, ph: Math.random() * 6.283 });
 
             function frame(now){
-                var t = (now - t0) / dur; if (t > 1) t = 1;
-                var e = t * t * (3 - 2 * t);
-                var R = light ? e * D : (1 - e) * D;
+                var t = (now - t0) / DUR; if (t > 1) t = 1;
+                var ign  = seg(t, 0.00, 0.22);   /* اشتعال الوهج */
+                var grow = seg(t, 0.06, 0.62);   /* الدوامة بتكبر وتغطي */
+                var cool = seg(t, 0.45, 0.82);   /* تبرد للبنفسجي/الأزرق */
+                var fade = seg(t, 0.78, 1.00);   /* تلاشي */
 
+                /* الخلفية بتتحول مع الدوامة: القناع بيتبع نفس نصف القطر */
+                var R = (light ? grow : 1 - grow) * D;
                 var mask = light
-                    ? 'radial-gradient(circle at ' + cxCss + 'px ' + cyCss + 'px, transparent 0px, transparent ' + R + 'px, #000 ' + (R + 1) + 'px)'
-                    : 'radial-gradient(circle at ' + cxCss + 'px ' + cyCss + 'px, #000 0px, #000 ' + R + 'px, transparent ' + (R + 1) + 'px)';
+                    ? 'radial-gradient(circle at ' + cxCss + 'px ' + cyCss + 'px, transparent 0px, transparent ' + R + 'px, #000 ' + (R + 2) + 'px)'
+                    : 'radial-gradient(circle at ' + cxCss + 'px ' + cyCss + 'px, #000 0px, #000 ' + R + 'px, transparent ' + (R + 2) + 'px)';
                 over.style.webkitMaskImage = mask;
                 over.style.maskImage = mask;
 
                 ctx.clearRect(0, 0, cw, ch);
-                var Rc = R * kx;
-                if (Rc > 1){
-                    var P = 72, step = 6.283185 / P;
-                    var h1 = now * 0.0022 + ph1, h2 = now * 0.0031 + ph2;
-                    function rimPath(){
+                var discR = (14 + 30 * ign) * q;
+                var vortexR = grow * D * kx;
+                var alphaK = (0.15 + 0.85 * ign) * (1 - fade);
+
+                if (alphaK > 0.01){
+                    ctx.lineCap = 'round';
+                    for (var i = 0; i < parts.length; i++){
+                        var p = parts[i];
+                        var rr = vortexR * p.r0;
+                        if (rr < discR * 1.15) rr = discR * 1.15;
+                        var spin = now * 0.0021 * p.sp * (0.5 + 0.9 * grow);
+                        var ang = p.a0 + spin;
+                        var span = (0.10 + 0.26 * p.len) * (0.5 + 0.8 * grow);
+                        var a = alphaK * (0.5 + 0.45 * Math.abs(Math.sin(p.ph + now * 0.0026 * p.sp)));
+                        /* هالة خفيفة */
                         ctx.beginPath();
-                        for (var k = 0; k < P; k++){
-                            var a = k * step;
-                            var wob = 1 + 0.013 * Math.sin(3 * a + h1) + 0.009 * Math.sin(5 * a + h2);
-                            var rr = Rc * wob;
-                            var x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
-                            if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-                        }
-                        ctx.closePath();
-                    }
-                    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-                    /* glass edge v2: هالة + جسم زجاجي + خط لمعة + ظل داخلي */
-                    /* glass edge v3 */
-                    var passes = [[150, 'rgba(255,255,255,0.06)'], [96, 'rgba(255,252,240,0.11)'],
-                                  [56, 'rgba(255,250,232,0.20)'], [30, 'rgba(255,248,224,0.34)'],
-                                  [14, 'rgba(255,255,255,0.55)'], [5, 'rgba(255,255,255,0.78)'],
-                                  [2.2, 'rgba(255,255,255,0.98)']];
-                    for (var p2 = 0; p2 < passes.length; p2++){
-                        rimPath();
-                        ctx.lineWidth = passes[p2][0] * q;
-                        ctx.strokeStyle = passes[p2][1];
+                        ctx.arc(cx, cy, rr, ang, ang + span);
+                        ctx.lineWidth = p.sz * q * 5.5;
+                        ctx.strokeStyle = colorAt(cool, Math.min(0.30, a * 0.28));
+                        ctx.stroke();
+                        /* الخيط اللامع */
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, rr, ang, ang + span);
+                        ctx.lineWidth = p.sz * q * 1.7;
+                        ctx.strokeStyle = colorAt(cool, Math.min(0.96, a));
                         ctx.stroke();
                     }
-                    /* لمعة زجاجية بتلف على الحافة */
-                    rimPath();
-                    ctx.lineWidth = 7 * q;
-                    ctx.strokeStyle = 'rgba(255,255,255,0.9)';
-                    ctx.setLineDash([Rc * 0.42, Rc * 6]);
-                    ctx.lineDashOffset = -((now * 0.0009) % 1) * Rc * 6.5;
-                    ctx.stroke();
-                    ctx.setLineDash([]);
-                    /* ظل داخلي خفيف = إحساس سماكة الزجاج */
+                    /* توهج دافي حوالين القلب */
+                    var glowR = (discR * 3.2) + vortexR * 0.10;
+                    var g = ctx.createRadialGradient(cx, cy, discR * 0.9, cx, cy, glowR);
+                    g.addColorStop(0, colorAt(cool, Math.min(0.42, alphaK * 0.42)));
+                    g.addColorStop(1, colorAt(cool, 0));
                     ctx.beginPath();
-                    for (var k2 = 0; k2 < 72; k2++){
-                        var a2 = k2 * (6.283185 / 72);
-                        var rr3 = Rc * 0.985 * (1 + 0.013 * Math.sin(3 * a2 + h1) + 0.009 * Math.sin(5 * a2 + h2));
-                        var x2 = cx + Math.cos(a2) * rr3, y2 = cy + Math.sin(a2) * rr3;
-                        if (k2 === 0) ctx.moveTo(x2, y2); else ctx.lineTo(x2, y2);
-                    }
-                    ctx.closePath();
-                    ctx.lineWidth = 10 * q;
-                    ctx.strokeStyle = 'rgba(0,0,0,0.10)';
+                    ctx.arc(cx, cy, glowR, 0, 6.283185);
+                    ctx.fillStyle = g;
+                    ctx.fill();
+                }
+
+                /* قرص الكسوف + الحلقة */
+                if (ign > 0.01){
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, discR, 0, 6.283185);
+                    ctx.fillStyle = light ? 'rgba(2,2,2,0.92)' : 'rgba(244,236,224,0.92)';
+                    ctx.fill();
+                    var ringA = Math.min(1, ign * 1.2) * (0.35 + 0.65 * fade);
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, discR + 1.2 * q, 0, 6.283185);
+                    ctx.lineWidth = 2.4 * q;
+                    ctx.strokeStyle = 'rgba(255,255,255,' + (0.55 * ringA).toFixed(3) + ')';
                     ctx.stroke();
-                    for (var j2 = 0; j2 < beads.length; j2++){
-                        var b = beads[j2];
-                        var pulse = 0.5 + 0.5 * Math.sin(b.ph + now * 0.006 * b.sp);
-                        var ang = b.a + now * 0.0004 * b.sp;
-                        var rr2 = Rc * (1 + 0.02 * Math.sin(3 * ang + h1));
-                        var bx = cx + Math.cos(ang) * rr2, by = cy + Math.sin(ang) * rr2;
-                        ctx.beginPath();
-                        ctx.arc(bx, by, b.s * q * (0.8 + 0.5 * pulse), 0, 6.283185);
-                        ctx.fillStyle = 'rgba(255,255,255,' + (0.22 + 0.45 * pulse).toFixed(2) + ')';
-                        ctx.fill();
-                    }
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, discR + 6 * q, 0, 6.283185);
+                    ctx.lineWidth = 9 * q;
+                    ctx.strokeStyle = 'rgba(255,240,200,' + (0.12 * ringA).toFixed(3) + ')';
+                    ctx.stroke();
                 }
 
                 if (t < 1){ requestAnimationFrame(frame); }
