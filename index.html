@@ -3558,6 +3558,41 @@ html[data-theme="light"] #cartModal .item-remove{ color:#b3261e !important; }
         window.addEventListener('scroll', on, { passive: true }); on();
     })();
     </script>
+
+    <!-- قفل القائمة بالضغط بره (موبايل) -->
+    <style id="mobile-menu-backdrop">
+      #menuBackdrop{position:fixed;inset:0;z-index:1490;background:rgba(0,0,0,.55);
+        opacity:0;pointer-events:none;transition:opacity .35s ease;display:none}
+      #menuBackdrop.show{opacity:1;pointer-events:auto;display:block}
+      html[data-theme="light"] #menuBackdrop{background:rgba(60,45,20,.30)}
+      @media (min-width:993px){#menuBackdrop{display:none!important}}
+    </style>
+    <div id="menuBackdrop" aria-hidden="true"></div>
+    <script>
+    (function(){
+      var menu = document.getElementById('mobileMenu');
+      var bd   = document.getElementById('menuBackdrop');
+      if (!menu || !bd) return;
+      function sync(){
+        var open = menu.classList.contains('open');
+        bd.classList.toggle('show', open);
+      }
+      if (window.MutationObserver) {
+        new MutationObserver(sync).observe(menu, { attributes: true, attributeFilter: ['class'] });
+      }
+      function close(){
+        if (!menu.classList.contains('open')) return;
+        if (typeof window.toggleMobileMenu === 'function') { window.toggleMobileMenu(); }
+        else { menu.classList.remove('open'); document.body.style.overflow = ''; }
+        sync();
+      }
+      bd.addEventListener('click', close);
+      document.addEventListener('keydown', function(e){
+        if (e.key === 'Escape' || e.keyCode === 27) close();
+      }, true);
+      sync();
+    })();
+    </script>
 </body>
 
 </html>
