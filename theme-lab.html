@@ -766,10 +766,15 @@
         #heroSection .hero-title, #heroSection .hero-desc { will-change: opacity, transform; }
 
         /* موشن بلور خفيف وقت السكرول السريع — ديسكتوب بس، وبيرجع صفر أول ما السكرول يهدى */
+        /* no-blur v1: مفيش بلور على المحتوى وقت السكرول ولا وقت تغيير الثيم */
         @media (min-width: 993px) {
-            #heroSection .hero-visual { transition: filter .18s ease-out; }
-            #heroSection.is-moving .hero-visual { filter: blur(2.2px); }
+            #heroSection .hero-visual { transition: none; }
+            #heroSection.is-moving .hero-visual { filter: none !important; }
         }
+        html.theme-anim #heroSection .hero-visual,
+        html.theme-anim #heroSection .hero-text,
+        html.theme-anim #heroSection .hero-title,
+        html.theme-anim #heroSection .hero-desc { filter: none !important; }
 
         /* موبايل: العنوان والسطر التاني بيتحركوا مع بعض في تدفق واحد — مفيش تراكب مهما لفّ العنوان */
         @media (max-width: 992px) {
