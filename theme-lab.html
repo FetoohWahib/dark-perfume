@@ -1618,6 +1618,9 @@
         html[data-theme="light"] .mobile-menu { box-shadow: -25px 0 60px rgba(120,95,40,.18); }
 /* ===== liquid wipe ===== */
         #eclipseCanvas { z-index: 800 !important; }
+/* ===== liquid wipe v2 ===== */
+        #eclipseCanvas { z-index: 800 !important; transition: none !important; }
+        .theme-toggle.tt-active { animation: ttPulse .42s cubic-bezier(.16,1,.3,1); }
 </style>
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
@@ -3330,87 +3333,90 @@
             var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             root.classList.add('theme-anim');
             if (reduce) { flip(to); setTimeout(function(){ root.classList.remove('theme-anim'); busy = false; }, 60); return; }
-            wipe.style.opacity = '0';
 
-            var dpr = Math.min(window.devicePixelRatio || 1, 2);
             var W = window.innerWidth, H = window.innerHeight;
-            canvas.width = Math.round(W * dpr);
-            canvas.height = Math.round(H * dpr);
-            canvas.style.opacity = '1';
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            var q = W < 620 ? 0.4 : 0.5;                 /* رسم على 40% من المقاس ثم تكبير بالـCSS */
+            var cw = Math.max(1, Math.round(W * q)), ch = Math.max(1, Math.round(H * q));
+            if (canvas.width !== cw) canvas.width = cw;
+            if (canvas.height !== ch) canvas.height = ch;
+            var kx = cw / W, ky = ch / H;
 
             var rc = btn.getBoundingClientRect();
-            var cx = rc.left + rc.width / 2, cy = rc.top + rc.height / 2;
-            var dx = Math.max(cx, W - cx), dy = Math.max(cy, H - cy);
-            var D = Math.sqrt(dx * dx + dy * dy) + 130;
+            var cx = (rc.left + rc.width / 2) * kx, cy = (rc.top + rc.height / 2) * ky;
+            var far = Math.sqrt(Math.pow(Math.max(cx, cw - cx), 2) + Math.pow(Math.max(cy, ch - cy), 2));
+            var D = far + 40;
+            var Dcore = far;
             var light = (to === 'light');
-            var N = W < 620 ? 15 : 21;
-            var M = W < 620 ? 26 : 40;
-            var lobes = [], drops = [];
-            for (var i = 0; i < N; i++) {
-                lobes.push({ a: i / N * Math.PI * 2, sz: 0.10 + Math.random() * 0.15,
-                    sp: 0.6 + Math.random() * 1.3, ph: Math.random() * 6.283 });
+            var P = 56, M = 10;
+            var cosA = new Array(P), sinA = new Array(P), step = 6.283185 / P;
+            for (var k = 0; k < P; k++){ cosA[k] = Math.cos(k * step); sinA[k] = Math.sin(k * step); }
+            var drops = [];
+            for (var j = 0; j < M; j++){
+                drops.push({ a: j / M * 6.283185 + Math.random() * 0.55, off: 0.35 + Math.random() * 1.15,
+                    sz: 2.6 + Math.random() * 2.6, sp: 0.8 + Math.random() * 1.1, ph: Math.random() * 6.283 });
             }
-            for (var j = 0; j < M; j++) {
-                drops.push({ a: Math.random() * Math.PI * 2, off: 0.04 + Math.random() * 0.42,
-                    sz: 2.2 + Math.random() * 6.5, sp: 0.7 + Math.random() * 1.5,
-                    ph: Math.random() * 6.283 });
-            }
+
+            canvas.style.opacity = '1';
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            window.__starHold = true;              /* نوقف نجوم الخلفية أثناء الحركة */
             btn.classList.add('tt-active');
-            var dur = 760 * (window.__wipeScale || 1);
-            if (!light) flip('dark');
+            var dur = 400 * (window.__wipeScale || 1);
             var t0 = performance.now(), flipped = false;
 
             function frame(now){
-                var t = Math.min(1, (now - t0) / dur);
+                var t = (now - t0) / dur; if (t > 1) t = 1;
                 var e = t * t * (3 - 2 * t);
                 var R = light ? e * D : (1 - e) * D;
-                ctx.clearRect(0, 0, W, H);
-                ctx.fillStyle = '#f4ece0';
+                var h1 = now * 0.006, h2 = now * 0.0095, h3 = -now * 0.0075;
+                ctx.clearRect(0, 0, cw, ch);
 
-                if (R > 1) {
-                    ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.283); ctx.fill();
-                    for (var i = 0; i < N; i++) {
-                        var b = lobes[i];
-                        var wob = 0.06 + Math.sin(b.ph + now * 0.0035 * b.sp) * 0.075;
-                        var ang = b.a + Math.sin(now * 0.0009 * b.sp + b.ph) * 0.07;
-                        var rr = R * (0.93 + wob);
+                if (R > 0.6){
+                    ctx.fillStyle = '#f4ece0';
+                    ctx.beginPath();
+                    for (var k = 0; k < P; k++){
+                        var ang = k * step;
+                        var wob = 1 + 0.065 * Math.sin(3 * ang + h1) + 0.04 * Math.sin(5 * ang + h2) + 0.024 * Math.sin(7 * ang + h3);
+                        var rr = R * wob;
+                        var x = cx + cosA[k] * rr, y = cy + sinA[k] * rr;
+                        if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                    }
+                    ctx.closePath();
+                    ctx.fill();
+                }
+
+                if (R > 1){
+                    for (var j = 0; j < M; j++){
+                        var p = drops[j];
+                        var pulse = 0.5 + 0.5 * Math.sin(p.ph + now * 0.008 * p.sp);
+                        var gap = p.off * (6 + R * 0.16);
+                        var ang2 = p.a + now * 0.0006 * p.sp;
+                        var x2 = cx + Math.cos(ang2) * (R + gap);
+                        var y2 = cy + Math.sin(ang2) * (R + gap);
+                        var sz = p.sz * (0.75 + 0.45 * pulse);
+                        var al = (0.55 + 0.4 * pulse) * (light ? (1 - 0.45 * e) : (1 - 0.35 * e));
+                        if (al < 0.05) continue;
+                        var ca = Math.cos(ang2), sa = Math.sin(ang2);
+                        ctx.setTransform(ca, sa, -sa, ca, x2, y2);
                         ctx.beginPath();
-                        ctx.arc(cx + Math.cos(ang) * rr, cy + Math.sin(ang) * rr, R * b.sz, 0, 6.283);
+                        ctx.ellipse(0, 0, sz * 1.75, sz * 0.8, 0, 0, 6.283185);
+                        ctx.fillStyle = 'rgba(244,236,224,' + al.toFixed(2) + ')';
                         ctx.fill();
                     }
+                    ctx.setTransform(1, 0, 0, 1, 0, 0);
                 }
 
-                for (var j = 0; j < M; j++) {
-                    var p = drops[j];
-                    var pulse = 0.55 + 0.45 * Math.sin(p.ph + now * 0.004 * p.sp);
-                    var gap = p.off * (110 + 90 * pulse);
-                    var rr2 = R + gap;
-                    var x = cx + Math.cos(p.a + now * 0.00035 * p.sp) * rr2;
-                    var y = cy + Math.sin(p.a + now * 0.00035 * p.sp) * rr2 * 0.94;
-                    var fade = light ? (1 - e * 0.35) : (1 - e * 0.55);
-                    var alpha = (0.35 + 0.5 * pulse) * fade;
-                    if (alpha <= 0.03) continue;
-                    var sz = p.sz * (0.6 + 0.7 * pulse);
-                    ctx.save();
-                    ctx.translate(x, y);
-                    ctx.rotate(p.a + now * 0.00035 * p.sp);
-                    ctx.beginPath();
-                    ctx.ellipse(0, 0, sz * 1.9, sz * 0.85, 0, 0, 6.283);
-                    ctx.fillStyle = 'rgba(244,236,224,' + alpha.toFixed(3) + ')';
-                    ctx.fill();
-                    ctx.restore();
-                }
+                if (!flipped && light && R >= Dcore){ flipped = true; flip('light'); }
+                if (!light && !flipped){ flipped = true; flip('dark'); }
 
-                if (!flipped && light && t >= 0.62) { flipped = true; flip('light'); }
-                if (t < 1) { requestAnimationFrame(frame); }
+                if (t < 1){ requestAnimationFrame(frame); }
                 else {
                     canvas.style.opacity = '0';
                     setTimeout(function(){
                         btn.classList.remove('tt-active');
                         root.classList.remove('theme-anim');
+                        window.__starHold = false;
                         busy = false;
-                    }, 220);
+                    }, 160);
                 }
             }
             requestAnimationFrame(frame);
