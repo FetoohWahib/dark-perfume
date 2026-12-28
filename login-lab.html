@@ -1998,6 +1998,104 @@
     </script>
 
     <script src="auth-state.js?v=20261225bd"></script>
+    <script>
+    /* ===== token cart layer ===== */
+    (function () {
+        var API = 'https://script.google.com/macros/s/AKfycbwxrV5pUAQIHLqNhJquIaNpWG_pgYIJ7c4sa7eCnyV8oCnDa45sBhsQy4-SafB4xNvXRQ/exec';
+        var KEY = 'dark-token';
+        function token() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
+        window.__authToken = token;
+
+        function post(payload, ms) {
+            var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+            var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, ms || 4000) : null;
+            return fetch(API, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(payload),
+                signal: ctrl ? ctrl.signal : undefined,
+                keepalive: true
+            }).then(function (r) { if (timer) clearTimeout(timer); return r.json().catch(function () { return null; }); })
+              .catch(function () { if (timer) clearTimeout(timer); return null; });
+        }
+
+        function sizeOf(it) {
+            return Number(it.sizeMl) || parseInt(String(it.size || '').replace(/\D/g, ''), 10) || 100;
+        }
+        function mapItems(items) {
+            if (!Array.isArray(items)) return [];
+            return items.map(function (it) {
+                return { id: it.id != null ? it.id : null, name: it.name || '', latin: it.latin || '',
+                         size: sizeOf(it), price: Number(it.price || it.unitPrice) || 0,
+                         img: it.img || '', qty: Number(it.qty || it.quantity) || 1 };
+            }).filter(function (it) { return it.name; });
+        }
+        function cleanItems(items) {
+            if (!Array.isArray(items)) return [];
+            return items.map(function (it) {
+                return { id: it.id != null ? it.id : null, name: it.name || '', latin: it.latin || '',
+                         sizeMl: sizeOf(it), price: Number(it.price || it.unitPrice) || 0,
+                         img: it.img || '', qty: Number(it.qty || it.quantity) || 1 };
+            });
+        }
+
+        function install() {
+            var A = window.AuthState;
+            if (!A) return;
+            /* السلة: توكن في البادي بس، مفيش رقم خالص */
+            A.cartSave = function (phone, items) {
+                var t = token(); if (!t) return Promise.resolve(null);
+                return post({ type: 'cart_save', token: t, items: cleanItems(items), updatedAt: new Date().toISOString() });
+            };
+            A.cartLoad = function (phone) {
+                var t = token(); if (!t) return Promise.resolve(null);
+                return post({ type: 'cart_get', token: t }).then(function (reply) {
+                    if (!reply || reply.ok !== true || !Array.isArray(reply.items)) return null;
+                    return mapItems(reply.items);
+                });
+            };
+            A.cartClear = function (phone) {
+                var t = token(); if (!t) return Promise.resolve(null);
+                return post({ type: 'cart_clear', token: t }).then(function (reply) {
+                    if (reply && reply.ok === true) return reply;
+                    return A.cartSave('', []);
+                });
+            };
+            /* الأوردر: الرقم للتواصل بس، والتوكن هو اللي بيعتمد الطلب */
+            A.sendOrder = function (order) {
+                var t = token(); if (!t) return Promise.resolve(null);
+                var items = (order && order.items) || []; if (!Array.isArray(items)) items = [];
+                var itemsCount = items.reduce(function (sum, it) { return sum + (Number(it.qty || it.quantity) || 1); }, 0);
+                var itemsText = (order && order.itemsText) || items.map(function (it, i) {
+                    return (i + 1) + '- ' + it.name + ' — ' + it.sizeMl + ' مل × ' + it.qty + ' = ' + it.lineTotal + ' ج.م';
+                }).join(' | ');
+                return post({
+                    type: 'order',
+                    token: t,
+                    name: (order && order.name) || '',
+                    phone: A.normalizePhone ? A.normalizePhone((order && order.phone) || '') : ((order && order.phone) || ''),
+                    address: (order && order.address) || '',
+                    items: items,
+                    itemsText: itemsText,
+                    itemsCount: itemsCount,
+                    subtotal: (order && order.subtotal) || 0,
+                    shipping: (order && order.shipping) || 0,
+                    total: (order && order.total) || 0,
+                    currency: 'EGP',
+                    sentAt: new Date().toISOString()
+                }, 8000);
+            };
+            /* الخروج بيمسح التوكن كمان، عشان الجهاز مايفضلش داخل على حساب حد تاني */
+            var baseLogout = A.logout;
+            A.logout = function () {
+                try { localStorage.removeItem(KEY); } catch (e) {}
+                return baseLogout.apply(this, arguments);
+            };
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install);
+        else install();
+    })();
+    </script>
     <script src="perfumes-data.js?v=20261225bd"></script>
     <script>
         const perfumeStage = document.getElementById('perfumeStage');
@@ -2716,6 +2814,7 @@
             if (!size) { alert(langData[currentLang].chooseSize); return; }
             if (!sizeAvailable(p, size)) { alert(langData[currentLang].sizeOut); return; }
             if (!user) { closeProduct(); return toggleAuth(); }
+            if (!window.__authToken || !window.__authToken()) { closeProduct(); return requireToken(); }
             const qty = detailQtyVal || 1;
             const unit = priceFor(p, size);
             const lineTotal = unit * qty;
@@ -2812,7 +2911,7 @@
 
         function syncCartToServer() {
             const phone = cartPhone();
-            if (!phone || !window.AuthState || !window.AuthState.cartSave) return;
+            if (!window.__authToken || !window.__authToken() || !window.AuthState || !window.AuthState.cartSave) return;
             clearTimeout(cartSyncTimer);
             cartSyncTimer = setTimeout(function () {
                 window.AuthState.cartSave(phone, cart).then(function (reply) {
@@ -2835,7 +2934,7 @@
         // بتحمّل سلة الحساب أول ما يسجل دخول. لو رجعت null يبقى السيرفر لسه مش بيدعم السلة.
         function loadServerCart() {
             const phone = cartPhone();
-            if (!phone || !window.AuthState || !window.AuthState.cartLoad) return Promise.resolve(false);
+            if (!window.__authToken || !window.__authToken() || !window.AuthState || !window.AuthState.cartLoad) return Promise.resolve(false);
             return window.AuthState.cartLoad(phone).then(function (serverCart) {
                 if (!serverCart) return false;
                 const local = cart.slice();
@@ -2984,6 +3083,13 @@
             showAuthMsg('', '');
         }
 
+        function requireToken(){
+            var ar = (currentLang === 'ar');
+            switchAuthMode('login');
+            var m = document.getElementById('authModal'); if(m) m.style.display = 'flex';
+            showAuthMsg(ar ? 'لازم تدخل بالرقم والكود الأول عشان نأكد أوردرك' : 'Sign in with your phone and code first to confirm your order', 'err');
+        }
+
         async function pinLogin() {
             var ar = (currentLang === 'ar');
             var phone = (document.getElementById('loginPhone').value || '').trim();
@@ -3055,6 +3161,7 @@
         async function checkout() {
             if(cart.length === 0) return alert(currentLang === 'ar' ? 'السلة فارغة' : 'Cart is empty');
             if(!user) return toggleAuth();
+            if(!window.__authToken || !window.__authToken()) return requireToken();
 
             const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
             const total = subtotal + SHIPPING_FEE;
