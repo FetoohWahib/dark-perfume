@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script>(function(){try{var t=localStorage.getItem('dark-theme');if(t!=='light'&&t!=='dark'){t='dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png?v=20261225bc">
@@ -765,10 +766,15 @@
         #heroSection .hero-title, #heroSection .hero-desc { will-change: opacity, transform; }
 
         /* موشن بلور خفيف وقت السكرول السريع — ديسكتوب بس، وبيرجع صفر أول ما السكرول يهدى */
+        /* no-blur v1: مفيش بلور على المحتوى وقت السكرول ولا وقت تغيير الثيم */
         @media (min-width: 993px) {
-            #heroSection .hero-visual { transition: filter .18s ease-out; }
-            #heroSection.is-moving .hero-visual { filter: blur(2.2px); }
+            #heroSection .hero-visual { transition: none; }
+            #heroSection.is-moving .hero-visual { filter: none !important; }
         }
+        html.theme-anim #heroSection .hero-visual,
+        html.theme-anim #heroSection .hero-text,
+        html.theme-anim #heroSection .hero-title,
+        html.theme-anim #heroSection .hero-desc { filter: none !important; }
 
         /* موبايل: العنوان والسطر التاني بيتحركوا مع بعض في تدفق واحد — مفيش تراكب مهما لفّ العنوان */
         @media (max-width: 992px) {
@@ -1453,7 +1459,187 @@
         .page-view.flip-in { animation: viewFlip .5s cubic-bezier(.19,1,.22,1) both; }
         @keyframes viewFlip { from { opacity: 0; } to { opacity: 1; } }
         /* المشهد بيفضل شغال حتى لو الويندوز مقفّل الأنيميشن — الحركة جزء من التصميم */
-    </style>
+    
+        /* ================= THEME (theme-lab) ================= */
+        html[data-theme="light"] {
+            color-scheme: light;
+            --bg-color: #f4ece0;
+            --card-bg: #fffaf3;
+            --text-main: #17110a;
+            --text-muted: #6d6152;
+            --gold: #8a6a1f;
+            --gold-main: #b8892b;
+            --gold-dark: #9a6f1c;
+            --hairline: rgba(154,111,28,.26);
+            --surface: #fffaf3;
+            --surface-2: #efe5d5;
+        }
+        html[data-theme="dark"] { color-scheme: dark; --hairline: rgba(212,175,55,.18); --surface: #0b0b0b; --surface-2: #010101; }
+
+        html[data-theme="light"] body,
+        html[data-theme="light"] .page-view { background-color: var(--bg-color); color: var(--text-main); }
+        html[data-theme="light"] header { background: rgba(250,246,239,.55); border-bottom-color: var(--hairline); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+        html[data-theme="light"] footer { background: var(--surface-2); border-top-color: var(--hairline); }
+        html[data-theme="light"] .hero { background: radial-gradient(circle at 50% 45%, #fdf8ef 0%, #f1e7d8 62%, #ece0cd 100%); }
+        html[data-theme="light"] #webgl-container { opacity: 0; transition: opacity .6s ease; }
+        html[data-theme="dark"] #webgl-container { opacity: 1; }
+        html[data-theme="light"] .mobile-menu { background: rgba(244,236,224,.98); border-color: var(--hairline); }
+        html[data-theme="light"] .card { border-color: rgba(154,111,28,.22); box-shadow: 0 16px 38px rgba(90,70,30,.07); }
+        html[data-theme="light"] .card:hover { border-color: var(--gold-main); box-shadow: 0 26px 50px rgba(90,70,30,.16), 0 0 22px rgba(184,137,43,.18); }
+        html[data-theme="light"] .card-img-wrapper { background: #0b0b0b; border-color: rgba(154,111,28,.45); }
+        html[data-theme="light"] .shop-tools input,
+        html[data-theme="light"] .search-input { background: var(--surface); color: var(--text-main); border-color: var(--hairline); }
+        html[data-theme="light"] .chip { background: var(--surface); border-color: rgba(154,111,28,.30); color: var(--text-main); }
+        html[data-theme="light"] .chip:hover, html[data-theme="light"] .chip.active { color: #17110a; }
+        html[data-theme="light"] .size-pill { color: var(--gold-main); border-color: rgba(154,111,28,.35); }
+        html[data-theme="light"] .size-pill:hover, html[data-theme="light"] .size-pill.active { color: #17110a; }
+        html[data-theme="light"] .qty-stepper span { color: var(--text-main); }
+        html[data-theme="light"] .qty-btn:hover { color: var(--text-main); }
+        html[data-theme="light"] .hero-title .hw { color: var(--text-main); }
+        html[data-theme="light"] .hero-title span { color: var(--gold-main); text-shadow: 0 0 30px rgba(184,137,43,.35); }
+        html[data-theme="light"] .hero-title { text-shadow: 0 10px 26px rgba(120,95,40,.14); }
+        html[data-theme="light"] .hero-desc { color: var(--text-muted); }
+        html[data-theme="light"] .cart-drawer, html[data-theme="light"] .cart-panel { background: var(--surface); border-color: var(--hairline); }
+        html[data-theme="light"] .modal-content, html[data-theme="light"] .detail-card { background: var(--surface); color: var(--text-main); }
+        html[data-theme="light"] .btn-gold { color: #1a1305; box-shadow: 0 10px 26px rgba(154,111,28,.25); }
+        html[data-theme="light"] .fx-grain { opacity: .18; }
+
+        html.theme-anim, html.theme-anim body, html.theme-anim header, html.theme-anim footer,
+        html.theme-anim .hero, html.theme-anim .card, html.theme-anim .card-img-wrapper,
+        html.theme-anim .page-view, html.theme-anim .section-title, html.theme-anim .section-subtitle,
+        html.theme-anim .card-title, html.theme-anim .card-latin, html.theme-anim .card-price,
+        html.theme-anim .hero-title, html.theme-anim .hero-desc, html.theme-anim .hero-title .hw,
+        html.theme-anim .chip, html.theme-anim .size-pill, html.theme-anim .btn-gold,
+        html.theme-anim .action-btn, html.theme-anim .mobile-menu, html.theme-anim .cart-drawer,
+        html.theme-anim .qty-stepper span, html.theme-anim .cart-count, html.theme-anim .footer-content a,
+        html.theme-anim #webgl-container {
+            transition: background-color .4s linear,
+                        color .4s linear,
+                        border-color .4s linear !important;
+        }
+
+        .theme-toggle {
+            direction: ltr;
+            position: relative; width: 62px; height: 32px; padding: 0; margin-inline-end: 10px;
+            border-radius: 999px; cursor: pointer; flex: 0 0 auto;
+            background: rgba(255,255,255,.07);
+            border: 1px solid rgba(212,175,55,.34);
+            display: inline-flex; align-items: center; justify-content: space-between;
+            transition: background .45s cubic-bezier(.16,1,.3,1), border-color .45s cubic-bezier(.16,1,.3,1);
+            -webkit-tap-highlight-color: transparent;
+        }
+        .theme-toggle:focus-visible { outline: 2px solid var(--gold-main); outline-offset: 3px; }
+        .theme-toggle .tt-icon { position: relative; z-index: 2; width: 50%; display: grid; place-items: center; pointer-events: none; }
+        .theme-toggle .tt-icon svg { width: 15px; height: 15px; display: block; transition: opacity .4s ease, transform .5s cubic-bezier(.16,1,.3,1); }
+        .theme-toggle .tt-moon svg { color: #cfd6e6; opacity: 1; }
+        .theme-toggle .tt-sun svg { color: #ffd76a; opacity: .45; }
+        .theme-toggle .tt-knob {
+            position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%;
+            background: linear-gradient(135deg, #f7ecc4, #d4af37);
+            box-shadow: 0 2px 8px rgba(0,0,0,.45), 0 0 14px rgba(212,175,55,.45);
+            transition: transform .5s cubic-bezier(.16,1,.3,1), background .45s ease, box-shadow .45s ease;
+            z-index: 1;
+        }
+        html[data-theme="light"] .theme-toggle { background: rgba(23,17,10,.06); border-color: rgba(154,111,28,.35); }
+        html[data-theme="light"] .theme-toggle .tt-knob { transform: translateX(30px); background: linear-gradient(135deg,#fff3c9,#e0a92c); box-shadow: 0 2px 8px rgba(120,90,20,.35), 0 0 16px rgba(224,169,44,.5); }
+        html[data-theme="light"] .theme-toggle .tt-moon svg { opacity: .4; }
+        html[data-theme="light"] .theme-toggle .tt-sun svg { opacity: 1; }
+        @media (max-width: 760px) {
+            .theme-toggle { width: 56px; height: 30px; margin-inline-end: 6px; }
+            .theme-toggle .tt-knob { width: 22px; height: 22px; }
+            html[data-theme="light"] .theme-toggle .tt-knob { transform: translateX(26px); }
+        }
+
+        #eclipseCanvas {
+            position: fixed; inset: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 800; opacity: 0;
+            transition: opacity .18s ease;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #eclipseCanvas { display: none !important; }
+            html.theme-anim, html.theme-anim * { transition: none !important; }
+        }
+/* ===== تباين الوضع النهاري: تصحيحات ===== */
+        html[data-theme="light"] #heroSection .hero-title {
+            color: #1b1409;
+            text-shadow: 0 2px 12px rgba(255,251,243,.85), 0 0 30px rgba(255,251,243,.55);
+        }
+        html[data-theme="light"] #heroSection .hero-title .hw { color: #1b1409; }
+        html[data-theme="light"] #heroSection .hero-title .hw > span,
+        html[data-theme="light"] #heroSection .hero-title span { color: #8a6a1f; text-shadow: 0 2px 10px rgba(255,251,243,.8); }
+        html[data-theme="light"] #heroSection .hero-desc {
+            color: #4a4033;
+            text-shadow: 0 1px 10px rgba(255,251,243,.9);
+        }
+        html[data-theme="light"] #mainHeader .logo-area img { filter: saturate(1.15) brightness(.78) contrast(1.08); }
+        html[data-theme="light"] #mainHeader .logo-text { color: #8a6a1f; }
+        html[data-theme="light"] .theme-toggle .tt-moon svg { color: #8b7f6b; opacity: .55; }
+/* ===== تباين الوضع النهاري 2 ===== */
+        html[data-theme="light"] #heroSection .perfume-card-3d .perfume-img {
+            filter: drop-shadow(0 34px 54px rgba(122,94,44,.30)) drop-shadow(0 0 40px rgba(184,137,43,.22)) !important;
+        }
+        html[data-theme="light"] #heroSection .perfume-card-3d:hover .perfume-img {
+            filter: drop-shadow(0 46px 70px rgba(122,94,44,.34)) drop-shadow(0 0 46px rgba(184,137,43,.30)) !important;
+        }
+/* ===== corona v2 ===== */
+        .theme-toggle .tt-icon svg { width: 16px; height: 16px; }
+        .theme-toggle .tt-knob { background: linear-gradient(135deg,#eef3ff,#9fb0d8); box-shadow: 0 2px 8px rgba(0,0,0,.5), 0 0 16px rgba(160,185,255,.55); }
+        .theme-toggle .tt-moon svg { color: #3c4a6b; opacity: 1; }
+        .theme-toggle .tt-sun svg { color: #ffd76a; opacity: .38; }
+        html[data-theme="light"] .theme-toggle .tt-knob { background: linear-gradient(135deg,#fff6d0,#e6a72a); box-shadow: 0 2px 8px rgba(120,90,20,.4), 0 0 18px rgba(230,167,42,.65); }
+        html[data-theme="light"] .theme-toggle .tt-sun svg { color: #6b4a05; opacity: 1; }
+        html[data-theme="light"] .theme-toggle .tt-moon svg { color: #8b7f6b; opacity: .38; }
+/* ===== webgl off in light ===== */
+        html[data-theme="light"] #webgl-container { display: none !important; }
+        /* ===== radial wipe v3 ===== */
+        html[data-theme="light"] #heroSection::after {
+            content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 34vh;
+            background: linear-gradient(180deg, rgba(244,236,224,0) 0%, rgba(244,236,224,.18) 45%, rgba(244,236,224,.34) 100%);
+            pointer-events: none; z-index: 4; opacity: 0; transition: opacity .25s ease;
+        }
+        html[data-theme="light"] body.scrolled-page #heroSection::after { opacity: 1; }
+        @media (max-width: 992px) {
+            html[data-theme="light"] #heroSection::after { display: none; }
+        }
+        .theme-toggle.tt-active { animation: ttPulse .58s cubic-bezier(.16,1,.3,1); }
+        @keyframes ttPulse {
+            0% { transform: scale(1); }
+            32% { transform: scale(1.16); }
+            100% { transform: scale(1); }
+        }
+        .theme-toggle.tt-active .tt-knob { box-shadow: 0 0 0 6px rgba(255,255,255,.18), 0 0 26px rgba(255,214,120,.9); }
+/* ===== light shadows ===== */
+        html[data-theme="light"] #productsSection { box-shadow: 0 -26px 60px rgba(120,95,40,.10); }
+        html[data-theme="light"] .mobile-menu { box-shadow: -25px 0 60px rgba(120,95,40,.18); }
+/* ===== liquid wipe ===== */
+        #eclipseCanvas { z-index: 800 !important; }
+/* ===== liquid wipe v2 ===== */
+        #eclipseCanvas { z-index: 800 !important; transition: none !important; }
+        .theme-toggle.tt-active { animation: ttPulse .42s cubic-bezier(.16,1,.3,1); }
+/* ===== theme reveal v3 ===== */
+        #themeUnder, #themeOver {
+            position: fixed; inset: 0; pointer-events: none; display: none; z-index: -3;
+        }
+        #themeOver { z-index: -2; }
+        html.theme-anim #themeUnder, html.theme-anim #themeOver { display: block; }
+        html.theme-anim, html.theme-anim body, html.theme-anim .hero, html.theme-anim .page-view {
+            background-color: transparent !important;
+            background-image: none !important;
+        }
+        html.theme-anim #webgl-container { opacity: 0 !important; }
+        #eclipseCanvas { z-index: 900 !important; transition: none !important; }
+/* vortex v7 */
+        #eclipseCanvas { z-index: 900 !important; transition: none !important; }
+/* vortex v15: نقط تحت البرفان + حلقة فوق كل حاجة */
+        #eclipseCanvas { z-index: 900 !important; transition: none !important; }
+        html.theme-anim #heroSection .hero-visual, html.theme-anim #heroScene2 .hero-visual { z-index: 1000 !important; }
+        #ringCanvas {
+            position: fixed; inset: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 1100 !important; opacity: 0;
+            transition: opacity .18s ease; display: block;
+        }
+        @media (prefers-reduced-motion: reduce) { #ringCanvas { display: none !important; } }
+</style>
     <script>
     /* كشف النسخة القديمة: لو فيه نسخة أحدث على السيرفر نعمل ريفريش تلقائي مرة واحدة */
     document.documentElement.classList.add('js');
@@ -1496,6 +1682,11 @@
         </ul>
 
         <div class="header-actions">
+            <button id="themeToggle" class="theme-toggle" role="switch" aria-checked="false" aria-label="تبديل الوضع الليلي" title="الوضع الليلي / النهاري">
+                <span class="tt-icon tt-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg></span>
+                <span class="tt-icon tt-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></span>
+                <span class="tt-knob" aria-hidden="true"></span>
+            </button>
             <div class="cart-trigger" onclick="toggleCart()" title="سلة الطلبات" data-i18n-title="cartTooltip" role="button" aria-label="سلة الطلبات" data-i18n-aria="cartTooltip">
                 <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
                 <span class="cart-count" id="cartCount">0</span>
@@ -3126,6 +3317,202 @@
   }
 })();
 </script>
+
+    <canvas id="eclipseCanvas" aria-hidden="true"></canvas>
+    <script>
+    (function(){
+        var root = document.documentElement;
+        var btn = document.getElementById('themeToggle');
+        var canvas = document.getElementById('eclipseCanvas');
+        var ctx = canvas.getContext('2d');
+        var busy = false;
+
+        function sync(){
+            var light = root.getAttribute('data-theme') === 'light';
+            btn.setAttribute('aria-checked', light ? 'true' : 'false');
+        }
+        sync();
+
+        function flip(to){
+            root.setAttribute('data-theme', to);
+            try { localStorage.setItem('dark-theme', to); } catch(e){}
+            sync();
+        }
+
+        function ensureLayers(){
+            if(!document.getElementById('themeUnder')){
+                var a=document.createElement('div'); a.id='themeUnder'; a.setAttribute('aria-hidden','true'); document.body.appendChild(a);
+            }
+            if(!document.getElementById('themeOver')){
+                var b=document.createElement('div'); b.id='themeOver'; b.setAttribute('aria-hidden','true'); document.body.appendChild(b);
+            }
+        }
+
+        function ease(x){ return x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x); }
+        function seg(t, a, b){ return ease((t - a) / (b - a)); }
+
+        function playEclipse(to){
+            var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            root.classList.add('theme-anim');
+            if (reduce) { flip(to); setTimeout(function(){ root.classList.remove('theme-anim'); busy = false; }, 60); return; }
+
+            var W = window.innerWidth, H = window.innerHeight;
+            var q = 0.5;
+            var cw = Math.max(1, Math.round(W * q)), ch = Math.max(1, Math.round(H * q));
+            if (canvas.width !== cw) canvas.width = cw;
+            if (canvas.height !== ch) canvas.height = ch;
+            var rc2 = document.getElementById('ringCanvas');
+            if (!rc2){ rc2 = document.createElement('canvas'); rc2.id = 'ringCanvas'; rc2.setAttribute('aria-hidden','true'); document.body.appendChild(rc2); }
+            if (rc2.width !== W) rc2.width = W;
+            if (rc2.height !== H) rc2.height = H;
+            var rctx = rc2.getContext('2d');
+            rc2.style.opacity = '1';
+            var kx = cw / W, ky = ch / H;
+
+            var rc = btn.getBoundingClientRect();
+            var cxCss = rc.left + rc.width / 2, cyCss = rc.top + rc.height / 2;
+            var cx = cxCss * kx, cy = cyCss * ky;
+            var ddx = Math.max(cxCss, W - cxCss), ddy = Math.max(cyCss, H - cyCss);
+            var D = Math.sqrt(ddx * ddx + ddy * ddy) + 40;
+            var light = (to === 'light');
+
+            var LIGHT_BG = 'radial-gradient(circle at 50% 45%, #fdf8ef 0%, #f1e7d8 62%, #ece0cd 100%)';
+            var DARK_BG  = 'radial-gradient(circle at 50% 50%, #151515 0%, #020202 75%)';
+            ensureLayers();
+            var under = document.getElementById('themeUnder');
+            var over  = document.getElementById('themeOver');
+            under.style.backgroundColor = light ? '#f4ece0' : '#020202';
+            over.style.backgroundColor  = light ? '#020202' : '#f4ece0';
+            under.style.backgroundImage = light ? LIGHT_BG : DARK_BG;
+            over.style.backgroundImage  = light ? DARK_BG : LIGHT_BG;
+
+            under.style.backgroundSize = over.style.backgroundSize = '100% 100vh';
+            under.style.backgroundRepeat = over.style.backgroundRepeat = 'no-repeat';
+            over.style.maskImage = over.style.webkitMaskImage = '';
+            over.style.display = '';
+
+            flip(to);
+            canvas.style.opacity = '1';
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            window.__starHold = true;
+            btn.classList.add('tt-active');
+
+            /* vortex v18: زي v15 بالظبط + نضافة تامة في الآخر */
+            var knobCss = Math.max(10, rc.height * 0.5);
+            var N = 520, parts = [];
+            for (var i = 0; i < N; i++){
+                parts.push({
+                    a0: Math.random() * 6.2832,
+                    r0: Math.pow(Math.random(), 0.72),
+                    spin: 0.8 + Math.random() * 0.4,
+                    sz: 1.2 + Math.random() * 1.4,
+                    delay: Math.random() * 0.10,
+                    ph: Math.random() * 6.283
+                });
+            }
+            var GOLD=[255,206,86], VIOLET=[186,108,255], BLUE=[104,150,255];
+            function mix(a, b, k){ return [a[0]+(b[0]-a[0])*k, a[1]+(b[1]-a[1])*k, a[2]+(b[2]-a[2])*k]; }
+            function rgbAt(cool){
+                var c = cool < 0.5 ? mix(GOLD, VIOLET, cool / 0.5) : mix(VIOLET, BLUE, (cool - 0.5) / 0.5);
+                return (c[0]|0) + ',' + (c[1]|0) + ',' + (c[2]|0);
+            }
+            function colorAt(cool, a){ return 'rgba(' + rgbAt(cool) + ',' + a.toFixed(3) + ')'; }
+
+            var DUR = 1100 * (window.__wipeScale || 1);
+            var t0 = performance.now();
+            var CXR = cx, CYR = cy;          /* canvas px للطبقة النقطية */
+            var RCXR = cxCss, RCYR = cyCss;  /* CSS px لحلقة النور */
+
+            function frame(now){
+                var t = (now - t0) / DUR; if (t > 1) t = 1;
+                ctx.clearRect(0, 0, cw, ch);
+                rctx.clearRect(0, 0, W, H);
+                var burst = seg(t, 0.00, 0.60);
+                var cool  = seg(t, 0.18, 0.80);
+                var fadeD = seg(t, 0.66, 0.90);
+                var fadeR = seg(t, 0.78, 0.96);
+                var ringR = Math.pow(burst, 0.50) * D * 0.98;
+
+                var mask = 'radial-gradient(circle at ' + cxCss + 'px ' + cyCss + 'px, transparent 0px, transparent ' + Math.max(0, ringR - 2).toFixed(1) + 'px, #000 ' + ringR.toFixed(1) + 'px)';
+                over.style.webkitMaskImage = mask;
+                over.style.maskImage = mask;
+
+                if (fadeD < 1){
+                    var aK = 1 - fadeD;
+                    var g0 = new Path2D(), g1 = new Path2D(), g2 = new Path2D();
+                    var d0 = new Path2D(), d1 = new Path2D(), d2 = new Path2D();
+                    for (var i = 0; i < parts.length; i++){
+                        var p = parts[i];
+                        var prog = seg(t, p.delay, 0.62 + p.delay * 0.3);
+                        if (prog <= 0) continue;
+                        var rr = (Math.pow(prog, 0.9) * D + knobCss * 0.6) * p.r0 + knobCss * 0.4;
+                        var ang = p.a0 + 2.3 * Math.pow(prog, 0.55) * p.spin;
+                        var x = (cxCss + Math.cos(ang) * rr) * kx, y = (cyCss + Math.sin(ang) * rr) * ky;
+                        var rad = p.sz * (0.7 + 0.6 * prog) * kx;
+                        var a = aK * (0.75 + 0.25 * Math.abs(Math.sin(p.ph + now * 0.004)));
+                        if (a <= 0.01) continue;
+                        var b = a > 0.72 ? 2 : (a > 0.45 ? 1 : 0);
+                        var gp = b === 2 ? g2 : (b === 1 ? g1 : g0);
+                        var dp = b === 2 ? d2 : (b === 1 ? d1 : d0);
+                        gp.moveTo(x + rad * 2.9, y); gp.arc(x, y, rad * 2.9, 0, 6.283185);
+                        dp.moveTo(x + rad, y); dp.arc(x, y, rad, 0, 6.283185);
+                    }
+                    var col = '255,206,86';
+                    ctx.fillStyle = 'rgba(' + col + ',0.030)'; ctx.fill(g0);
+                    ctx.fillStyle = 'rgba(' + col + ',0.070)'; ctx.fill(g1);
+                    ctx.fillStyle = 'rgba(' + col + ',0.110)'; ctx.fill(g2);
+                    ctx.fillStyle = 'rgba(' + col + ',0.45)';  ctx.fill(d0);
+                    ctx.fillStyle = 'rgba(' + col + ',0.78)';  ctx.fill(d1);
+                    ctx.fillStyle = 'rgba(' + col + ',1)';     ctx.fill(d2);
+                }
+
+                if (fadeR < 1 && ringR > 1.5){
+                    var ra = (1 - fadeR);
+                    rctx.beginPath(); rctx.arc(RCXR, RCYR, ringR, 0, 6.283185);
+                    rctx.lineWidth = 11; rctx.strokeStyle = colorAt(cool, 0.16 * ra); rctx.stroke();
+                    rctx.beginPath(); rctx.arc(RCXR, RCYR, ringR, 0, 6.283185);
+                    rctx.lineWidth = 3; rctx.strokeStyle = colorAt(cool, 0.95 * ra); rctx.stroke();
+                }
+
+                if (t < 1){ requestAnimationFrame(frame); }
+                else {
+                    over.style.display = 'none';
+                    over.style.webkitMaskImage = over.style.maskImage = '';
+                    ctx.clearRect(0, 0, cw, ch);
+                    rctx.clearRect(0, 0, W, H);
+                    canvas.style.opacity = '0';
+                    if (rc2) { rc2.style.opacity = '0'; }
+                    setTimeout(function(){
+                        btn.classList.remove('tt-active');
+                        root.classList.remove('theme-anim');
+                        window.__starHold = false;
+                        busy = false;
+                    }, 120);
+                }
+            }
+            requestAnimationFrame(frame);
+        }
+
+        btn.addEventListener('click', function(){
+            if (busy) return;
+            busy = true;
+            var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+            playEclipse(next);
+        });
+
+        window.addEventListener('storage', function(e){
+            if (e.key === 'dark-theme' && (e.newValue === 'light' || e.newValue === 'dark')) flip(e.newValue);
+        });
+    })();
+    </script>
+    <script>
+    /* تدرّج فاتح فوق زوم الزجاجة في الوضع النهاري (ديسكتوب) */
+    (function(){
+        function on(){ var y = window.scrollY || document.documentElement.scrollTop || 0;
+            document.body.classList.toggle('scrolled-page', y > 40); }
+        window.addEventListener('scroll', on, { passive: true }); on();
+    })();
+    </script>
 </body>
 
 </html>
